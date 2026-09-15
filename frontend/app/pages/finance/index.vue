@@ -8,6 +8,12 @@ const range = shallowRef<RangeDate>({
 });
 const period = ref<Period>("daily");
 
+// Periode laporan keuangan (default: awal bulan berjalan s/d hari ini).
+const reportRange = ref<RangeDate>({
+  start: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
+  end: new Date(),
+});
+
 definePageMeta({ layout: "finance" });
 </script>
 
@@ -27,6 +33,22 @@ definePageMeta({ layout: "finance" });
           Rekap Data Finance
         </h1>
         <FinanceStats :period="period" :range="range" />
+
+        <div class="flex flex-col gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-semibold text-neutral-900 dark:text-neutral-50">
+                Laporan Keuangan
+              </h2>
+              <p class="text-sm text-neutral-500 dark:text-neutral-400">
+                Laba rugi, neraca, arus kas, dan perbandingan periode
+              </p>
+            </div>
+            <HomeDateRangePicker v-model="reportRange" />
+          </div>
+
+          <FinanceFinancialReport :range="reportRange" />
+        </div>
       </div>
     </template>
   </UDashboardPanel>
