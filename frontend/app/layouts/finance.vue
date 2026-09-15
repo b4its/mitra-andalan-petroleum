@@ -38,6 +38,14 @@ const links = computed<NavigationMenuItem[][]>(() => {
       }
     },
     {
+      label: 'Laporan Keuangan',
+      icon: 'i-lucide-file-bar-chart',
+      to: '/finance/laporan-keuangan',
+      onSelect: () => {
+        open.value = false
+      }
+    },
+    {
       label: 'Manajemen Invoice',
       icon: 'i-lucide-receipt',
       defaultOpen: true,

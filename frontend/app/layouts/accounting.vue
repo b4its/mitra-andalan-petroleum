@@ -35,9 +35,33 @@ const links = computed<NavigationMenuItem[][]>(() => {
       defaultOpen: true,
       children: [
         {
+          label: 'Laporan Lengkap',
+          icon: 'i-lucide-files',
+          to: '/accounting/laporan-lengkap',
+          onSelect: () => {
+            open.value = false
+          }
+        },
+        {
+          label: 'Laba Rugi',
+          icon: 'i-lucide-trending-up',
+          to: '/accounting/laba-rugi',
+          onSelect: () => {
+            open.value = false
+          }
+        },
+        {
           label: 'Neraca',
           icon: 'i-lucide-scale',
           to: '/accounting/neraca',
+          onSelect: () => {
+            open.value = false
+          }
+        },
+        {
+          label: 'Neraca Saldo',
+          icon: 'i-lucide-list-checks',
+          to: '/accounting/neraca-saldo',
           onSelect: () => {
             open.value = false
           }

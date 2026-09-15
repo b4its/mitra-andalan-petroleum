@@ -609,3 +609,103 @@ def test_bank_interest_with_interest_expense(client: TestClient):
     data = response.json()
     assert data["total_principal"] >= 50000000
     assert data["total_paid"] >= 250000
+
+# ── Laba Rugi (Income Statement) ────────────────────────────────
+
+def test_income_statement_returns_structure(client: TestClient):
+    """Laba rugi mengembalikan revenue, expenses, dan total."""
+    cash = _create_account(client, "9-7000", "Kas Test IS", "asset").json()
+    revenue = _create_account(client, "9-7001", "Pendapatan Test IS", "revenue").json()
+    expense = _create_account(client, "9-7002", "Beban Test IS", "expense").json()
+
+    # Pendapatan 500.000
+    client.post("/api/v1/accounting/journal", json={
+        "entry_date": "2026-09-01",
+        "description": "Pendapatan IS",
+        "lines": [
+            {"account_id": cash["id"], "debit": 500000, "credit": 0},
+            {"account_id": revenue["id"], "debit": 0, "credit": 500000},
+        ],
+    })
+    # Beban 200.000
+    client.post("/api/v1/accounting/journal", json={
+        "entry_date": "2026-09-02",
+        "description": "Beban IS",
+        "lines": [
+            {"account_id": expense["id"], "debit": 200000, "credit": 0},
+            {"account_id": cash["id"], "debit": 0, "credit": 200000},
+        ],
+    })
+
+    response = client.get(
+        "/api/v1/accounting/income-statement?date_from=2026-09-01&date_to=2026-09-30"
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert "revenue" in data and "expenses" in data
+    assert data["total_revenue"] >= 500000
+    assert data["total_expenses"] >= 200000
+    assert round(data["net_income"], 2) == round(
+        data["total_revenue"] - data["total_expenses"], 2
+    )
+    assert data["gross_profit"] == data["net_income"]
+    assert isinstance(data["revenue"]["accounts"], list)
+    assert isinstance(data["expenses"]["accounts"], list)
+    assert isinstance(data["profit_margin"], (int, float))
+    assert isinstance(data["expense_ratio"], (int, float))
+
+
+def test_income_statement_empty_period(client: TestClient):
+    """Laba rugi untuk periode tanpa transaksi mengembalikan 0."""
+    response = client.get(
+        "/api/v1/accounting/income-statement?date_from=2020-01-01&date_to=2020-01-31"
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert data["total_revenue"] == 0
+    assert data["total_expenses"] == 0
+    assert data["net_income"] == 0
+
+
+def test_income_statement_has_previous_period(client: TestClient):
+    """Laba rugi menyertakan perbandingan periode sebelumnya."""
+    response = client.get(
+        "/api/v1/accounting/income-statement?date_from=2026-09-01&date_to=2026-09-30"
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert data["has_previous"] is True
+    assert data["previous_start"] == "2026-08-01"
+    assert data["previous_end"] == "2026-08-31"
+
+
+# ── Perbandingan Periode ────────────────────────────────────────
+
+def test_period_comparison_returns_metrics(client: TestClient):
+    """Perbandingan periode mengembalikan metrik utama."""
+    response = client.get(
+        "/api/v1/accounting/comparison?date_from=2026-09-01&date_to=2026-09-30"
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert "metrics" in data and "rows" in data
+    labels = {m["label"] for m in data["metrics"]}
+    assert {"Pendapatan", "Beban", "Laba Bersih", "Arus Kas"} <= labels
+    for metric in data["metrics"]:
+        assert "current" in metric
+        assert "previous" in metric
+        assert "change" in metric
+        assert "change_percent" in metric
+    assert data["previous_start"] == "2026-08-01"
+    assert data["previous_end"] == "2026-08-31"
+
+
+def test_period_comparison_account_rows(client: TestClient):
+    """Baris perbandingan hanya memuat akun revenue/expense."""
+    response = client.get(
+        "/api/v1/accounting/comparison?date_from=2026-09-01&date_to=2026-09-30"
+    )
+    assert response.status_code == 200
+    data = response.json()
+    for row in data["rows"]:
+        assert row["account_type"] in ("revenue", "expense")

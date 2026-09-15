@@ -335,6 +335,76 @@ class BankInterestResponse(BaseModel):
     rows: list[BankInterestRow] = []
 
 
+# ── Laba Rugi (Income Statement) ───────────────────────────────
+
+class IncomeStatementAccount(BaseModel):
+    account_id: str
+    account_code: str
+    account_name: str
+    amount: float = 0
+    previous_amount: float = 0
+    change: float = 0
+    change_percent: float = 0
+
+
+class IncomeStatementSection(BaseModel):
+    section: str
+    total: float = 0
+    previous_total: float = 0
+    accounts: list[IncomeStatementAccount] = []
+
+
+class IncomeStatementResponse(BaseModel):
+    period_start: date | None = None
+    period_end: date | None = None
+    previous_start: date | None = None
+    previous_end: date | None = None
+    revenue: IncomeStatementSection
+    expenses: IncomeStatementSection
+    total_revenue: float = 0
+    total_expenses: float = 0
+    gross_profit: float = 0
+    operating_profit: float = 0
+    net_income: float = 0
+    previous_total_revenue: float = 0
+    previous_total_expenses: float = 0
+    previous_net_income: float = 0
+    net_income_change: float = 0
+    net_income_change_percent: float = 0
+    profit_margin: float = 0
+    expense_ratio: float = 0
+    has_previous: bool = False
+
+
+# ── Perbandingan Periode (Period Comparison) ───────────────────
+
+class ComparisonMetric(BaseModel):
+    label: str
+    current: float = 0
+    previous: float = 0
+    change: float = 0
+    change_percent: float = 0
+
+
+class ComparisonAccountRow(BaseModel):
+    account_code: str
+    account_name: str
+    account_type: str
+    current: float = 0
+    previous: float = 0
+    change: float = 0
+    change_percent: float = 0
+
+
+class PeriodComparisonResponse(BaseModel):
+    period_start: date | None = None
+    period_end: date | None = None
+    previous_start: date | None = None
+    previous_end: date | None = None
+    metrics: list[ComparisonMetric] = []
+    rows: list[ComparisonAccountRow] = []
+
+
 # ── Detail Akun ────────────────────────────────────────────────
 
 

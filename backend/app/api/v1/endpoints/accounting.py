@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy import select, func, or_, and_
@@ -41,6 +41,12 @@ from app.schemas.accounting import (
     DailyCashRow,
     BankInterestResponse,
     BankInterestRow,
+    IncomeStatementResponse,
+    IncomeStatementSection,
+    IncomeStatementAccount,
+    PeriodComparisonResponse,
+    ComparisonMetric,
+    ComparisonAccountRow,
 )
 
 router = APIRouter()
@@ -734,8 +740,254 @@ async def get_trial_balance(db: AsyncSession = Depends(get_db)):
     )
 
 
-# ── Pemasukan & Pengeluaran ────────────────────────────────────
+# ── Laba Rugi & Perbandingan Periode ───────────────────────────
 
+def _previous_period(
+    start: date | None, end: date | None
+) -> tuple[date | None, date | None]:
+    """Hitung periode sebelumnya untuk perbandingan.
+
+    Aturan:
+    - Range lengkap & berada dalam SATU bulan kalender -> bulan sebelumnya
+      (mis. 1–31 Mar 2026 -> 1–28 Feb 2026). Ini perilaku yang diharapkan
+      untuk laporan bulanan.
+    - Range lintas bulan -> jendela dengan panjang hari yang sama, tepat
+      sebelum `start` (mis. 1 Jan–15 Mar -> 90 hari sebelumnya).
+    - Tanpa filter -> bulan berjalan vs bulan sebelumnya.
+    """
+    today = date.today()
+    if start is None and end is None:
+        first_this_month = date(today.year, today.month, 1)
+        last_prev = first_this_month - timedelta(days=1)
+        return date(last_prev.year, last_prev.month, 1), last_prev
+
+    start = start or end
+    end = end or start
+    if start is None or end is None:
+        return None, None
+
+    # Satu bulan kalender -> bandingkan dengan bulan sebelumnya.
+    if start.year == end.year and start.month == end.month:
+        first_this_month = date(start.year, start.month, 1)
+        last_prev = first_this_month - timedelta(days=1)
+        return date(last_prev.year, last_prev.month, 1), last_prev
+
+    # Lintas bulan -> jendela panjang hari yang sama, tepat sebelum start.
+    span = (end - start).days + 1
+    prev_end = start - timedelta(days=1)
+    prev_start = prev_end - timedelta(days=span - 1)
+    return prev_start, prev_end
+
+
+async def _account_movement(
+    db: AsyncSession, account: Account,
+    date_from: date | None, date_to: date | None,
+) -> float:
+    """Saldo mutasi satu akun pada rentang tanggal (sisi sesuai tipe akun)."""
+    stmt = (
+        select(
+            func.coalesce(func.sum(JournalLine.debit), 0.0),
+            func.coalesce(func.sum(JournalLine.credit), 0.0),
+        )
+        .join(JournalEntry, JournalLine.journal_entry_id == JournalEntry.id)
+        .where(JournalLine.account_id == account.id)
+    )
+    if date_from:
+        stmt = stmt.where(JournalEntry.entry_date >= date_from)
+    if date_to:
+        stmt = stmt.where(JournalEntry.entry_date <= date_to)
+    debit, credit = (await db.execute(stmt)).one()
+    if account.type in DEBIT_TYPES:
+        return round((debit or 0) - (credit or 0), 2)
+    return round((credit or 0) - (debit or 0), 2)
+
+
+def _pct_change(current: float, previous: float) -> float:
+    if previous == 0:
+        return 100.0 if current != 0 else 0.0
+    return round((current - previous) / abs(previous) * 100, 2)
+
+
+@router.get(
+    "/accounting/income-statement",
+    response_model=IncomeStatementResponse,
+    summary="Laporan Laba Rugi (Income Statement)",
+    description=(
+        "Laporan laba rugi lengkap: pendapatan, beban, laba kotor, laba operasi, "
+        "laba bersih, plus perbandingan dengan periode sebelumnya."
+    ),
+)
+async def get_income_statement(
+    date_from: date | None = Query(default=None, description="Awal periode"),
+    date_to: date | None = Query(default=None, description="Akhir periode"),
+    db: AsyncSession = Depends(get_db),
+):
+    prev_start, prev_end = _previous_period(date_from, date_to)
+    has_previous = prev_start is not None and prev_end is not None
+
+    async def _build_section(acc_type: str, label: str) -> IncomeStatementSection:
+        accounts = (
+            await db.execute(
+                select(Account)
+                .where(Account.type == acc_type, Account.is_active == True)  # noqa: E712
+                .order_by(Account.code)
+            )
+        ).scalars().all()
+        items: list[IncomeStatementAccount] = []
+        total = 0.0
+        previous_total = 0.0
+        for acc in accounts:
+            current = await _account_movement(db, acc, date_from, date_to)
+            previous = (
+                await _account_movement(db, acc, prev_start, prev_end)
+                if has_previous else 0.0
+            )
+            if current == 0 and previous == 0:
+                continue
+            change = round(current - previous, 2)
+            items.append(IncomeStatementAccount(
+                account_id=acc.id, account_code=acc.code, account_name=acc.name,
+                amount=current, previous_amount=previous,
+                change=change, change_percent=_pct_change(current, previous),
+            ))
+            total += current
+            previous_total += previous
+        return IncomeStatementSection(
+            section=label, total=round(total, 2),
+            previous_total=round(previous_total, 2), accounts=items,
+        )
+
+    revenue = await _build_section("revenue", "Pendapatan")
+    expenses = await _build_section("expense", "Beban")
+
+    total_revenue = revenue.total
+    total_expenses = expenses.total
+    gross_profit = round(total_revenue - total_expenses, 2)
+    operating_profit = gross_profit
+    net_income = round(total_revenue - total_expenses, 2)
+    previous_net_income = round(revenue.previous_total - expenses.previous_total, 2)
+
+    return IncomeStatementResponse(
+        period_start=date_from, period_end=date_to,
+        previous_start=prev_start, previous_end=prev_end,
+        revenue=revenue, expenses=expenses,
+        total_revenue=total_revenue, total_expenses=total_expenses,
+        gross_profit=gross_profit, operating_profit=operating_profit,
+        net_income=net_income,
+        previous_total_revenue=revenue.previous_total,
+        previous_total_expenses=expenses.previous_total,
+        previous_net_income=previous_net_income,
+        net_income_change=round(net_income - previous_net_income, 2),
+        net_income_change_percent=_pct_change(net_income, previous_net_income),
+        profit_margin=round((net_income / total_revenue * 100), 2) if total_revenue else 0.0,
+        expense_ratio=round((total_expenses / total_revenue * 100), 2) if total_revenue else 0.0,
+        has_previous=has_previous,
+    )
+
+
+@router.get(
+    "/accounting/comparison",
+    response_model=PeriodComparisonResponse,
+    summary="Perbandingan Periode",
+    description=(
+        "Bandingkan metrik keuangan utama (pendapatan, beban, laba bersih, kas) "
+        "antara periode terpilih dengan periode sebelumnya."
+    ),
+)
+async def get_period_comparison(
+    date_from: date | None = Query(default=None),
+    date_to: date | None = Query(default=None),
+    db: AsyncSession = Depends(get_db),
+):
+    prev_start, prev_end = _previous_period(date_from, date_to)
+
+    async def _sum_type(acc_type: str, d_from: date | None, d_to: date | None) -> float:
+        side_sum = (
+            func.sum(JournalLine.credit) if acc_type == "revenue"
+            else func.sum(JournalLine.debit)
+        )
+        stmt = (
+            select(func.coalesce(side_sum, 0.0))
+            .join(JournalEntry, JournalLine.journal_entry_id == JournalEntry.id)
+            .join(Account, JournalLine.account_id == Account.id)
+            .where(Account.type == acc_type)
+        )
+        if d_from:
+            stmt = stmt.where(JournalEntry.entry_date >= d_from)
+        if d_to:
+            stmt = stmt.where(JournalEntry.entry_date <= d_to)
+        return round((await db.execute(stmt)).scalar() or 0, 2)
+
+    async def _cash(d_from: date | None, d_to: date | None) -> float:
+        stmt = (
+            select(
+                func.coalesce(func.sum(JournalLine.debit), 0.0),
+                func.coalesce(func.sum(JournalLine.credit), 0.0),
+            )
+            .join(JournalEntry, JournalLine.journal_entry_id == JournalEntry.id)
+            .join(Account, JournalLine.account_id == Account.id)
+            .where(
+                Account.type == "asset",
+                or_(Account.name.ilike("Kas%"), Account.name.ilike("Bank%")),
+            )
+        )
+        if d_from:
+            stmt = stmt.where(JournalEntry.entry_date >= d_from)
+        if d_to:
+            stmt = stmt.where(JournalEntry.entry_date <= d_to)
+        debit, credit = (await db.execute(stmt)).one()
+        return round((debit or 0) - (credit or 0), 2)
+
+    cur_rev = await _sum_type("revenue", date_from, date_to)
+    prev_rev = await _sum_type("revenue", prev_start, prev_end)
+    cur_exp = await _sum_type("expense", date_from, date_to)
+    prev_exp = await _sum_type("expense", prev_start, prev_end)
+    cur_net = round(cur_rev - cur_exp, 2)
+    prev_net = round(prev_rev - prev_exp, 2)
+    cur_cash = await _cash(date_from, date_to)
+    prev_cash = await _cash(prev_start, prev_end)
+
+    def _metric(label: str, cur: float, prev: float) -> ComparisonMetric:
+        return ComparisonMetric(
+            label=label, current=cur, previous=prev,
+            change=round(cur - prev, 2), change_percent=_pct_change(cur, prev),
+        )
+
+    metrics = [
+        _metric("Pendapatan", cur_rev, prev_rev),
+        _metric("Beban", cur_exp, prev_exp),
+        _metric("Laba Bersih", cur_net, prev_net),
+        _metric("Arus Kas", cur_cash, prev_cash),
+    ]
+
+    # Baris per akun (revenue + expense)
+    rows: list[ComparisonAccountRow] = []
+    accounts = (
+        await db.execute(
+            select(Account)
+            .where(Account.type.in_(["revenue", "expense"]), Account.is_active == True)  # noqa: E712
+            .order_by(Account.code)
+        )
+    ).scalars().all()
+    for acc in accounts:
+        cur = await _account_movement(db, acc, date_from, date_to)
+        prev = await _account_movement(db, acc, prev_start, prev_end)
+        if cur == 0 and prev == 0:
+            continue
+        rows.append(ComparisonAccountRow(
+            account_code=acc.code, account_name=acc.name, account_type=acc.type,
+            current=cur, previous=prev,
+            change=round(cur - prev, 2), change_percent=_pct_change(cur, prev),
+        ))
+
+    return PeriodComparisonResponse(
+        period_start=date_from, period_end=date_to,
+        previous_start=prev_start, previous_end=prev_end,
+        metrics=metrics, rows=rows,
+    )
+
+
+# ── Pemasukan & Pengeluaran ────────────────────────────────────
 async def _income_expense_rows(
     db: AsyncSession, account_type: str, amount_side: str,
     page: int, page_size: int, date_from: date | None, date_to: date | None,

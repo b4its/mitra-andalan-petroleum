@@ -238,6 +238,74 @@ export interface BankInterestRow {
   reference: string | null
 }
 
+// ── Laba Rugi (Income Statement) ──────────────────────────────
+export interface IncomeStatementAccount {
+  account_id: string
+  account_code: string
+  account_name: string
+  amount: number
+  previous_amount: number
+  change: number
+  change_percent: number
+}
+
+export interface IncomeStatementSection {
+  section: string
+  total: number
+  previous_total: number
+  accounts: IncomeStatementAccount[]
+}
+
+export interface IncomeStatementResponse {
+  period_start: string | null
+  period_end: string | null
+  previous_start: string | null
+  previous_end: string | null
+  revenue: IncomeStatementSection
+  expenses: IncomeStatementSection
+  total_revenue: number
+  total_expenses: number
+  gross_profit: number
+  operating_profit: number
+  net_income: number
+  previous_total_revenue: number
+  previous_total_expenses: number
+  previous_net_income: number
+  net_income_change: number
+  net_income_change_percent: number
+  profit_margin: number
+  expense_ratio: number
+  has_previous: boolean
+}
+
+// ── Perbandingan Periode ──────────────────────────────────────
+export interface ComparisonMetric {
+  label: string
+  current: number
+  previous: number
+  change: number
+  change_percent: number
+}
+
+export interface ComparisonAccountRow {
+  account_code: string
+  account_name: string
+  account_type: string
+  current: number
+  previous: number
+  change: number
+  change_percent: number
+}
+
+export interface PeriodComparisonResponse {
+  period_start: string | null
+  period_end: string | null
+  previous_start: string | null
+  previous_end: string | null
+  metrics: ComparisonMetric[]
+  rows: ComparisonAccountRow[]
+}
+
 export interface BankInterestResponse {
   total_principal: number
   total_interest: number
