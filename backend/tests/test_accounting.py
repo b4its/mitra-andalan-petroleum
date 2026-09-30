@@ -281,6 +281,36 @@ def test_summary(client: TestClient):
     assert len(data["recent_journals"]) >= 1
 
 
+def test_summary_with_date_filter(client: TestClient):
+    """Summary dengan filter tanggal tidak boleh 500 dan mengembalikan nilai terfilter.
+
+    Regresi: `if c1:` pada SQLAlchemy BinaryExpression melempar
+    TypeError("Boolean value of this clause is not defined") sehingga endpoint
+    mengembalikan 500 dan dashboard menampilkan semua nol.
+    """
+    cash = _create_account(client, "9-3910", "Kas Filter", "asset").json()
+    revenue = _create_account(client, "9-4910", "Pendapatan Filter", "revenue").json()
+    _create_journal(client, cash["id"], revenue["id"], 150000)
+
+    # Menyertakan date_from & date_to (keduanya) memicu bug komparasi boolean.
+    response = client.get(
+        "/api/v1/accounting/summary?date_from=2026-07-01&date_to=2026-07-31"
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert data["total_income"] >= 150000
+    assert data["journal_count"] >= 1
+
+    # Rentang di luar data → nol, tetapi tetap 200 (bukan 500).
+    response = client.get(
+        "/api/v1/accounting/summary?date_from=2020-01-01&date_to=2020-12-31"
+    )
+    assert response.status_code == 200
+    data = response.json()
+    assert data["total_income"] == 0
+    assert data["total_expense"] == 0
+
+
 # ── Neraca (Balance Sheet) ──────────────────────────────────────
 
 def test_balance_sheet_returns_structure(client: TestClient):

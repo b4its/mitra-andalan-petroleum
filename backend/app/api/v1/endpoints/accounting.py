@@ -1100,9 +1100,9 @@ async def get_summary(
     conditions = []
     c1 = _date_cond(JournalEntry.entry_date, "from")
     c2 = _date_cond(JournalEntry.entry_date, "to")
-    if c1:
+    if c1 is not None:
         conditions.append(c1)
-    if c2:
+    if c2 is not None:
         conditions.append(c2)
 
     # Total pemasukan (credit revenue)
