@@ -13,7 +13,7 @@ definePageMeta({ layout: 'finance' })
     </template>
 
     <template #body>
-      <div class="p-4 lg:p-6">
+      <div class="p-4 lg:p-6 min-w-0">
         <ProfilePageForm />
       </div>
     </template>

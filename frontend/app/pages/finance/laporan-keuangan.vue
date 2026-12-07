@@ -20,8 +20,8 @@ definePageMeta({ layout: "finance" });
     </template>
 
     <template #body>
-      <div class="p-4 lg:p-6">
-        <section class="flex flex-col lg:gap-4">
+      <div class="p-4 lg:p-6 min-w-0">
+        <section class="flex flex-col gap-4 min-w-0">
           <UCard>
             <div class="flex flex-wrap items-end gap-3">
               <HomeDateRangePicker v-model="range" />

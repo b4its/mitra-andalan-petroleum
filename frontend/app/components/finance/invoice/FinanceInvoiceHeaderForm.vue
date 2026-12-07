@@ -30,47 +30,71 @@ function onSubmit(_event: FormSubmitEvent<FinanceInvoiceHeaderState>) {
     id="invoice-header"
     :schema="financeInvoiceHeaderSchema"
     :state="state"
-    :ui="{ base: 'lg:w-full lg:max-w-2xl lg:mx-auto mt-8' }"
+    :ui="{ base: 'w-full max-w-2xl mx-auto mt-4 sm:mt-8 min-w-0' }"
     @submit="onSubmit"
   >
     <UPageCard variant="soft">
       <p>Informasi Perusahaan</p>
 
-      <div class="flex w-full gap-4">
-        <UFormField name="companyName" label="Nama" required>
+      <div class="grid grid-cols-1 sm:grid-cols-2 w-full gap-4">
+        <UFormField
+          name="companyName"
+          label="Nama"
+          class="w-full min-w-0"
+          required
+        >
           <UInput
             v-model="state.companyInformation.name"
             type="text"
             autocomplete="off"
             placeholder="PT. XYZ"
+            class="w-full"
           />
         </UFormField>
 
-        <UFormField name="companyEmail" label="Email" required>
+        <UFormField
+          name="companyEmail"
+          label="Email"
+          class="w-full min-w-0"
+          required
+        >
           <UInput
             v-model="state.companyInformation.email"
             type="mail"
             autocomplete="off"
+            class="w-full"
           />
         </UFormField>
       </div>
 
-      <div class="flex w-full gap-4">
-        <UFormField name="address" label="Alamat" required>
+      <div class="grid grid-cols-1 sm:grid-cols-2 w-full gap-4">
+        <UFormField
+          name="address"
+          label="Alamat"
+          class="w-full min-w-0"
+          required
+        >
           <UInput
             v-model="state.companyInformation.address"
             type="text"
             autocomplete="off"
             placeholder="PT. XYZ"
+            class="w-full"
           />
         </UFormField>
 
-        <UFormField name="phoneNumber" label="Nomor Telepon" required>
+        <UFormField
+          name="phoneNumber"
+          label="Nomor Telepon"
+          class="w-full min-w-0"
+          required
+        >
           <UInput
             v-model="state.companyInformation.phoneNumber"
             v-maska="'0541-#######'"
             type="text"
             autocomplete="off"
+            class="w-full"
           />
         </UFormField>
       </div>
@@ -79,8 +103,13 @@ function onSubmit(_event: FormSubmitEvent<FinanceInvoiceHeaderState>) {
 
       <p>Ditagih Kepada &amp; Titik Pengiriman</p>
 
-      <div class="flex w-full gap-4">
-        <UFormField name="billTo" label="Ditagih Kepada" required>
+      <div class="grid grid-cols-1 sm:grid-cols-2 w-full gap-4">
+        <UFormField
+          name="billTo"
+          label="Ditagih Kepada"
+          class="w-full min-w-0"
+          required
+        >
           <UTextarea
             v-model="state.billToInformation"
             class="w-full"
@@ -88,7 +117,12 @@ function onSubmit(_event: FormSubmitEvent<FinanceInvoiceHeaderState>) {
           />
         </UFormField>
 
-        <UFormField name="deliveryPoint" label="Delivery Point" required>
+        <UFormField
+          name="deliveryPoint"
+          label="Delivery Point"
+          class="w-full min-w-0"
+          required
+        >
           <UTextarea
             v-model="state.deliveryPointInformation"
             class="w-full"
@@ -97,7 +131,7 @@ function onSubmit(_event: FormSubmitEvent<FinanceInvoiceHeaderState>) {
         </UFormField>
       </div>
 
-      <div class="flex justify-between pt-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-4">
         <UButton
           variant="ghost"
           color="neutral"

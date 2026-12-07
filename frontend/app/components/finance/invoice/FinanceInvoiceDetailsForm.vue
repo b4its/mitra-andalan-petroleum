@@ -38,24 +38,31 @@ function onSubmit(_event: FormSubmitEvent<FinanceInvoiceDetailsState>) {
     id="invoice-details"
     :schema="financeInvoiceDetailsSchema"
     :state="state"
-    :ui="{ base: 'lg:w-full lg:max-w-2xl lg:mx-auto mt-8' }"
+    :ui="{ base: 'w-full max-w-2xl mx-auto mt-4 sm:mt-8 min-w-0' }"
     @submit="onSubmit"
   >
     <UPageCard variant="soft">
       <p>Informasi Invoice</p>
 
-      <div class="flex w-full gap-4">
-        <UFormField name="invoiceNumber" label="Nomor Invoice" required>
+      <div class="grid grid-cols-1 sm:grid-cols-2 w-full gap-4">
+        <UFormField
+          name="invoiceNumber"
+          label="Nomor Invoice"
+          class="w-full min-w-0"
+          required
+        >
           <UInput
             v-model="state.invoiceInformation.invoiceNumber"
             type="text"
             autocomplete="off"
+            class="w-full"
           />
         </UFormField>
 
         <UFormField
           name="invoiceTerms"
           label="Terms Day After Delivery"
+          class="w-full min-w-0"
           required
         >
           <UInputNumber
@@ -72,12 +79,12 @@ function onSubmit(_event: FormSubmitEvent<FinanceInvoiceDetailsState>) {
         </UFormField>
       </div>
 
-      <div class="flex w-full gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 w-full gap-4">
         <UFormField
           name="invoiceDate"
           label="Tanggal Invoice"
           required
-          class="flex-1"
+          class="w-full min-w-0"
         >
           <UInput
             v-model="state.invoiceInformation.invoiceDate"
@@ -91,7 +98,7 @@ function onSubmit(_event: FormSubmitEvent<FinanceInvoiceDetailsState>) {
           name="invoiceDueDate"
           label="Jatuh Tempo Invoice"
           required
-          class="flex-1"
+          class="w-full min-w-0"
         >
           <UInput
             v-model="state.invoiceInformation.invoiceDueDate"
@@ -106,7 +113,7 @@ function onSubmit(_event: FormSubmitEvent<FinanceInvoiceDetailsState>) {
 
       <p>Informasi Pembelian Customer</p>
 
-      <div class="flex w-full gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 w-full gap-4">
         <!-- <UFormField
           name="customerPurchaseOrderNumber"
           label="No. PO Customer"
@@ -124,6 +131,7 @@ function onSubmit(_event: FormSubmitEvent<FinanceInvoiceDetailsState>) {
         <UFormField
           name="purchaseOrderCustomer"
           label="Nomor Purchase Order"
+          class="w-full min-w-0"
           required
         >
           <USelectMenu
@@ -133,7 +141,7 @@ function onSubmit(_event: FormSubmitEvent<FinanceInvoiceDetailsState>) {
             :items="purchaseOrders"
             placeholder="Pilih Surat Purchase Order Customer"
             value-key="value"
-            :ui="{ content: 'min-w-fit' }"
+            :ui="{ content: 'min-w-fit max-w-[calc(100vw-2rem)]' }"
             class="w-full"
           >
             <template #item-label="{ item }">
@@ -149,12 +157,14 @@ function onSubmit(_event: FormSubmitEvent<FinanceInvoiceDetailsState>) {
         <UFormField
           name="taxInvoiceNumber"
           label="Tax No (Faktur Pajak)"
+          class="w-full min-w-0"
           required
         >
           <UInput
             v-model="state.customerPurchaseInformation.taxInvoiceNumber"
             type="text"
             autocomplete="off"
+            class="w-full"
           />
         </UFormField>
       </div>
@@ -162,6 +172,7 @@ function onSubmit(_event: FormSubmitEvent<FinanceInvoiceDetailsState>) {
       <UFormField
         name="deliveryOrderNumberData"
         label="Nomor Delivery Order"
+        class="w-full min-w-0"
         required
       >
         <USelectMenu
@@ -176,7 +187,7 @@ function onSubmit(_event: FormSubmitEvent<FinanceInvoiceDetailsState>) {
 
       <USeparator />
 
-      <div class="flex justify-between pt-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-4">
         <UButton
           variant="ghost"
           color="neutral"

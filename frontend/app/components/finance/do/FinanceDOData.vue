@@ -42,7 +42,10 @@ interface FinanceDoRow {
 const UBadge = resolveComponent('UBadge')
 const UButton = resolveComponent('UButton')
 const table = useTemplateRef('table')
-const columnPinning = ref({ right: ['actions'] })
+const isDesktop = useMediaQuery('(min-width: 1024px)')
+const columnPinning = computed(() =>
+  isDesktop.value ? { right: ['actions'] } : {}
+)
 const toast = useToast()
 const { get, post } = useApi()
 
@@ -180,8 +183,8 @@ const columns: TableColumn<FinanceDoRow>[] = [
 </script>
 
 <template>
-  <section class="flex flex-col lg:gap-4">
-    <div class="flex items-center gap-2">
+  <section class="flex flex-col gap-4 min-w-0">
+    <div class="flex flex-wrap items-center justify-between gap-2">
       <UInput
         v-model="search"
         icon="i-lucide-search"
@@ -193,46 +196,47 @@ const columns: TableColumn<FinanceDoRow>[] = [
     <div v-if="pending" class="space-y-3">
       <USkeleton v-for="i in 5" :key="i" class="h-12 rounded-lg" />
     </div>
-    <UTable
-      v-else
-      ref="table"
-      v-model:pagination="pagination"
-      :data="DoData"
-      :columns="columns"
-      :column-pinning="columnPinning"
-      :ui="{
-        base: 'table-fixed border-separate border-spacing-0',
-        thead: '[&>tr]:bg-elevated/50 [&>tr]:after:content-none',
-        tbody: '[&>tr]:last:[&>td]:border-b-0',
-        th: 'first:rounded-l-lg last:rounded-r-lg border-y border-default first:border-l last:border-r',
-        td: 'border-b border-default'
-      }"
-      :pagination-options="{ getPaginationRowModel: getPaginationRowModel() }"
-    >
-      <template #actions-cell="{ row }">
-        <div class="flex flex-wrap items-center gap-1.5">
-          <UButton
-            icon="i-lucide-eye"
-            size="xs"
-            color="neutral"
-            variant="ghost"
-            @click="openDetail(row.original.id)"
-          >
-            Lihat
-          </UButton>
-          <UButton
-            :to="`/finance/detail-operations/delivery-order-${row.original.id}`"
-            size="xs"
-            color="primary"
-            variant="outline"
-          >
-            Surat
-          </UButton>
-        </div>
-      </template>
-    </UTable>
+    <div v-else class="w-full overflow-x-auto">
+      <UTable
+        ref="table"
+        v-model:pagination="pagination"
+        :data="DoData"
+        :columns="columns"
+        :column-pinning="columnPinning"
+        :ui="{
+          base: 'min-w-[760px] border-separate border-spacing-0',
+          thead: '[&>tr]:bg-elevated/50 [&>tr]:after:content-none',
+          tbody: '[&>tr]:last:[&>td]:border-b-0',
+          th: 'first:rounded-l-lg last:rounded-r-lg border-y border-default first:border-l last:border-r',
+          td: 'border-b border-default'
+        }"
+        :pagination-options="{ getPaginationRowModel: getPaginationRowModel() }"
+      >
+        <template #actions-cell="{ row }">
+          <div class="flex flex-wrap sm:flex-nowrap items-center gap-1.5">
+            <UButton
+              icon="i-lucide-eye"
+              size="xs"
+              color="neutral"
+              variant="ghost"
+              @click="openDetail(row.original.id)"
+            >
+              Lihat
+            </UButton>
+            <UButton
+              :to="`/finance/detail-operations/delivery-order-${row.original.id}`"
+              size="xs"
+              color="primary"
+              variant="outline"
+            >
+              Surat
+            </UButton>
+          </div>
+        </template>
+      </UTable>
+    </div>
 
-    <div class="flex justify-end border-t border-default pt-4 px-4">
+    <div class="flex justify-center sm:justify-end border-t border-default pt-4 px-2 sm:px-4">
       <UPagination
         :page="(table?.tableApi?.getState().pagination.pageIndex || 0) + 1"
         :items-per-page="table?.tableApi?.getState().pagination.pageSize"
@@ -265,7 +269,7 @@ const columns: TableColumn<FinanceDoRow>[] = [
       </p>
     </template>
     <template #footer>
-      <div class="flex justify-end gap-2">
+      <div class="flex flex-wrap justify-end gap-2">
         <UButton
           color="warning"
           :loading="lunasOngkirLoading"

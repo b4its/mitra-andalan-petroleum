@@ -136,9 +136,9 @@ function onExportPDF() {
 </script>
 
 <template>
-  <div class="flex flex-col gap-4">
+  <div class="flex flex-col gap-4 min-w-0">
     <div v-if="pending" class="flex flex-col gap-4">
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <USkeleton v-for="i in 4" :key="i" class="h-24 rounded-lg" />
       </div>
       <USkeleton v-for="i in 3" :key="'s' + i" class="h-52 rounded-lg" />
@@ -146,37 +146,41 @@ function onExportPDF() {
 
     <template v-else-if="data">
       <!-- Highlight Cards -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <UCard color="success" variant="subtle">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <UCard color="success" variant="subtle" class="min-w-0">
           <p class="text-sm text-neutral-500 dark:text-neutral-400">Pendapatan</p>
-          <p class="text-2xl font-bold">
+          <p class="text-2xl font-bold min-w-0">
             <CurrencyText :value="data.income.total_revenue" size="lg" />
           </p>
         </UCard>
-        <UCard color="error" variant="subtle">
+        <UCard color="error" variant="subtle" class="min-w-0">
           <p class="text-sm text-neutral-500 dark:text-neutral-400">Beban</p>
-          <p class="text-2xl font-bold">
+          <p class="text-2xl font-bold min-w-0">
             <CurrencyText :value="data.income.total_expenses" size="lg" />
           </p>
         </UCard>
-        <UCard :color="data.income.net_income >= 0 ? 'primary' : 'error'" variant="subtle">
+        <UCard
+          :color="data.income.net_income >= 0 ? 'primary' : 'error'"
+          variant="subtle"
+          class="min-w-0"
+        >
           <p class="text-sm text-neutral-500 dark:text-neutral-400">Laba Bersih</p>
-          <p class="text-2xl font-bold">
+          <p class="text-2xl font-bold min-w-0">
             <CurrencyText :value="data.income.net_income" size="lg" />
           </p>
         </UCard>
-        <UCard color="info" variant="subtle">
+        <UCard color="info" variant="subtle" class="min-w-0">
           <p class="text-sm text-neutral-500 dark:text-neutral-400">Saldo Kas</p>
-          <p class="text-2xl font-bold">
+          <p class="text-2xl font-bold min-w-0">
             <CurrencyText :value="data.cashflow.closing_balance" size="lg" />
           </p>
         </UCard>
       </div>
 
       <UCard v-if="!isBalanced" color="warning" variant="soft">
-        <div class="flex items-center gap-2">
-          <UIcon name="i-lucide-alert-triangle" class="size-5" />
-          <span class="text-sm">
+        <div class="flex items-start sm:items-center gap-2">
+          <UIcon name="i-lucide-alert-triangle" class="size-5 shrink-0 mt-0.5 sm:mt-0" />
+          <span class="text-sm min-w-0 break-words">
             Neraca tidak balance: Aset ({{ formatCurrency(data.balance.total_assets) }}) ≠
             Kewajiban + Ekuitas ({{ formatCurrency(data.balance.total_liabilities + data.balance.total_equity) }})
           </span>
@@ -184,8 +188,8 @@ function onExportPDF() {
       </UCard>
 
       <!-- Ringkasan per bagian -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <UCard v-for="sec in sections" :key="sec.title">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <UCard v-for="sec in sections" :key="sec.title" class="min-w-0">
           <template #header>
             <span class="font-semibold">{{ sec.title }}</span>
           </template>
@@ -193,10 +197,10 @@ function onExportPDF() {
             <div
               v-for="line in sec.lines"
               :key="line.label"
-              class="flex items-center justify-between py-2"
+              class="flex items-center justify-between gap-3 py-2"
             >
-              <span class="text-muted">{{ line.label }}</span>
-              <span class="font-medium">{{ line.value }}</span>
+              <span class="text-muted min-w-0">{{ line.label }}</span>
+              <span class="font-medium shrink-0 text-right tabular-nums">{{ line.value }}</span>
             </div>
             <p v-if="!sec.lines.length" class="py-4 text-center text-sm text-neutral-500">
               Tidak ada data
@@ -206,28 +210,28 @@ function onExportPDF() {
       </div>
 
       <!-- Perbandingan periode -->
-      <UCard v-if="!compact">
+      <UCard v-if="!compact" class="min-w-0">
         <template #header>
           <span class="font-semibold">Perbandingan dengan Periode Sebelumnya</span>
         </template>
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div
             v-for="m in data.comparison.metrics"
             :key="m.label"
-            class="rounded-lg border border-default p-3"
+            class="rounded-lg border border-default p-3 min-w-0"
           >
             <p class="text-xs text-muted uppercase">{{ m.label }}</p>
-            <p class="text-lg font-bold">
+            <p class="text-lg font-bold min-w-0">
               <CurrencyText :value="m.current" size="md" />
             </p>
             <p
-              class="text-xs font-medium"
+              class="text-xs font-medium break-words"
               :class="m.change >= 0 ? 'text-success' : 'text-error'"
             >
               {{ m.change >= 0 ? "+" : "" }}{{ formatCurrency(m.change) }}
               ({{ m.change_percent >= 0 ? "+" : "" }}{{ m.change_percent.toFixed(2) }}%)
             </p>
-            <p class="text-xs text-muted">
+            <p class="text-xs text-muted break-words">
               Periode lalu: {{ formatCurrency(m.previous) }}
             </p>
           </div>
@@ -235,37 +239,37 @@ function onExportPDF() {
       </UCard>
 
       <!-- Rincian Laba Rugi per akun -->
-      <UCard>
+      <UCard class="min-w-0">
         <template #header>
-          <span class="font-semibold">Rincian Pendapatan & Beban per Akun</span>
+          <span class="font-semibold">Rincian Pendapatan &amp; Beban per Akun</span>
         </template>
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div>
+          <div class="min-w-0">
             <p class="mb-2 text-sm font-semibold text-success">Pendapatan</p>
             <div class="flex flex-col divide-y divide-default text-sm">
               <div
                 v-for="a in data.income.revenue.accounts"
                 :key="a.account_id"
-                class="flex items-center justify-between py-2"
+                class="flex items-center justify-between gap-3 py-2"
               >
-                <span class="text-muted">{{ a.account_code }} - {{ a.account_name }}</span>
-                <span class="font-medium">{{ formatCurrency(a.amount) }}</span>
+                <span class="text-muted min-w-0 break-words">{{ a.account_code }} - {{ a.account_name }}</span>
+                <span class="font-medium shrink-0 text-right tabular-nums">{{ formatCurrency(a.amount) }}</span>
               </div>
               <p v-if="!data.income.revenue.accounts.length" class="py-3 text-neutral-500">
                 Belum ada
               </p>
             </div>
           </div>
-          <div>
+          <div class="min-w-0">
             <p class="mb-2 text-sm font-semibold text-error">Beban</p>
             <div class="flex flex-col divide-y divide-default text-sm">
               <div
                 v-for="a in data.income.expenses.accounts"
                 :key="a.account_id"
-                class="flex items-center justify-between py-2"
+                class="flex items-center justify-between gap-3 py-2"
               >
-                <span class="text-muted">{{ a.account_code }} - {{ a.account_name }}</span>
-                <span class="font-medium">{{ formatCurrency(a.amount) }}</span>
+                <span class="text-muted min-w-0 break-words">{{ a.account_code }} - {{ a.account_name }}</span>
+                <span class="font-medium shrink-0 text-right tabular-nums">{{ formatCurrency(a.amount) }}</span>
               </div>
               <p v-if="!data.income.expenses.accounts.length" class="py-3 text-neutral-500">
                 Belum ada
@@ -276,9 +280,9 @@ function onExportPDF() {
       </UCard>
 
       <!-- Neraca Saldo -->
-      <UCard v-if="!compact">
+      <UCard v-if="!compact" class="min-w-0">
         <template #header>
-          <div class="flex items-center justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="font-semibold">Neraca Saldo</span>
             <span
               class="text-xs font-medium"
@@ -292,20 +296,22 @@ function onExportPDF() {
             </span>
           </div>
         </template>
-        <div class="flex flex-col divide-y divide-default text-sm">
-          <div
-            v-for="r in data.trial.rows"
-            :key="r.account_id"
-            class="flex items-center justify-between py-2"
-          >
-            <span class="text-muted">{{ r.account_code }} - {{ r.account_name }}</span>
-            <span class="font-medium">
-              {{ r.debit ? `D ${formatCurrency(r.debit)}` : `K ${formatCurrency(r.credit)}` }}
-            </span>
+        <div class="overflow-x-auto">
+          <div class="flex flex-col divide-y divide-default text-sm min-w-0">
+            <div
+              v-for="r in data.trial.rows"
+              :key="r.account_id"
+              class="flex items-center justify-between gap-3 py-2"
+            >
+              <span class="text-muted min-w-0 break-words">{{ r.account_code }} - {{ r.account_name }}</span>
+              <span class="font-medium shrink-0 text-right tabular-nums">
+                {{ r.debit ? `D ${formatCurrency(r.debit)}` : `K ${formatCurrency(r.credit)}` }}
+              </span>
+            </div>
+            <p v-if="!data.trial.rows.length" class="py-4 text-center text-neutral-500">
+              Belum ada data
+            </p>
           </div>
-          <p v-if="!data.trial.rows.length" class="py-4 text-center text-neutral-500">
-            Belum ada data
-          </p>
         </div>
       </UCard>
 

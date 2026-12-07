@@ -6,7 +6,7 @@ const route = useRoute();
 const invoiceId = route.params.id;
 const { get } = useApi();
 
-const { data: invoiceDetails, pending } = await useAsyncData(
+const { data: invoiceDetails } = await useAsyncData(
   "invoice-details",
   async () => {
     const res = await get<InvoiceDetails>(`/invoices/${invoiceId}`);
@@ -16,6 +16,12 @@ const { data: invoiceDetails, pending } = await useAsyncData(
 const details = computed<InvoiceDetailsData | null>(
   () => invoiceDetails.value?.details ?? null,
 );
+const navbarTitle = computed(() => {
+  const num = details.value?.invoiceInformation?.invoiceNumber;
+  const billTo = details.value?.billToInformation;
+  const base = num ? `Invoice (${num})` : "Detail Invoice";
+  return billTo ? `${base} | ${billTo}` : base;
+});
 
 const links = [
   [
@@ -33,9 +39,7 @@ definePageMeta({ layout: "finance" });
 <template>
   <UDashboardPanel id="detail-invoice" :ui="{ body: 'lg:py-12' }">
     <template #header>
-      <UDashboardNavbar
-        :title="`Invoice (${details?.invoiceInformation?.invoiceNumber}) ${details?.billToInformation ? `| ${details.billToInformation}` : ''}`"
-      >
+      <UDashboardNavbar :title="navbarTitle">
         <template #leading>
           <UDashboardSidebarCollapse />
         </template>
@@ -43,12 +47,16 @@ definePageMeta({ layout: "finance" });
 
       <UDashboardToolbar>
         <!-- NOTE: The `-mx-1` class is used to align with the `DashboardSidebarCollapse` button here. -->
-        <UNavigationMenu :items="links" highlight class="-mx-1 flex-1" />
+        <UNavigationMenu
+          :items="links"
+          highlight
+          class="-mx-1 flex-1 overflow-x-auto"
+        />
       </UDashboardToolbar>
     </template>
 
     <template #body>
-      <div class="flex flex-col gap-4 sm:gap-6 lg:gap-12 w-full px-4 lg:px-6">
+      <div class="flex flex-col gap-4 sm:gap-6 lg:gap-12 w-full min-w-0 px-4 lg:px-6">
         <NuxtPage />
       </div>
     </template>

@@ -28,15 +28,15 @@ definePageMeta({ layout: "finance" });
     </template>
 
     <template #body>
-      <div class="p-4 lg:p-6 space-y-6">
-        <h1 class="text-3xl font-bold dark:text-neutral-50 text-neutral-900">
+      <div class="p-4 lg:p-6 space-y-6 min-w-0">
+        <h1 class="text-2xl sm:text-3xl font-bold dark:text-neutral-50 text-neutral-900">
           Rekap Data Finance
         </h1>
         <FinanceStats :period="period" :range="range" />
 
-        <div class="flex flex-col gap-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
+        <div class="flex flex-col gap-4 min-w-0">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="min-w-0">
               <h2 class="text-xl font-semibold text-neutral-900 dark:text-neutral-50">
                 Laporan Keuangan
               </h2>

@@ -53,35 +53,53 @@ function onSubmit(_event: FormSubmitEvent<FinanceInvoiceFooterState>) {
     id="invoice-footer"
     :schema="financeInvoiceFooterSchema"
     :state="state"
-    :ui="{ base: 'lg:w-full lg:max-w-2xl lg:mx-auto mt-8' }"
+    :ui="{ base: 'w-full max-w-2xl mx-auto mt-4 sm:mt-8 min-w-0' }"
     @submit="onSubmit"
   >
     <UPageCard variant="soft">
       <p>Rekening Pembayaran</p>
 
-      <div class="flex w-full gap-4">
-        <UFormField name="bankName" label="Nama Bank" required>
+      <div class="grid grid-cols-1 sm:grid-cols-2 w-full gap-4">
+        <UFormField
+          name="bankName"
+          label="Nama Bank"
+          class="w-full min-w-0"
+          required
+        >
           <UInput
             v-model="state.paymentInformation.bankName"
             type="text"
             autocomplete="off"
+            class="w-full"
           />
         </UFormField>
 
-        <UFormField name="accountNumber" label="Nomor Rekening" required>
+        <UFormField
+          name="accountNumber"
+          label="Nomor Rekening"
+          class="w-full min-w-0"
+          required
+        >
           <UInput
             v-model="state.paymentInformation.accountNumber"
             type="text"
             autocomplete="off"
+            class="w-full"
           />
         </UFormField>
       </div>
 
-      <UFormField name="accountName" label="Nama Rekening" required>
+      <UFormField
+        name="accountName"
+        label="Nama Rekening"
+        class="w-full min-w-0"
+        required
+      >
         <UInput
           v-model="state.paymentInformation.accountName"
           type="text"
           autocomplete="off"
+          class="w-full"
         />
       </UFormField>
 
@@ -98,16 +116,21 @@ function onSubmit(_event: FormSubmitEvent<FinanceInvoiceFooterState>) {
           <UFormField
             :name="`note.${index}.name`"
             label="Ketentuan"
-            class="w-full"
+            class="w-full min-w-0"
             required
           >
-            <UInput v-model="term.term" placeholder="Ketentuan 1" />
+            <UInput
+              v-model="term.term"
+              placeholder="Ketentuan 1"
+              class="w-full"
+            />
           </UFormField>
 
           <UButton
             icon="i-lucide-trash-2"
             color="error"
             variant="ghost"
+            class="shrink-0"
             :disabled="state.termsAndCondition.length === 1"
             @click="removeNote(index)"
           />
@@ -128,7 +151,12 @@ function onSubmit(_event: FormSubmitEvent<FinanceInvoiceFooterState>) {
       <p>Tertanda Pengirim</p>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 w-full gap-4">
-        <UFormField name="companyName" label="Nama Perusahaan" required>
+        <UFormField
+          name="companyName"
+          label="Nama Perusahaan"
+          class="w-full min-w-0"
+          required
+        >
           <UInput
             v-model="state.signature.companyName"
             type="text"
@@ -137,8 +165,13 @@ function onSubmit(_event: FormSubmitEvent<FinanceInvoiceFooterState>) {
           />
         </UFormField>
 
-        <div class="flex flex-col gap-2">
-          <UFormField name="createdBy" label="Dibuat Oleh" required>
+        <div class="flex flex-col gap-2 min-w-0">
+          <UFormField
+            name="createdBy"
+            label="Dibuat Oleh"
+            class="w-full min-w-0"
+            required
+          >
             <UInput
               v-model="state.signature.createdBy"
               type="text"
@@ -154,22 +187,24 @@ function onSubmit(_event: FormSubmitEvent<FinanceInvoiceFooterState>) {
         </div>
       </div>
 
-      <div class="flex justify-between pt-4">
+      <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3 pt-4">
         <UButton
           variant="ghost"
           color="neutral"
           leading-icon="i-lucide-arrow-left"
+          class="w-full sm:w-auto justify-center"
           :disabled="!hasPrevious"
           @click="previous"
         >
           Sebelumnya
         </UButton>
 
-        <div class="flex gap-2">
+        <div class="flex flex-wrap sm:flex-nowrap justify-end gap-2">
           <UButton
             color="info"
             variant="soft"
             leading-icon="i-lucide-eye"
+            class="flex-1 sm:flex-none justify-center"
             @click="onPreview"
           >
             Preview Dokumen
@@ -179,6 +214,7 @@ function onSubmit(_event: FormSubmitEvent<FinanceInvoiceFooterState>) {
             :loading="isLoading"
             type="submit"
             trailing-icon="i-lucide-arrow-right"
+            class="flex-1 sm:flex-none justify-center"
           >
             Selesai
           </UButton>

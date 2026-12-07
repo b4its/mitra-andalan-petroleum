@@ -329,6 +329,12 @@ definePageMeta({ layout: 'finance' })
     v-model="currentStep"
     disabled
     :items
+    :ui="{
+      root: 'w-full min-w-0',
+      header: 'overflow-x-auto pb-2 sm:overflow-visible sm:pb-0',
+      item: 'min-w-24 sm:min-w-0',
+      title: 'text-xs sm:text-sm'
+    }"
   >
     <template #invoiceHeader>
       <FinanceInvoiceHeaderForm
