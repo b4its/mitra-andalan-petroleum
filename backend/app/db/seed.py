@@ -28,7 +28,7 @@ from app.models.upload import Upload
 from app.models.po_transportir import PoTransportir
 from app.models.accounting import Account, JournalEntry, JournalLine
 from app.models.activity import Activity, ActivityType
-from app.models.rbac import RolePermission
+from app.models.rbac import RolePermission, UserAllowedRole, UserPermission
 from app.core.rbac import ensure_role_permissions_seeded
 from app.utils.activity_logger import model_to_dict
 
@@ -37,6 +37,8 @@ from app.utils.activity_logger import model_to_dict
 _CLEAR_ORDER = [
     # Level 0: Activity logs & RBAC permissions
     Activity,
+    UserPermission,
+    UserAllowedRole,
     RolePermission,
 
     # Level 0: Uploads first (not referenced by others during clear)

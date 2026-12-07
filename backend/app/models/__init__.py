@@ -14,7 +14,7 @@ from app.models.po_transportir import PoTransportir
 from app.models.accounting import Account, JournalEntry, JournalLine
 from app.models.activity import Activity
 from app.models.company import Company
-from app.models.rbac import RolePermission
+from app.models.rbac import RolePermission, UserAllowedRole, UserPermission
 
 __all__ = [
     "User",
@@ -34,4 +34,6 @@ __all__ = [
     "JournalLine",
     "Company",
     "RolePermission",
+    "UserAllowedRole",
+    "UserPermission",
 ]

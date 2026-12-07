@@ -76,7 +76,53 @@ class RbacUserRoleUpdateRequest(BaseModel):
     role: str
 
 
-class RbacMeResponse(BaseModel):
+class RbacUserBrief(BaseModel):
+    id: str
+    name: str
+    email: str
     role: str
+
+
+class RbacUserSummary(BaseModel):
+    id: str
+    name: str
+    email: str
+    role: str
+    allowed_roles: list[str] = Field(default_factory=list)
+    locked: bool = False
+    allowed_count: int
+    total_count: int
+
+
+class RbacUsersListResponse(BaseModel):
+    catalog: RbacCatalogResponse
+    items: list[RbacUserSummary]
+    role_counts: dict[str, int]
+
+
+class RbacUserPermissionsResponse(BaseModel):
+    user: RbacUserBrief
+    locked: bool = False
+    allowed_roles: list[str] = Field(default_factory=list)
+    permissions: dict[str, dict[str, bool]]
+
+
+class RbacUserAllowedRolesUpdateRequest(BaseModel):
+    allowed_roles: list[str]
+
+
+class RbacUserPermissionsUpdateRequest(BaseModel):
+    allowed_roles: list[str] | None = None
+    permissions: list[RbacPermissionItem] = Field(default_factory=list)
+
+
+class RbacCopyUserRequest(BaseModel):
+    source_user_id: str
+
+
+class RbacMeResponse(BaseModel):
+    user_id: str | None = None
+    role: str
+    allowed_roles: list[str] = Field(default_factory=list)
     permissions: dict[str, list[str]]
     catalog: RbacCatalogResponse

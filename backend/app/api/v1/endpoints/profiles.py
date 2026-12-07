@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, Request
 from passlib.hash import bcrypt
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_db
@@ -35,8 +35,18 @@ def _safe_user_dict(user: User) -> dict:
     description="Daftar semua user/profile (terbaru di atas). User memiliki `signature` (URL tanda tangan) dan `signature_caption` (penanda siapa).",
     dependencies=[Depends(require_permission(("admin.users", "view"), ("admin.rbac", "view")))],
 )
-async def list_profiles(db: AsyncSession = Depends(get_db)):
-    result = await db.execute(select(User).order_by(User.created_at.desc()))
+async def list_profiles(
+    role: str | None = None,
+    search: str | None = None,
+    db: AsyncSession = Depends(get_db),
+):
+    query = select(User).order_by(User.created_at.desc())
+    if role and role.strip() and role.strip() != "all":
+        query = query.where(User.role == role.strip())
+    if search and search.strip():
+        term = f"%{search.strip()}%"
+        query = query.where(or_(User.name.ilike(term), User.email.ilike(term)))
+    result = await db.execute(query)
     return result.scalars().all()
 
 

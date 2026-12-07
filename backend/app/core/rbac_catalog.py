@@ -562,9 +562,34 @@ RBAC_FEATURES: list[RbacFeatureDef] = [
 
 FEATURE_BY_KEY: dict[str, RbacFeatureDef] = {f["key"]: f for f in RBAC_FEATURES}
 
+ROLE_MODULES: dict[str, list[str]] = {
+    "finance": ["finance"],
+    "accounting": ["accounting"],
+    "marketing": ["marketing"],
+    "operations": ["operations"],
+    "admin": ["admin", "master"],
+}
+
 
 def validate_role(role: str) -> bool:
     return role in VALID_ROLE_KEYS
+
+
+def get_modules_for_role(role: str) -> list[str]:
+    return list(ROLE_MODULES.get(role, []))
+
+
+def get_features_for_role(
+    role: str,
+    include_admin_only: bool | None = None,
+) -> list[RbacFeatureDef]:
+    modules = set(get_modules_for_role(role))
+    allow_admin_only = (role == "admin") if include_admin_only is None else include_admin_only
+    return [
+        feat
+        for feat in RBAC_FEATURES
+        if feat["module"] in modules and (allow_admin_only or not feat["admin_only"])
+    ]
 
 
 def is_admin_only_feature(feature_key: str) -> bool:
