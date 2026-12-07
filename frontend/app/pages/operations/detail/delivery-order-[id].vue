@@ -83,21 +83,21 @@ watch(
 </script>
 
 <template>
-  <main class="min-h-180 w-full">
-    <div v-if="pending" class="h-180 w-full space-y-4 p-8">
-      <USkeleton class="h-8 w-64 rounded" />
-      <USkeleton class="h-4 w-80 rounded" />
+  <main class="min-h-[420px] sm:min-h-180 w-full">
+    <div v-if="pending" class="h-[65vh] sm:h-[75vh] lg:h-180 min-h-[420px] w-full space-y-4 p-4 sm:p-8">
+      <USkeleton class="h-8 w-full max-w-64 rounded" />
+      <USkeleton class="h-4 w-full max-w-80 rounded" />
       <USkeleton class="h-40 w-full rounded-lg" />
       <USkeleton class="h-32 w-full rounded-lg" />
       <USkeleton class="h-40 w-full rounded-lg" />
     </div>
 
-    <iframe v-else-if="pdfLink" :src="pdfLink" class="h-180 w-full" />
+    <iframe v-else-if="pdfLink" :src="pdfLink" class="h-[65vh] sm:h-[75vh] lg:h-180 min-h-[420px] w-full" />
 
-    <UCard v-else class="mx-auto max-w-3xl">
+    <UCard v-else class="mx-auto w-full max-w-3xl">
       <template #header>
         <div class="flex items-start gap-3">
-          <UIcon name="i-lucide-file-warning" class="mt-1 size-6 text-warning" />
+          <UIcon name="i-lucide-file-warning" class="mt-1 size-6 shrink-0 text-warning" />
           <div>
             <h2 class="text-lg font-semibold text-neutral-900 dark:text-neutral-50">
               Data Delivery Order belum lengkap
@@ -114,7 +114,7 @@ watch(
           Lengkapi data berikut di halaman form pembuatan Delivery Order, lalu buka kembali surat ini untuk mencetak PDF.
         </p>
 
-        <div class="grid gap-2 sm:grid-cols-2">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <UBadge
             v-for="field in missingFields"
             :key="field"

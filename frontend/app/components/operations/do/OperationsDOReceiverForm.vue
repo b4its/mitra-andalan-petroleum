@@ -26,31 +26,26 @@ function onSubmit(_event: FormSubmitEvent<OperationsDOReceiverState>) {
     id="do-receiver"
     :schema="operationsDOReceiverSchema"
     :state="state"
-    :ui="{ base: 'lg:w-full lg:max-w-2xl lg:mx-auto mt-8' }"
+    :ui="{ base: 'w-full max-w-2xl mx-auto mt-4 sm:mt-8' }"
     @submit="onSubmit"
   >
     <UPageCard variant="soft">
       <p>Informasi Customer</p>
 
-      <div class="flex w-full gap-4">
-        <UFormField name="customerName" label="Nama Customer" required>
-          <UInput
-            v-model="state.customerName"
-            type="text"
-            autocomplete="off"
-            placeholder="PT. XYZ"
-          />
-        </UFormField>
-
-        <!-- <UFormField name="customerId" label="ID Customer" required>
-          <UInput
-            v-model="state.customerId"
-            type="text"
-            autocomplete="off"
-            placeholder="PT. XYZ"
-          />
-        </UFormField> -->
-      </div>
+      <UFormField
+        name="customerName"
+        label="Nama Customer"
+        class="w-full min-w-0"
+        required
+      >
+        <UInput
+          v-model="state.customerName"
+          type="text"
+          autocomplete="off"
+          placeholder="PT. XYZ"
+          class="w-full"
+        />
+      </UFormField>
 
       <UFormField name="customerAddress" label="Alamat" required>
         <UInput
@@ -58,6 +53,7 @@ function onSubmit(_event: FormSubmitEvent<OperationsDOReceiverState>) {
           type="text"
           autocomplete="off"
           placeholder="Samarinda"
+          class="w-full"
         />
       </UFormField>
 
@@ -65,21 +61,33 @@ function onSubmit(_event: FormSubmitEvent<OperationsDOReceiverState>) {
 
       <p>Informasi Penerima</p>
 
-      <div class="flex w-full gap-4">
-        <UFormField name="receiverInformation.name" label="Nama Penerima" required>
+      <div class="grid grid-cols-1 sm:grid-cols-2 w-full gap-4">
+        <UFormField
+          name="receiverInformation.name"
+          label="Nama Penerima"
+          class="w-full min-w-0"
+          required
+        >
           <UInput
             v-model="state.receiverInformation.name"
             type="text"
             autocomplete="off"
+            class="w-full"
           />
         </UFormField>
 
-        <UFormField name="receiverInformation.phoneNumber" label="Nomor Telepon" required>
+        <UFormField
+          name="receiverInformation.phoneNumber"
+          label="Nomor Telepon"
+          class="w-full min-w-0"
+          required
+        >
           <UInput
             v-model="state.receiverInformation.phoneNumber"
             v-maska="'#### #### ####'"
             type="text"
             autocomplete="off"
+            class="w-full"
           />
         </UFormField>
       </div>
@@ -91,12 +99,13 @@ function onSubmit(_event: FormSubmitEvent<OperationsDOReceiverState>) {
           v-model="state.receiverDateReceived"
           type="date"
           autocomplete="off"
+          class="w-full"
         />
       </UFormField>
 
       <USeparator />
 
-      <div class="flex justify-between pt-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-4">
         <UButton
           variant="ghost"
           color="neutral"

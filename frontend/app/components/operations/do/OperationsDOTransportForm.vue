@@ -58,28 +58,40 @@ function onSubmit(_event: FormSubmitEvent<OperationsDOTransportState>) {
     id="do-transport"
     :schema="operationsDOTransportSchema"
     :state="state"
-    :ui="{ base: 'lg:w-full lg:max-w-2xl lg:mx-auto mt-8' }"
+    :ui="{ base: 'w-full max-w-2xl mx-auto mt-4 sm:mt-8' }"
     @submit="onSubmit"
   >
     <UPageCard variant="soft">
       <p>Informasi Agen/Transportir</p>
 
-      <div class="flex w-full gap-4">
-        <UFormField name="transportName" label="Nama Agen/Transportir" required>
+      <div class="grid grid-cols-1 sm:grid-cols-2 w-full gap-4">
+        <UFormField
+          name="transportName"
+          label="Nama Agen/Transportir"
+          class="w-full min-w-0"
+          required
+        >
           <UInput
             v-model="state.transportName"
             type="text"
             autocomplete="off"
             placeholder="PT. XYZ"
+            class="w-full"
           />
         </UFormField>
 
-        <UFormField name="transportId" label="ID Agen/Transportir" required>
+        <UFormField
+          name="transportId"
+          label="ID Agen/Transportir"
+          class="w-full min-w-0"
+          required
+        >
           <UInput
             v-model="state.transportId"
             type="text"
             autocomplete="off"
             placeholder="PT. XYZ"
+            class="w-full"
           />
         </UFormField>
       </div>
@@ -102,20 +114,32 @@ function onSubmit(_event: FormSubmitEvent<OperationsDOTransportState>) {
 
       <p>Informasi Penerima</p>
 
-      <div class="flex w-full gap-4">
-        <UFormField name="driverInformation.name" label="Nama Driver" required>
+      <div class="grid grid-cols-1 sm:grid-cols-2 w-full gap-4">
+        <UFormField
+          name="driverInformation.name"
+          label="Nama Driver"
+          class="w-full min-w-0"
+          required
+        >
           <UInput
             v-model="state.driverInformation.name"
             type="text"
             autocomplete="off"
+            class="w-full"
           />
         </UFormField>
 
-        <UFormField name="driverInformation.phoneNumber" label="Nomor Telepon" required>
+        <UFormField
+          name="driverInformation.phoneNumber"
+          label="Nomor Telepon"
+          class="w-full min-w-0"
+          required
+        >
           <UInput
             v-model="state.driverInformation.phoneNumber"
             type="text"
             autocomplete="off"
+            class="w-full"
           />
         </UFormField>
       </div>
@@ -127,12 +151,13 @@ function onSubmit(_event: FormSubmitEvent<OperationsDOTransportState>) {
           v-model="state.transportDateReceived"
           type="date"
           autocomplete="off"
+          class="w-full"
         />
       </UFormField>
 
       <USeparator />
 
-      <div class="flex justify-between pt-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-4">
         <UButton
           variant="ghost"
           color="neutral"

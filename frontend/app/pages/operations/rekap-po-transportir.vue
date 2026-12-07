@@ -111,7 +111,7 @@ definePageMeta({ layout: "operations" });
     </template>
 
     <template #body>
-      <div class="p-4 lg:p-6">
+      <div class="p-4 lg:p-6 min-w-0">
         <div class="flex flex-wrap items-center gap-2 mb-4">
           <UInput
             v-model="search"
@@ -133,44 +133,45 @@ definePageMeta({ layout: "operations" });
                 'group-data-[state=open]:rotate-180 transition-transform duration-200',
             }"
             placeholder="Filter status"
-            class="min-w-28"
+            class="w-full sm:w-auto sm:min-w-48"
           />
         </div>
 
         <div v-if="pending" class="space-y-3">
           <USkeleton v-for="i in 5" :key="i" class="h-12 rounded-lg" />
         </div>
-        <UTable
-          v-else
-          ref="table"
-          v-model:pagination="pagination"
-          :data="rows"
-          :columns="columns"
-          :ui="{
-            base: 'table-fixed border-separate border-spacing-0',
-            thead: '[&>tr]:bg-elevated/50 [&>tr]:after:content-none',
-            tbody: '[&>tr]:last:[&>td]:border-b-0',
-            th: 'first:rounded-l-lg last:rounded-r-lg border-y border-default first:border-l last:border-r',
-            td: 'border-b border-default',
-          }"
-          :pagination-options="{
-            getPaginationRowModel: getPaginationRowModel(),
-          }"
-        >
-          <template #actions-cell="{ row }">
-            <UButton
-              :to="`/operations/detail-transport/po-transportir-${row.original.id}`"
-              variant="solid"
-              size="sm"
-              color="primary"
-              icon="i-lucide-file-text"
-            >
-              Lihat Surat
-            </UButton>
-          </template>
-        </UTable>
+        <div v-else class="w-full overflow-x-auto min-w-0">
+          <UTable
+            ref="table"
+            v-model:pagination="pagination"
+            :data="rows"
+            :columns="columns"
+            :ui="{
+              base: 'min-w-full border-separate border-spacing-0',
+              thead: '[&>tr]:bg-elevated/50 [&>tr]:after:content-none',
+              tbody: '[&>tr]:last:[&>td]:border-b-0',
+              th: 'first:rounded-l-lg last:rounded-r-lg border-y border-default first:border-l last:border-r whitespace-nowrap',
+              td: 'border-b border-default whitespace-nowrap',
+            }"
+            :pagination-options="{
+              getPaginationRowModel: getPaginationRowModel(),
+            }"
+          >
+            <template #actions-cell="{ row }">
+              <UButton
+                :to="`/operations/detail-transport/po-transportir-${row.original.id}`"
+                variant="solid"
+                size="sm"
+                color="primary"
+                icon="i-lucide-file-text"
+              >
+                Lihat Surat
+              </UButton>
+            </template>
+          </UTable>
+        </div>
 
-        <div class="flex justify-end border-t border-default pt-4 px-4">
+        <div class="flex flex-wrap justify-end border-t border-default pt-4 px-2 sm:px-4">
           <UPagination
             :page="(table?.tableApi?.getState().pagination.pageIndex || 0) + 1"
             :items-per-page="table?.tableApi?.getState().pagination.pageSize"

@@ -16,7 +16,9 @@ definePageMeta({ layout: 'operations' })
     </template>
 
     <template #body>
-      <OperationsDOData />
+      <div class="p-4 lg:p-6 min-w-0">
+        <OperationsDOData />
+      </div>
     </template>
   </UDashboardPanel>
 </template>

@@ -125,7 +125,7 @@ function onSubmit(_event: FormSubmitEvent<OperationsPOTransportDetailsState>) {
     id="po-transport-details"
     :schema="operationsPOTransportDetailsSchema"
     :state="state"
-    :ui="{ base: 'lg:w-full lg:max-w-5xl lg:mx-auto mt-8' }"
+    :ui="{ base: 'w-full max-w-5xl mx-auto mt-4 sm:mt-8' }"
     @submit="onSubmit"
   >
     <UPageCard variant="soft">
@@ -159,90 +159,116 @@ function onSubmit(_event: FormSubmitEvent<OperationsPOTransportDetailsState>) {
         <div
           v-for="(product, index) in products"
           :key="`product-${index}`"
-          class="flex items-end gap-2"
+          class="rounded-lg border border-default p-3 space-y-3"
         >
-          <UFormField
-            :name="`products.${index}.name`"
-            label="Produk"
-            class="w-full"
-            required
-          >
-            <UInput v-model="product.name" placeholder="Nama produk" />
-          </UFormField>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <UFormField
+              :name="`products.${index}.name`"
+              label="Produk"
+              class="w-full min-w-0"
+              required
+            >
+              <UInput
+                v-model="product.name"
+                placeholder="Nama produk"
+                class="w-full"
+              />
+            </UFormField>
 
-          <UFormField name="loadingDate" label="Tanggal Loading" required>
-            <UInput
-              v-model="product.loadingDate"
-              type="date"
-              autocomplete="off"
-            />
-          </UFormField>
+            <UFormField
+              name="loadingDate"
+              label="Tanggal Loading"
+              class="w-full min-w-0"
+              required
+            >
+              <UInput
+                v-model="product.loadingDate"
+                type="date"
+                autocomplete="off"
+                class="w-full"
+              />
+            </UFormField>
 
-          <UFormField name="unloadingDate" label="Tanggal Bongkar" required>
-            <UInput
-              v-model="product.unloadingDate"
-              type="date"
-              autocomplete="off"
-            />
-          </UFormField>
+            <UFormField
+              name="unloadingDate"
+              label="Tanggal Bongkar"
+              class="w-full min-w-0"
+              required
+            >
+              <UInput
+                v-model="product.unloadingDate"
+                type="date"
+                autocomplete="off"
+                class="w-full"
+              />
+            </UFormField>
 
-          <UFormField
-            :name="`products.${index}.qty`"
-            label="Volume (Liter)"
-            class="w-full"
-            required
-          >
-            <UInputNumber v-model="product.qty" :min="1" />
-          </UFormField>
+            <UFormField
+              :name="`products.${index}.qty`"
+              label="Volume (Liter)"
+              class="w-full min-w-0"
+              required
+            >
+              <UInputNumber
+                v-model="product.qty"
+                :min="1"
+                class="w-full"
+              />
+            </UFormField>
 
-          <UFormField
-            :name="`products.${index}.ratePrice`"
-            label="Rate/Liter (RP.)"
-            class="w-full"
-            required
-          >
-            <UInputNumber
-              v-model="product.ratePrice"
-              locale="id-ID"
-              :format-options="{
-                style: 'currency',
-                currency: 'IDR',
-                currencyDisplay: 'narrowSymbol'
-              }"
-              :step="1"
-              :min="0"
-              :increment="false"
-              :decrement="false"
-            />
-          </UFormField>
+            <UFormField
+              :name="`products.${index}.ratePrice`"
+              label="Rate/Liter (RP.)"
+              class="w-full min-w-0"
+              required
+            >
+              <UInputNumber
+                v-model="product.ratePrice"
+                locale="id-ID"
+                :format-options="{
+                  style: 'currency',
+                  currency: 'IDR',
+                  currencyDisplay: 'narrowSymbol'
+                }"
+                :step="1"
+                :min="0"
+                :increment="false"
+                :decrement="false"
+                class="w-full"
+              />
+            </UFormField>
 
-          <UFormField
-            :name="`products.${index}.totalPrice`"
-            label="Total"
-            class="w-full"
-            required
-          >
-            <UInputNumber
-              v-model="product.totalPrice"
-              locale="id-ID"
-              :format-options="{
-                style: 'currency',
-                currency: 'IDR',
-                currencyDisplay: 'narrowSymbol'
-              }"
-              :decrement="false"
-              :increment="false"
-              disabled
-            />
-          </UFormField>
+            <div class="flex items-end gap-2">
+              <UFormField
+                :name="`products.${index}.totalPrice`"
+                label="Total"
+                class="w-full min-w-0"
+                required
+              >
+                <UInputNumber
+                  v-model="product.totalPrice"
+                  locale="id-ID"
+                  :format-options="{
+                    style: 'currency',
+                    currency: 'IDR',
+                    currencyDisplay: 'narrowSymbol'
+                  }"
+                  :decrement="false"
+                  :increment="false"
+                  class="w-full"
+                  disabled
+                />
+              </UFormField>
 
-          <UButton
-            icon="i-lucide-trash-2"
-            color="error"
-            variant="ghost"
-            :disabled="state.products.length === 1"
-            @click="removeItem(index)"
-          />
+              <UButton
+                icon="i-lucide-trash-2"
+                color="error"
+                variant="ghost"
+                :disabled="state.products.length === 1"
+                @click="removeItem(index)"
+              />
+            </div>
+          </div>
         </div>
 
         <UButton
@@ -259,8 +285,13 @@ function onSubmit(_event: FormSubmitEvent<OperationsPOTransportDetailsState>) {
         </div>
       </div>
 
-      <div class="flex gap-2">
-        <UFormField name="percentagePpn" label="Persentase PPN" required>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <UFormField
+          name="percentagePpn"
+          label="Persentase PPN"
+          class="w-full min-w-0"
+          required
+        >
           <UInputNumber
             v-model="state.percentageNum.ppn"
             :ui="{
@@ -277,7 +308,7 @@ function onSubmit(_event: FormSubmitEvent<OperationsPOTransportDetailsState>) {
         <UFormField
           name="pricePpn"
           label="PPn"
-          class="w-full"
+          class="w-full min-w-0"
           required
         >
           <UInputNumber
@@ -298,7 +329,7 @@ function onSubmit(_event: FormSubmitEvent<OperationsPOTransportDetailsState>) {
         <UFormField
           name="priceGrandTotal"
           label="Total Keseluruhan"
-          class="w-full"
+          class="w-full min-w-0"
           required
         >
           <UInputNumber
@@ -319,7 +350,7 @@ function onSubmit(_event: FormSubmitEvent<OperationsPOTransportDetailsState>) {
 
       <USeparator />
 
-      <div class="flex justify-between pt-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-4">
         <UButton
           variant="ghost"
           color="neutral"

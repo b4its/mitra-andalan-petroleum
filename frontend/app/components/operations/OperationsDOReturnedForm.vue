@@ -40,7 +40,7 @@ function onSubmit(_event: FormSubmitEvent<OperationsDOState>) {
     id="po-customer"
     :schema="operationsDOSchema"
     :state="state"
-    :ui="{ base: 'lg:w-full lg:max-w-2xl lg:mx-auto mt-8' }"
+    :ui="{ base: 'w-full max-w-2xl mx-auto mt-4 sm:mt-8' }"
     @submit="onSubmit"
   >
     <UPageCard variant="soft">
@@ -84,8 +84,12 @@ function onSubmit(_event: FormSubmitEvent<OperationsDOState>) {
           />
         </UFormField>
 
-        <div class="flex justify-end pt-4">
-          <UButton type="submit" trailing-icon="i-lucide-arrow-right">
+        <div class="flex flex-wrap justify-end pt-4">
+          <UButton
+            type="submit"
+            trailing-icon="i-lucide-arrow-right"
+            class="w-full sm:w-auto justify-center"
+          >
             Upload Delivery Order
           </UButton>
         </div>

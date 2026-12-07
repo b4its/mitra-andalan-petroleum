@@ -57,14 +57,19 @@ function onSubmit(_event: FormSubmitEvent<OperationsDODetailsTransportState>) {
     id="do-details-transport"
     :schema="operationsDODetailsTransportSchema"
     :state="state"
-    :ui="{ base: 'lg:w-full lg:max-w-2xl lg:mx-auto mt-8' }"
+    :ui="{ base: 'w-full max-w-2xl mx-auto mt-4 sm:mt-8' }"
     @submit="onSubmit"
   >
     <UPageCard variant="soft">
       <p>Informasi Detail Pengiriman</p>
 
       <UFormField name="dueDate" label="Tanggal Berlaku" required>
-        <UInput v-model="state.dueDate" type="date" autocomplete="off" />
+        <UInput
+          v-model="state.dueDate"
+          type="date"
+          autocomplete="off"
+          class="w-full"
+        />
       </UFormField>
 
       <UFormField name="total" label="Jumlah (Liter)" required>
@@ -82,7 +87,7 @@ function onSubmit(_event: FormSubmitEvent<OperationsDODetailsTransportState>) {
         <label
           v-for="(product, index) in state.products"
           :key="index"
-          class="flex items-center gap-3 rounded-lg border px-3 py-2 cursor-pointer hover:bg-elevated/50"
+          class="flex flex-wrap sm:flex-nowrap items-center gap-3 rounded-lg border px-3 py-2 cursor-pointer hover:bg-elevated/50"
           :class="product.delivered
             ? 'border-default bg-elevated/40 opacity-60 cursor-not-allowed'
             : 'border-default'"
@@ -126,16 +131,27 @@ function onSubmit(_event: FormSubmitEvent<OperationsDODetailsTransportState>) {
 
       <p>Informasi Produk</p>
 
-      <div class="flex w-full gap-4">
-        <UFormField name="productInformation.name" label="Nama Produk" required>
+      <div class="grid grid-cols-1 sm:grid-cols-2 w-full gap-4">
+        <UFormField
+          name="productInformation.name"
+          label="Nama Produk"
+          class="w-full min-w-0"
+          required
+        >
           <UInput
             v-model="state.productInformation.name"
             type="text"
             autocomplete="off"
+            class="w-full"
           />
         </UFormField>
 
-        <UFormField name="productInformation.qty" label="Volume/Kuantitas (Liter)" required>
+        <UFormField
+          name="productInformation.qty"
+          label="Volume/Kuantitas (Liter)"
+          class="w-full min-w-0"
+          required
+        >
           <UInputNumber
             v-model="state.productInformation.qty"
             class="w-full"
@@ -144,20 +160,32 @@ function onSubmit(_event: FormSubmitEvent<OperationsDODetailsTransportState>) {
         </UFormField>
       </div>
 
-      <div class="flex w-full gap-4">
-        <UFormField name="productInformation.topSeal" label="Segel Atas" required>
+      <div class="grid grid-cols-1 sm:grid-cols-2 w-full gap-4">
+        <UFormField
+          name="productInformation.topSeal"
+          label="Segel Atas"
+          class="w-full min-w-0"
+          required
+        >
           <UInput
             v-model="state.productInformation.topSeal"
             type="text"
             autocomplete="off"
+            class="w-full"
           />
         </UFormField>
 
-        <UFormField name="productInformation.bottomSeal" label="Segel Bawah" required>
+        <UFormField
+          name="productInformation.bottomSeal"
+          label="Segel Bawah"
+          class="w-full min-w-0"
+          required
+        >
           <UInput
             v-model="state.productInformation.bottomSeal"
             type="text"
             autocomplete="off"
+            class="w-full"
           />
         </UFormField>
       </div>
@@ -178,27 +206,44 @@ function onSubmit(_event: FormSubmitEvent<OperationsDODetailsTransportState>) {
 
       <p>Informasi Agen/Transportir</p>
 
-      <div class="flex w-full gap-4">
-        <UFormField name="transportInformation.transportType" label="Dikirim Dengan" required>
+      <div class="grid grid-cols-1 sm:grid-cols-2 w-full gap-4">
+        <UFormField
+          name="transportInformation.transportType"
+          label="Dikirim Dengan"
+          class="w-full min-w-0"
+          required
+        >
           <UInput
             v-model="state.transportInformation.transportType"
             type="text"
             autocomplete="off"
+            class="w-full"
           />
         </UFormField>
 
-        <UFormField name="transportInformation.transportNumber" label="No. Kendaraan" required>
+        <UFormField
+          name="transportInformation.transportNumber"
+          label="No. Kendaraan"
+          class="w-full min-w-0"
+          required
+        >
           <UInput
             v-model="state.transportInformation.transportNumber"
             type="text"
             autocomplete="off"
             placeholder="contoh KT 1832 AJ"
+            class="w-full"
           />
         </UFormField>
       </div>
 
-      <div class="flex w-full gap-4">
-        <UFormField name="transportInformation.startKm" label="Km. Awal" required>
+      <div class="grid grid-cols-1 sm:grid-cols-3 w-full gap-4">
+        <UFormField
+          name="transportInformation.startKm"
+          label="Km. Awal"
+          class="w-full min-w-0"
+          required
+        >
           <UInputNumber
             v-model="state.transportInformation.startKm"
             class="w-full"
@@ -213,7 +258,12 @@ function onSubmit(_event: FormSubmitEvent<OperationsDODetailsTransportState>) {
           />
         </UFormField>
 
-        <UFormField name="transportInformation.endKm" label="Km. Akhir" required>
+        <UFormField
+          name="transportInformation.endKm"
+          label="Km. Akhir"
+          class="w-full min-w-0"
+          required
+        >
           <UInputNumber
             v-model="state.transportInformation.endKm"
             class="w-full"
@@ -228,7 +278,12 @@ function onSubmit(_event: FormSubmitEvent<OperationsDODetailsTransportState>) {
           />
         </UFormField>
 
-        <UFormField name="transportInformation.sgMeter" label="SG Meter" required>
+        <UFormField
+          name="transportInformation.sgMeter"
+          label="SG Meter"
+          class="w-full min-w-0"
+          required
+        >
           <UInputNumber
             v-model="state.transportInformation.sgMeter"
             class="w-full"
@@ -239,9 +294,9 @@ function onSubmit(_event: FormSubmitEvent<OperationsDODetailsTransportState>) {
         </UFormField>
       </div>
 
-      <div class="flex w-full gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 w-full gap-4">
         <UFormField
-          class="w-full"
+          class="w-full min-w-0"
           name="transportInformation.timeInformation.departureTime"
           label="Jam Berangkat"
         >
@@ -254,7 +309,7 @@ function onSubmit(_event: FormSubmitEvent<OperationsDODetailsTransportState>) {
         </UFormField>
 
         <UFormField
-          class="w-full"
+          class="w-full min-w-0"
           name="transportInformation.timeInformation.arrivalTime"
           label="Jam Tiba"
         >
@@ -267,9 +322,9 @@ function onSubmit(_event: FormSubmitEvent<OperationsDODetailsTransportState>) {
         </UFormField>
       </div>
 
-      <div class="flex w-full gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 w-full gap-4">
         <UFormField
-          class="w-full"
+          class="w-full min-w-0"
           name="transportInformation.timeInformation.unloadingTime"
           label="Jam Mulai Pembongkaran"
         >
@@ -282,7 +337,7 @@ function onSubmit(_event: FormSubmitEvent<OperationsDODetailsTransportState>) {
         </UFormField>
 
         <UFormField
-          class="w-full"
+          class="w-full min-w-0"
           name="transportInformation.timeInformation.depotArrivalTime"
           label="Jam Tiba di Depo"
         >
@@ -297,7 +352,7 @@ function onSubmit(_event: FormSubmitEvent<OperationsDODetailsTransportState>) {
 
       <USeparator />
 
-      <div class="flex justify-between pt-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-4">
         <UButton
           variant="ghost"
           color="neutral"

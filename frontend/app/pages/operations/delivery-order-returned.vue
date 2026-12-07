@@ -82,18 +82,26 @@ definePageMeta({ layout: 'operations' })
       <UDashboardToolbar>
         <template #left>
           <!-- NOTE: The `-ms-1` class is used to align with the `DashboardSidebarCollapse` button here. -->
-          <UNavigationMenu :items="links" highlight class="-mx-1 flex-1" />
+          <UNavigationMenu :items="links" highlight class="-mx-1 flex-1 overflow-x-auto" />
         </template>
       </UDashboardToolbar>
     </template>
 
     <template #body>
-      <UStepper ref="stepper" disabled :items>
-        <template #doReturned>
-          <!-- <MarketingPOCustomerForm v-model="doReturned" @submit="onDoSubmit" /> -->
-          <OperationsDOReturnedForm v-model="doReturned" @submit="onDoSubmit" />
-        </template>
-      </UStepper>
+      <div class="w-full min-w-0 p-4 lg:p-6">
+        <UStepper
+          ref="stepper"
+          disabled
+          :items="items"
+          class="w-full min-w-0"
+          :ui="{ header: 'overflow-x-auto pb-2' }"
+        >
+          <template #doReturned>
+            <!-- <MarketingPOCustomerForm v-model="doReturned" @submit="onDoSubmit" /> -->
+            <OperationsDOReturnedForm v-model="doReturned" @submit="onDoSubmit" />
+          </template>
+        </UStepper>
+      </div>
     </template>
   </UDashboardPanel>
 </template>

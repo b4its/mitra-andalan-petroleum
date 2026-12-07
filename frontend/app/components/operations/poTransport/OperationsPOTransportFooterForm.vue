@@ -84,7 +84,7 @@ function onSubmit(_event: FormSubmitEvent<OperationsPOTransportFooterState>) {
     id="po-transport-footer"
     :schema="operationsPOTransportFooterSchema"
     :state="state"
-    :ui="{ base: 'lg:w-full lg:max-w-2xl lg:mx-auto mt-8' }"
+    :ui="{ base: 'w-full max-w-2xl mx-auto mt-4 sm:mt-8' }"
     @submit="onSubmit"
   >
     <UPageCard variant="soft">
@@ -95,6 +95,7 @@ function onSubmit(_event: FormSubmitEvent<OperationsPOTransportFooterState>) {
           v-model="state.loadingInformation"
           type="text"
           autocomplete="off"
+          class="w-full"
         />
       </UFormField>
 
@@ -108,7 +109,12 @@ function onSubmit(_event: FormSubmitEvent<OperationsPOTransportFooterState>) {
       </UFormField>
 
       <UFormField name="receiver" label="Syarat Pembayaran" required>
-        <UInput v-model="state.termsOfPayment" type="text" autocomplete="off" />
+        <UInput
+          v-model="state.termsOfPayment"
+          type="text"
+          autocomplete="off"
+          class="w-full"
+        />
       </UFormField>
 
       <UFormField name="shrinkageTolerance" label="Toleransi Susut" required>
@@ -116,6 +122,7 @@ function onSubmit(_event: FormSubmitEvent<OperationsPOTransportFooterState>) {
           v-model="state.shrinkageTolerance"
           type="text"
           autocomplete="off"
+          class="w-full"
         />
       </UFormField>
 
@@ -127,30 +134,39 @@ function onSubmit(_event: FormSubmitEvent<OperationsPOTransportFooterState>) {
           v-model="state.contactPerson.companyName"
           type="text"
           autocomplete="off"
+          class="w-full"
         />
       </UFormField>
 
       <div
         v-for="(contact, index) in companyContacts"
         :key="`contact-${index}`"
-        class="flex items-end gap-2"
+        class="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] items-end gap-2"
       >
         <UFormField
           :name="`contactPerson.companyContactPerson.${index}.name`"
           label="Nama"
-          class="w-full"
+          class="w-full min-w-0"
           required
         >
-          <UInput v-model="contact.name" placeholder="Nama kontak" />
+          <UInput
+            v-model="contact.name"
+            placeholder="Nama kontak"
+            class="w-full"
+          />
         </UFormField>
 
         <UFormField
           :name="`contactPerson.companyContactPerson.${index}.phoneNumber`"
           label="Nomor Telepon"
-          class="w-full"
+          class="w-full min-w-0"
           required
         >
-          <UInput v-model="contact.phoneNumber" placeholder="Nomor Telepon" />
+          <UInput
+            v-model="contact.phoneNumber"
+            placeholder="Nomor Telepon"
+            class="w-full"
+          />
         </UFormField>
 
         <UButton
@@ -178,30 +194,39 @@ function onSubmit(_event: FormSubmitEvent<OperationsPOTransportFooterState>) {
           v-model="state.contactPerson.customerName"
           type="text"
           autocomplete="off"
+          class="w-full"
         />
       </UFormField>
 
       <div
         v-for="(contact, index) in customerContacts"
         :key="`contact-${index}`"
-        class="flex items-end gap-2"
+        class="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] items-end gap-2"
       >
         <UFormField
           :name="`contactPerson.companyContactPerson.${index}.name`"
           label="Nama"
-          class="w-full"
+          class="w-full min-w-0"
           required
         >
-          <UInput v-model="contact.name" placeholder="Nama kontak" />
+          <UInput
+            v-model="contact.name"
+            placeholder="Nama kontak"
+            class="w-full"
+          />
         </UFormField>
 
         <UFormField
           :name="`contactPerson.companyContactPerson.${index}.phoneNumber`"
           label="Nomor Telepon"
-          class="w-full"
+          class="w-full min-w-0"
           required
         >
-          <UInput v-model="contact.phoneNumber" placeholder="Nomor Telepon" />
+          <UInput
+            v-model="contact.phoneNumber"
+            placeholder="Nomor Telepon"
+            class="w-full"
+          />
         </UFormField>
 
         <UButton
@@ -243,7 +268,7 @@ function onSubmit(_event: FormSubmitEvent<OperationsPOTransportFooterState>) {
 
       <USeparator />
 
-      <div class="flex justify-between pt-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-4">
         <UButton
           variant="ghost"
           color="neutral"
@@ -254,7 +279,7 @@ function onSubmit(_event: FormSubmitEvent<OperationsPOTransportFooterState>) {
           Sebelumnya
         </UButton>
 
-        <div class="flex gap-2">
+        <div class="flex flex-wrap gap-2">
           <UButton
             color="info"
             variant="soft"

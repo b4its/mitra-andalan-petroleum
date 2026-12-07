@@ -158,7 +158,7 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
 <template>
   <UModal
     :open="open"
-    :ui="{ content: 'max-w-xl' }"
+    :ui="{ content: 'w-[calc(100vw-2rem)] sm:max-w-xl' }"
     @update:open="emit('update:open', $event)"
   >
     <template #title>
@@ -251,7 +251,7 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
           <UInput v-model="form.company_coordinator" class="w-full" />
         </UFormField>
 
-        <div class="flex justify-end gap-2 pt-2">
+        <div class="flex flex-wrap justify-end gap-2 pt-2">
           <UButton
             type="submit"
             color="primary"

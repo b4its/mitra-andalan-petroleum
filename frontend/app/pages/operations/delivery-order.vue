@@ -504,7 +504,7 @@ definePageMeta({ layout: 'operations' })
       <UDashboardToolbar>
         <template #left>
           <!-- NOTE: The `-ms-1` class is used to align with the `DashboardSidebarCollapse` button here. -->
-          <UNavigationMenu :items="links" highlight class="-mx-1 flex-1" />
+          <UNavigationMenu :items="links" highlight class="-mx-1 flex-1 overflow-x-auto" />
         </template>
       </UDashboardToolbar>
     </template>
@@ -512,7 +512,7 @@ definePageMeta({ layout: 'operations' })
     <template #body>
       <div
         v-if="pendingLinked || pendingExisting"
-        class="space-y-4 w-full p-4"
+        class="space-y-4 w-full p-4 lg:p-6"
       >
         <div class="space-y-2">
           <USkeleton class="h-4 w-32 rounded" />
@@ -523,12 +523,14 @@ definePageMeta({ layout: 'operations' })
           <USkeleton class="h-10 w-full rounded-lg" />
         </div>
       </div>
-      <UStepper
-        v-else
-        ref="stepper"
-        disabled
-        :items
-      >
+      <div v-else class="w-full min-w-0 p-4 lg:p-6">
+        <UStepper
+          ref="stepper"
+          disabled
+          :items="items"
+          class="w-full min-w-0"
+          :ui="{ header: 'overflow-x-auto pb-2' }"
+        >
         <template #doHeader>
           <OperationsDOHeaderForm
             v-model="doHeader"
@@ -585,7 +587,8 @@ definePageMeta({ layout: 'operations' })
             @submit="onFormSubmit"
           />
         </template>
-      </UStepper>
+        </UStepper>
+      </div>
 
       <DocumentPreviewModal
         :open="previewOpen"

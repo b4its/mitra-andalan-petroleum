@@ -35,7 +35,7 @@ function onSubmit(_event: FormSubmitEvent<OperationsDOFooterState>) {
     id="do-footer"
     :schema="operationsDOFooterSchema"
     :state="state"
-    :ui="{ base: 'lg:w-full lg:max-w-2xl lg:mx-auto mt-8' }"
+    :ui="{ base: 'w-full max-w-2xl mx-auto mt-4 sm:mt-8' }"
     @submit="onSubmit"
   >
     <UPageCard variant="soft">
@@ -87,17 +87,37 @@ function onSubmit(_event: FormSubmitEvent<OperationsDOFooterState>) {
 
       <p>Tertanda Penerima dan Transportir</p>
 
-      <div class="flex w-full gap-4">
-        <UFormField name="receiver" label="Penerima" required>
-          <UInput v-model="state.receiver" type="text" autocomplete="off" />
+      <div class="grid grid-cols-1 sm:grid-cols-2 w-full gap-4">
+        <UFormField
+          name="receiver"
+          label="Penerima"
+          class="w-full min-w-0"
+          required
+        >
+          <UInput
+            v-model="state.receiver"
+            type="text"
+            autocomplete="off"
+            class="w-full"
+          />
         </UFormField>
 
-        <UFormField name="driver" label="Driver/Officer" required>
-          <UInput v-model="state.driver" type="text" autocomplete="off" />
+        <UFormField
+          name="driver"
+          label="Driver/Officer"
+          class="w-full min-w-0"
+          required
+        >
+          <UInput
+            v-model="state.driver"
+            type="text"
+            autocomplete="off"
+            class="w-full"
+          />
         </UFormField>
       </div>
 
-      <div class="flex justify-between pt-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-4">
         <UButton
           variant="ghost"
           color="neutral"
@@ -107,7 +127,7 @@ function onSubmit(_event: FormSubmitEvent<OperationsDOFooterState>) {
           Sebelumnya
         </UButton>
 
-        <div class="flex gap-2">
+        <div class="flex flex-wrap gap-2">
           <UButton
             color="info"
             variant="soft"

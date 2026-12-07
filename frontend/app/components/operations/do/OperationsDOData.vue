@@ -639,8 +639,8 @@ const columns: TableColumn<DoRow>[] = [
 </script>
 
 <template>
-  <section class="flex flex-col lg:gap-4">
-    <div class="flex items-center gap-2">
+  <section class="flex flex-col gap-4 min-w-0">
+    <div class="flex flex-wrap items-center gap-2">
       <UInput
         v-model="search"
         icon="i-lucide-search"
@@ -652,113 +652,114 @@ const columns: TableColumn<DoRow>[] = [
     <div v-if="pending" class="space-y-3">
       <USkeleton v-for="i in 5" :key="i" class="h-12 rounded-lg" />
     </div>
-    <UTable
-      v-else
-      ref="table"
-      v-model:pagination="pagination"
-      :data="DoData"
-      :columns="columns"
-      :column-pinning="columnPinning"
-      :ui="{
-        base: 'table-fixed border-separate border-spacing-0',
-        thead: '[&>tr]:bg-elevated/50 [&>tr]:after:content-none',
-        tbody: '[&>tr]:last:[&>td]:border-b-0',
-        th: 'first:rounded-l-lg last:rounded-r-lg border-y border-default first:border-l last:border-r',
-        td: 'border-b border-default',
-      }"
-      :pagination-options="{ getPaginationRowModel: getPaginationRowModel() }"
-    >
-      <template #actions-cell="{ row }">
-        <div class="flex flex-wrap gap-1.5">
-          <UButton
-            icon="i-lucide-eye"
-            size="xs"
-            color="neutral"
-            variant="ghost"
-            @click="openDetail(row.original.id)"
-          >
-            Lihat
-          </UButton>
-          <UButton
-            :to="`/operations/detail/delivery-order-${row.original.id}`"
-            size="xs"
-            color="primary"
-            variant="solid"
-          >
-            Lihat Surat
-          </UButton>
-          <!-- Edit Data: selalu ada, pre-fill dari data yang sudah ada -->
-          <UButton
-            size="xs"
-            color="neutral"
-            variant="soft"
-            icon="i-lucide-pencil"
-            :loading="editLoading && lengkapiTarget?.id === row.original.id"
-            @click="openEdit(row.original)"
-          >
-            Edit
-          </UButton>
-          <!-- Lengkapi Data: jika details belum lengkap -->
-          <UButton
-            v-if="!row.original.detailsLengkap"
-            size="xs"
-            color="warning"
-            variant="soft"
-            icon="i-lucide-clipboard-pen"
-            @click="openLengkapi(row.original)"
-          >
-            Lengkapi Data
-          </UButton>
-          <!-- Siapkan Pengantaran: belum ready, tidak tergantung rilis dana -->
-          <UButton
-            v-if="!row.original.statusReadyOrder"
-            size="xs"
-            color="info"
-            variant="soft"
-            icon="i-lucide-package"
-            :disabled="!row.original.detailsLengkap"
-            :title="
-              !row.original.detailsLengkap
-                ? 'Lengkapi data Delivery Order terlebih dahulu'
-                : ''
-            "
-            @click="openReadyOrder(row.original)"
-          >
-            Siapkan Kirim
-          </UButton>
-          <!-- Selesai Dikirim: setelah ready, belum selesai -->
-          <UButton
-            v-if="
-              row.original.statusReadyOrder &&
-              !row.original.statusSelesaiDikirim
-            "
-            size="xs"
-            color="success"
-            variant="soft"
-            icon="i-lucide-check-circle"
-            @click="openSelesaiDikirim(row.original)"
-          >
-            Selesai Dikirim
-          </UButton>
-          <!-- Tandai Dokumen Kembali -->
-          <UButton
-            v-if="
-              row.original.status === 'created' ||
-              row.original.status === 'draft'
-            "
-            :loading="loading"
-            size="xs"
-            color="warning"
-            variant="soft"
-            @click="updateDoStatus(row.original.id)"
-          >
-            Dok. Kembali
-          </UButton>
-        </div>
-      </template>
-    </UTable>
+    <div v-else class="w-full overflow-x-auto min-w-0">
+      <UTable
+        ref="table"
+        v-model:pagination="pagination"
+        :data="DoData"
+        :columns="columns"
+        :column-pinning="columnPinning"
+        :ui="{
+          base: 'min-w-full border-separate border-spacing-0',
+          thead: '[&>tr]:bg-elevated/50 [&>tr]:after:content-none',
+          tbody: '[&>tr]:last:[&>td]:border-b-0',
+          th: 'first:rounded-l-lg last:rounded-r-lg border-y border-default first:border-l last:border-r whitespace-nowrap',
+          td: 'border-b border-default whitespace-nowrap',
+        }"
+        :pagination-options="{ getPaginationRowModel: getPaginationRowModel() }"
+      >
+        <template #actions-cell="{ row }">
+          <div class="flex flex-wrap gap-1.5">
+            <UButton
+              icon="i-lucide-eye"
+              size="xs"
+              color="neutral"
+              variant="ghost"
+              @click="openDetail(row.original.id)"
+            >
+              Lihat
+            </UButton>
+            <UButton
+              :to="`/operations/detail/delivery-order-${row.original.id}`"
+              size="xs"
+              color="primary"
+              variant="solid"
+            >
+              Lihat Surat
+            </UButton>
+            <!-- Edit Data: selalu ada, pre-fill dari data yang sudah ada -->
+            <UButton
+              size="xs"
+              color="neutral"
+              variant="soft"
+              icon="i-lucide-pencil"
+              :loading="editLoading && lengkapiTarget?.id === row.original.id"
+              @click="openEdit(row.original)"
+            >
+              Edit
+            </UButton>
+            <!-- Lengkapi Data: jika details belum lengkap -->
+            <UButton
+              v-if="!row.original.detailsLengkap"
+              size="xs"
+              color="warning"
+              variant="soft"
+              icon="i-lucide-clipboard-pen"
+              @click="openLengkapi(row.original)"
+            >
+              Lengkapi Data
+            </UButton>
+            <!-- Siapkan Pengantaran: belum ready, tidak tergantung rilis dana -->
+            <UButton
+              v-if="!row.original.statusReadyOrder"
+              size="xs"
+              color="info"
+              variant="soft"
+              icon="i-lucide-package"
+              :disabled="!row.original.detailsLengkap"
+              :title="
+                !row.original.detailsLengkap
+                  ? 'Lengkapi data Delivery Order terlebih dahulu'
+                  : ''
+              "
+              @click="openReadyOrder(row.original)"
+            >
+              Siapkan Kirim
+            </UButton>
+            <!-- Selesai Dikirim: setelah ready, belum selesai -->
+            <UButton
+              v-if="
+                row.original.statusReadyOrder &&
+                !row.original.statusSelesaiDikirim
+              "
+              size="xs"
+              color="success"
+              variant="soft"
+              icon="i-lucide-check-circle"
+              @click="openSelesaiDikirim(row.original)"
+            >
+              Selesai Dikirim
+            </UButton>
+            <!-- Tandai Dokumen Kembali -->
+            <UButton
+              v-if="
+                row.original.status === 'created' ||
+                row.original.status === 'draft'
+              "
+              :loading="loading"
+              size="xs"
+              color="warning"
+              variant="soft"
+              @click="updateDoStatus(row.original.id)"
+            >
+              Dok. Kembali
+            </UButton>
+          </div>
+        </template>
+      </UTable>
+    </div>
 
-    <div class="flex justify-end border-t border-default pt-4 px-4">
+    <div class="flex flex-wrap justify-end border-t border-default pt-4 px-2 sm:px-4">
       <UPagination
         :page="(table?.tableApi?.getState().pagination.pageIndex || 0) + 1"
         :items-per-page="table?.tableApi?.getState().pagination.pageSize"
@@ -769,7 +770,7 @@ const columns: TableColumn<DoRow>[] = [
   </section>
 
   <!-- ── Modal Siapkan Pengantaran ── -->
-  <UModal v-model:open="readyOrderOpen" :ui="{ content: 'max-w-md' }">
+  <UModal v-model:open="readyOrderOpen" :ui="{ content: 'w-[calc(100vw-2rem)] sm:max-w-md' }">
     <template #title>
       <div class="flex items-center gap-2 text-info">
         <UIcon name="i-lucide-package" class="size-5" />
@@ -789,7 +790,7 @@ const columns: TableColumn<DoRow>[] = [
       </p>
     </template>
     <template #footer>
-      <div class="flex justify-end gap-2">
+      <div class="flex flex-wrap justify-end gap-2">
         <UButton
           color="info"
           :loading="readyOrderLoading"
@@ -811,7 +812,7 @@ const columns: TableColumn<DoRow>[] = [
   </UModal>
 
   <!-- ── Modal Selesai Dikirim ── -->
-  <UModal v-model:open="selesaiDikirimOpen" :ui="{ content: 'max-w-md' }">
+  <UModal v-model:open="selesaiDikirimOpen" :ui="{ content: 'w-[calc(100vw-2rem)] sm:max-w-md' }">
     <template #title>
       <div class="flex items-center gap-2 text-success">
         <UIcon name="i-lucide-check-circle" class="size-5" />
@@ -832,7 +833,7 @@ const columns: TableColumn<DoRow>[] = [
       </p>
     </template>
     <template #footer>
-      <div class="flex justify-end gap-2">
+      <div class="flex flex-wrap justify-end gap-2">
         <UButton
           color="success"
           :loading="selesaiDikirimLoading"
@@ -856,7 +857,7 @@ const columns: TableColumn<DoRow>[] = [
   <RecordDetailModal :id="detailId" v-model:open="detailOpen" type="do" />
 
   <!-- ── Modal Edit / Lengkapi Data Delivery Order ── -->
-  <UModal v-model:open="lengkapiOpen" :ui="{ content: 'max-w-2xl' }">
+  <UModal v-model:open="lengkapiOpen" :ui="{ content: 'w-[calc(100vw-2rem)] sm:max-w-2xl' }">
     <template #title>
       <div class="flex items-center gap-2">
         <UIcon name="i-lucide-clipboard-pen" class="size-4 text-primary" />
@@ -898,13 +899,19 @@ const columns: TableColumn<DoRow>[] = [
                 v-model="lengkapiForm.do_number"
                 placeholder="0000/DO/MAP/I/0000"
                 size="sm"
+                class="w-full"
               />
             </div>
             <div>
               <label class="block text-xs text-muted mb-1"
                 >Tanggal Delivery Order <span class="text-error">*</span></label
               >
-              <UInput v-model="lengkapiForm.do_date" type="date" size="sm" />
+              <UInput
+                v-model="lengkapiForm.do_date"
+                type="date"
+                size="sm"
+                class="w-full"
+              />
             </div>
             <div>
               <label class="block text-xs text-muted mb-1"
@@ -914,6 +921,7 @@ const columns: TableColumn<DoRow>[] = [
                 v-model="lengkapiForm.so_number"
                 placeholder="Opsional"
                 size="sm"
+                class="w-full"
               />
             </div>
           </div>
@@ -935,6 +943,7 @@ const columns: TableColumn<DoRow>[] = [
                 v-model="lengkapiForm.customer_address"
                 placeholder="Alamat customer"
                 size="sm"
+                class="w-full"
               />
             </div>
             <div>
@@ -945,6 +954,7 @@ const columns: TableColumn<DoRow>[] = [
                 v-model="lengkapiForm.receiver_name"
                 placeholder="Nama penerima"
                 size="sm"
+                class="w-full"
               />
             </div>
             <div>
@@ -953,6 +963,7 @@ const columns: TableColumn<DoRow>[] = [
                 v-model="lengkapiForm.receiver_phone"
                 placeholder="08xxxxxxxxxx"
                 size="sm"
+                class="w-full"
               />
             </div>
             <div>
@@ -963,6 +974,7 @@ const columns: TableColumn<DoRow>[] = [
                 v-model="lengkapiForm.receiver_date"
                 type="date"
                 size="sm"
+                class="w-full"
               />
             </div>
           </div>
@@ -984,6 +996,7 @@ const columns: TableColumn<DoRow>[] = [
                 v-model="lengkapiForm.transport_name"
                 placeholder="PT. Armada Kaltim Sejahtera"
                 size="sm"
+                class="w-full"
               />
             </div>
             <div>
@@ -994,6 +1007,7 @@ const columns: TableColumn<DoRow>[] = [
                 v-model="lengkapiForm.transport_id"
                 placeholder="ID / nama lengkap"
                 size="sm"
+                class="w-full"
               />
             </div>
             <div class="sm:col-span-2">
@@ -1004,6 +1018,7 @@ const columns: TableColumn<DoRow>[] = [
                 v-model="lengkapiForm.transport_address"
                 placeholder="Alamat transportir"
                 size="sm"
+                class="w-full"
               />
             </div>
             <div>
@@ -1012,6 +1027,7 @@ const columns: TableColumn<DoRow>[] = [
                 v-model="lengkapiForm.driver_name"
                 placeholder="Nama driver"
                 size="sm"
+                class="w-full"
               />
             </div>
             <div>
@@ -1020,6 +1036,7 @@ const columns: TableColumn<DoRow>[] = [
                 v-model="lengkapiForm.driver_phone"
                 placeholder="08xxxxxxxxxx"
                 size="sm"
+                class="w-full"
               />
             </div>
             <div>
@@ -1030,6 +1047,7 @@ const columns: TableColumn<DoRow>[] = [
                 v-model="lengkapiForm.transport_date"
                 type="date"
                 size="sm"
+                class="w-full"
               />
             </div>
           </div>
@@ -1051,6 +1069,7 @@ const columns: TableColumn<DoRow>[] = [
                 v-model="lengkapiForm.product_name"
                 placeholder="Nama Produk"
                 size="sm"
+                class="w-full"
               />
             </div>
             <div>
@@ -1062,13 +1081,19 @@ const columns: TableColumn<DoRow>[] = [
                 type="number"
                 placeholder="5000"
                 size="sm"
+                class="w-full"
               />
             </div>
             <div>
               <label class="block text-xs text-muted mb-1"
                 >Tanggal Berlaku</label
               >
-              <UInput v-model="lengkapiForm.due_date" type="date" size="sm" />
+              <UInput
+                v-model="lengkapiForm.due_date"
+                type="date"
+                size="sm"
+                class="w-full"
+              />
             </div>
             <div>
               <label class="block text-xs text-muted mb-1">Segel Atas</label>
@@ -1076,6 +1101,7 @@ const columns: TableColumn<DoRow>[] = [
                 v-model="lengkapiForm.top_seal"
                 placeholder="No. segel atas"
                 size="sm"
+                class="w-full"
               />
             </div>
             <div>
@@ -1084,6 +1110,7 @@ const columns: TableColumn<DoRow>[] = [
                 v-model="lengkapiForm.bottom_seal"
                 placeholder="No. segel bawah"
                 size="sm"
+                class="w-full"
               />
             </div>
             <div>
@@ -1093,6 +1120,7 @@ const columns: TableColumn<DoRow>[] = [
                 type="number"
                 placeholder="0"
                 size="sm"
+                class="w-full"
               />
             </div>
           </div>
@@ -1112,6 +1140,7 @@ const columns: TableColumn<DoRow>[] = [
                 v-model="lengkapiForm.transport_number"
                 placeholder="KT 1832 AJ"
                 size="sm"
+                class="w-full"
               />
             </div>
             <div>
@@ -1122,6 +1151,7 @@ const columns: TableColumn<DoRow>[] = [
                 v-model="lengkapiForm.transport_type"
                 placeholder="Truk Tangki"
                 size="sm"
+                class="w-full"
               />
             </div>
             <div>
@@ -1130,6 +1160,7 @@ const columns: TableColumn<DoRow>[] = [
                 v-model="lengkapiForm.sg_meter"
                 placeholder="0.000"
                 size="sm"
+                class="w-full"
               />
             </div>
             <div>
@@ -1138,11 +1169,17 @@ const columns: TableColumn<DoRow>[] = [
                 v-model="lengkapiForm.start_km"
                 placeholder="0"
                 size="sm"
+                class="w-full"
               />
             </div>
             <div>
               <label class="block text-xs text-muted mb-1">Km. Akhir</label>
-              <UInput v-model="lengkapiForm.end_km" placeholder="0" size="sm" />
+              <UInput
+                v-model="lengkapiForm.end_km"
+                placeholder="0"
+                size="sm"
+                class="w-full"
+              />
             </div>
             <div>
               <label class="block text-xs text-muted mb-1">Jam Berangkat</label>
@@ -1150,6 +1187,7 @@ const columns: TableColumn<DoRow>[] = [
                 v-model="lengkapiForm.departure_time"
                 type="time"
                 size="sm"
+                class="w-full"
               />
             </div>
             <div>
@@ -1158,6 +1196,7 @@ const columns: TableColumn<DoRow>[] = [
                 v-model="lengkapiForm.arrival_time"
                 type="time"
                 size="sm"
+                class="w-full"
               />
             </div>
             <div>
@@ -1168,6 +1207,7 @@ const columns: TableColumn<DoRow>[] = [
                 v-model="lengkapiForm.depot_arrival_time"
                 type="time"
                 size="sm"
+                class="w-full"
               />
             </div>
             <div>
@@ -1178,6 +1218,7 @@ const columns: TableColumn<DoRow>[] = [
                 v-model="lengkapiForm.unloading_time"
                 type="time"
                 size="sm"
+                class="w-full"
               />
             </div>
           </div>
@@ -1291,6 +1332,7 @@ const columns: TableColumn<DoRow>[] = [
                 v-model="lengkapiForm.company_coordinator"
                 placeholder="Nama Koordinator"
                 size="sm"
+                class="w-full"
               />
             </div>
             <div>
@@ -1301,6 +1343,7 @@ const columns: TableColumn<DoRow>[] = [
                 v-model="lengkapiForm.distribution_admin"
                 :placeholder="user?.name || ''"
                 size="sm"
+                class="w-full"
               />
             </div>
             <div>
@@ -1309,6 +1352,7 @@ const columns: TableColumn<DoRow>[] = [
                 v-model="lengkapiForm.receiver_sign"
                 placeholder="Nama penerima"
                 size="sm"
+                class="w-full"
               />
             </div>
             <div>
@@ -1319,6 +1363,7 @@ const columns: TableColumn<DoRow>[] = [
                 v-model="lengkapiForm.driver_sign"
                 placeholder="Nama driver"
                 size="sm"
+                class="w-full"
               />
             </div>
           </div>
@@ -1327,7 +1372,7 @@ const columns: TableColumn<DoRow>[] = [
     </template>
 
     <template #footer>
-      <div class="flex justify-end gap-2">
+      <div class="flex flex-wrap justify-end gap-2">
         <UButton
           color="primary"
           icon="i-lucide-save"

@@ -43,14 +43,19 @@ function onSubmit(_event: FormSubmitEvent<OperationsDOAdditionalState>) {
     id="do-additional"
     :schema="operationsDOAdditionalSchema"
     :state="state"
-    :ui="{ base: 'lg:w-full lg:max-w-2xl lg:mx-auto mt-8' }"
+    :ui="{ base: 'w-full max-w-2xl mx-auto mt-4 sm:mt-8' }"
     @submit="onSubmit"
   >
     <UPageCard variant="soft">
       <p>Catatan Pengiriman</p>
 
-      <div class="flex w-full gap-4">
-        <UFormField name="t2Depot" label="T2 Depo" required>
+      <div class="grid grid-cols-1 sm:grid-cols-2 w-full gap-4">
+        <UFormField
+          name="t2Depot"
+          label="T2 Depo"
+          class="w-full min-w-0"
+          required
+        >
           <UInputNumber
             v-model="state.t2Depot"
             class="w-full"
@@ -59,7 +64,12 @@ function onSubmit(_event: FormSubmitEvent<OperationsDOAdditionalState>) {
           />
         </UFormField>
 
-        <UFormField name="t2Unloading" label="T2 Bongkar" required>
+        <UFormField
+          name="t2Unloading"
+          label="T2 Bongkar"
+          class="w-full min-w-0"
+          required
+        >
           <UInputNumber
             v-model="state.t2Unloading"
             class="w-full"
@@ -69,10 +79,11 @@ function onSubmit(_event: FormSubmitEvent<OperationsDOAdditionalState>) {
         </UFormField>
       </div>
 
-      <div class="flex w-full gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 w-full gap-4">
         <UFormField
           name="indexSensitivity"
           label="Kepekaan Index (buku tera mobil)"
+          class="w-full min-w-0"
           required
         >
           <UInputNumber
@@ -82,7 +93,12 @@ function onSubmit(_event: FormSubmitEvent<OperationsDOAdditionalState>) {
           />
         </UFormField>
 
-        <UFormField name="fuelReceived" label="BBM Diterima" required>
+        <UFormField
+          name="fuelReceived"
+          label="BBM Diterima"
+          class="w-full min-w-0"
+          required
+        >
           <UInputNumber
             v-model="state.fuelReceived"
             class="w-full"
@@ -105,9 +121,13 @@ function onSubmit(_event: FormSubmitEvent<OperationsDOAdditionalState>) {
           <UFormField
             :name="`note.${index}.name`"
             label="Ketentuan"
-            class="w-full"
+            class="w-full min-w-0"
           >
-            <UInput v-model="note.note" placeholder="Ketentuan 1" />
+            <UInput
+              v-model="note.note"
+              placeholder="Ketentuan 1"
+              class="w-full"
+            />
           </UFormField>
 
           <UButton
@@ -129,7 +149,7 @@ function onSubmit(_event: FormSubmitEvent<OperationsDOAdditionalState>) {
         />
       </div>
 
-      <div class="flex justify-between pt-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-4">
         <UButton
           variant="ghost"
           color="neutral"

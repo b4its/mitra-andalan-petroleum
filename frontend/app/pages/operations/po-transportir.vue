@@ -257,13 +257,20 @@ definePageMeta({ layout: 'operations' })
       <UDashboardToolbar>
         <template #left>
           <!-- NOTE: The `-ms-1` class is used to align with the `DashboardSidebarCollapse` button here. -->
-          <UNavigationMenu :items="links" highlight class="-mx-1 flex-1" />
+          <UNavigationMenu :items="links" highlight class="-mx-1 flex-1 overflow-x-auto" />
         </template>
       </UDashboardToolbar>
     </template>
 
     <template #body>
-      <UStepper ref="stepper" disabled :items>
+      <div class="w-full min-w-0 p-4 lg:p-6">
+        <UStepper
+          ref="stepper"
+          disabled
+          :items="items"
+          class="w-full min-w-0"
+          :ui="{ header: 'overflow-x-auto pb-2' }"
+        >
         <template #poTransportHeader>
           <OperationsPOTransportHeaderForm
             v-model="poTransportHeader"
@@ -294,7 +301,8 @@ definePageMeta({ layout: 'operations' })
             @submit="onFormSubmit"
           />
         </template>
-      </UStepper>
+        </UStepper>
+      </div>
 
       <DocumentPreviewModal
         :open="previewOpen"
