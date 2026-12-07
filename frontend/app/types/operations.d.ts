@@ -220,7 +220,7 @@ export interface PoTransportirDetails {
   }
   offeror: {
     name: string
-    signature?: unknown
+    digitalSignature?: boolean
   }
 }
 

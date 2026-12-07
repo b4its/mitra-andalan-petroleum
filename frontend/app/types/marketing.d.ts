@@ -155,7 +155,7 @@ export interface FuelPrices {
 
 export interface Offeror {
   name: string
-  signature: File | undefined
+  digitalSignature?: boolean
 }
 
 export interface PaymentAddress {

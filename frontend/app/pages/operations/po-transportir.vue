@@ -145,8 +145,8 @@ const poTransportFooter = reactive<OperationsPOTransportFooterState>({
     customerContactPerson: undefined
   },
   offeror: {
-    name: 'Nico Pratama',
-    signature: undefined
+    name: user.value?.name || 'Nico Pratama',
+    digitalSignature: false
   }
 })
 

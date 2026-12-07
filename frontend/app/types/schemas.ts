@@ -109,15 +109,15 @@ export const marketingOLDetailsSchema = z.object({
 export type MarketingOLDetailsState = z.infer<typeof marketingOLDetailsSchema>
 
 export const marketingOLFooterSchema = z.object({
-  purchaseOrderDeadline: z.string().min(1, 'Wajib diisi'),
+  purchaseOrderDeadline: z.string().trim().min(1, 'Tenggat Purchase Order wajib diisi'),
   offeror: z.object({
-    name: z.string(),
-    signature: z.file().optional()
+    name: z.string().trim().min(1, 'Hormat Kami (Nama Penandatangan) wajib diisi'),
+    digitalSignature: z.boolean().optional()
   }),
   companyInformation: z.object({
-    address: z.string(),
-    phoneNumber: z.string(),
-    email: z.email()
+    address: z.string().trim().min(1, 'Alamat Perusahaan wajib diisi'),
+    phoneNumber: z.string().trim().min(1, 'Nomor Telepon Perusahaan wajib diisi'),
+    email: z.string().trim().min(1, 'Alamat Email Perusahaan wajib diisi').pipe(z.email('Format Alamat Email tidak valid'))
   })
 })
 
@@ -459,8 +459,8 @@ export const operationsPOTransportFooterSchema = z.object({
       .optional()
   }),
   offeror: z.object({
-    name: z.string(),
-    signature: z.file().optional()
+    name: z.string().trim().min(1, 'Hormat Kami wajib diisi'),
+    digitalSignature: z.boolean().optional()
   })
 })
 
