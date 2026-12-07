@@ -3,6 +3,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_db
+from app.core.rbac import require_permission
 from app.utils.activity_logger import log_activity, actor_from_request, model_to_dict
 from app.models.company import Company
 from app.schemas.common import MessageResponse
@@ -46,6 +47,7 @@ async def get_company(id: str, db: AsyncSession = Depends(get_db)):
     status_code=201,
     summary="Buat perusahaan",
     description="Mendaftarkan perusahaan baru.",
+    dependencies=[Depends(require_permission(("master.companies", "create")))],
 )
 async def create_company(request: Request, body: CompanyCreate, db: AsyncSession = Depends(get_db)):
     c = Company(**body.model_dump())
@@ -78,6 +80,7 @@ async def create_company(request: Request, body: CompanyCreate, db: AsyncSession
     response_model=CompanyResponse,
     summary="Update perusahaan",
     description="Update data perusahaan.",
+    dependencies=[Depends(require_permission(("master.companies", "update")))],
 )
 async def update_company(request: Request, id: str, body: CompanyUpdate, db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(Company).where(Company.id == id))
@@ -112,6 +115,7 @@ async def update_company(request: Request, id: str, body: CompanyUpdate, db: Asy
     response_model=MessageResponse,
     summary="Hapus perusahaan",
     description="Hapus perusahaan berdasarkan ID.",
+    dependencies=[Depends(require_permission(("master.companies", "delete")))],
 )
 async def delete_company(request: Request, id: str, db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(Company).where(Company.id == id))

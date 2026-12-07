@@ -28,13 +28,16 @@ from app.models.upload import Upload
 from app.models.po_transportir import PoTransportir
 from app.models.accounting import Account, JournalEntry, JournalLine
 from app.models.activity import Activity, ActivityType
+from app.models.rbac import RolePermission
+from app.core.rbac import ensure_role_permissions_seeded
 from app.utils.activity_logger import model_to_dict
 
 
 # ── Urutan hapus data (FK-safe: child dulu, parent belakangan) ──
 _CLEAR_ORDER = [
-    # Level 0: Activity logs third (references users/resources)
+    # Level 0: Activity logs & RBAC permissions
     Activity,
+    RolePermission,
 
     # Level 0: Uploads first (not referenced by others during clear)
     Upload,
@@ -86,12 +89,15 @@ async def seed_database(db: AsyncSession, force: bool = False):
     if not force:
         existing = (await db.execute(select(User))).scalars().all()
         if existing:
+            await ensure_role_permissions_seeded(db)
+            await db.commit()
             print("[seed] Dilewati: database sudah berisi data.")
             print("[seed] Gunakan `python -m app.db.seed --force` (atau `make reseed`) untuk mengisi ulang dari nol.")
             return
 
     await _clear_all(db)
     await _seed_users(db)
+    await ensure_role_permissions_seeded(db)
     await _seed_customers(db)
     await _seed_suppliers(db)
     await _seed_companies(db)

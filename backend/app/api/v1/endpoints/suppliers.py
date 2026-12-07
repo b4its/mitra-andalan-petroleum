@@ -4,6 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_db
+from app.core.rbac import require_permission
 from app.models.supplier import Supplier
 from app.schemas.common import MessageResponse
 from app.schemas.supplier import (
@@ -46,6 +47,7 @@ async def get_supplier(id: str, db: AsyncSession = Depends(get_db)):
     status_code=201,
     summary="Buat supplier",
     description="Mendaftarkan supplier baru.",
+    dependencies=[Depends(require_permission(("master.suppliers", "create")))],
 )
 async def create_supplier(request: Request, body: SupplierCreate, db: AsyncSession = Depends(get_db)):
     s = Supplier(**body.model_dump())
@@ -78,6 +80,7 @@ async def create_supplier(request: Request, body: SupplierCreate, db: AsyncSessi
     response_model=SupplierResponse,
     summary="Update supplier",
     description="Update data supplier.",
+    dependencies=[Depends(require_permission(("master.suppliers", "update")))],
 )
 async def update_supplier(request: Request, id: str, body: SupplierUpdate, db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(Supplier).where(Supplier.id == id))
@@ -117,6 +120,7 @@ async def update_supplier(request: Request, id: str, body: SupplierUpdate, db: A
     response_model=MessageResponse,
     summary="Hapus supplier",
     description="Hapus supplier berdasarkan ID.",
+    dependencies=[Depends(require_permission(("master.suppliers", "delete")))],
 )
 async def delete_supplier(request: Request, id: str, db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(Supplier).where(Supplier.id == id))

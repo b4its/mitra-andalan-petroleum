@@ -20,6 +20,7 @@ from app.api.v1.endpoints import (
     po_transportir,
     companies,
     activities,
+    rbac,
 )
 
 v1_router = APIRouter(prefix="/api/v1")
@@ -42,3 +43,4 @@ v1_router.include_router(companies.router, tags=["companies"])
 v1_router.include_router(prices.router, tags=["prices"])
 v1_router.include_router(po_transportir.router, tags=["po-transportir"])
 v1_router.include_router(activities.router, tags=["activities"])
+v1_router.include_router(rbac.router, tags=["rbac"])

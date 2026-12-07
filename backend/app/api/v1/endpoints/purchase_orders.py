@@ -8,6 +8,7 @@ from sqlalchemy import select, func, or_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_db
+from app.core.rbac import assert_permission, require_permission
 from app.utils.activity_logger import log_activity, actor_from_request, model_to_dict
 from app.models.purchase_order import PurchaseOrder
 from app.models.customer import Customer
@@ -69,6 +70,14 @@ def _to_response(po, customer_name, supplier_name):
     "/purchase-orders",
     response_model=PaginatedResponse[PurchaseOrderResponse],
     summary="List purchase orders",
+    dependencies=[Depends(require_permission(
+        ("marketing.purchase_orders_customer", "view"),
+        ("marketing.purchase_orders_supplier", "view"),
+        ("admin.po_supplier_release", "view"),
+        ("admin.rekap_modules", "view"),
+        ("operations.po_transportir", "create"),
+        ("finance.invoices", "create"),
+    ))],
 )
 async def list_purchase_orders(
     page: int = 1, page_size: int = 20, type: str | None = None,
@@ -107,6 +116,12 @@ async def list_purchase_orders(
     "/purchase-orders/{id}",
     response_model=PurchaseOrderResponse,
     summary="Detail purchase order",
+    dependencies=[Depends(require_permission(
+        ("marketing.purchase_orders_customer", "view"),
+        ("marketing.purchase_orders_supplier", "view"),
+        ("admin.po_supplier_release", "view"),
+        ("admin.rekap_modules", "view"),
+    ))],
 )
 async def get_purchase_order(id: str, db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(PurchaseOrder).where(PurchaseOrder.id == id))
@@ -125,6 +140,10 @@ async def get_purchase_order(id: str, db: AsyncSession = Depends(get_db)):
     description="Membuat PO baru. PO tidak membuat DO otomatis; DO dibuat dari PO di modul Operations (id_purchase_order).",
 )
 async def create_purchase_order(request: Request, body: PurchaseOrderCreate, db: AsyncSession = Depends(get_db)):
+    if body.type == "supplier":
+        await assert_permission(request, db, ("marketing.purchase_orders_supplier", "create"))
+    else:
+        await assert_permission(request, db, ("marketing.purchase_orders_customer", "create"))
     if body.customer_id:
         c = await db.execute(select(Customer).where(Customer.id == body.customer_id))
         if not c.scalar_one_or_none():
@@ -182,6 +201,10 @@ async def update_purchase_order(request: Request, id: str, body: PurchaseOrderUp
     po = result.scalar_one_or_none()
     if not po:
         raise HTTPException(status_code=404, detail="Tidak ditemukan")
+    if po.type == "supplier":
+        await assert_permission(request, db, ("marketing.purchase_orders_supplier", "update"))
+    else:
+        await assert_permission(request, db, ("marketing.purchase_orders_customer", "update"))
     old_data = model_to_dict(po)
     for key, val in body.model_dump(exclude_unset=True).items():
         if key == "details":
@@ -214,6 +237,7 @@ async def update_purchase_order(request: Request, id: str, body: PurchaseOrderUp
     status_code=200,
     summary="Rilis dana PO supplier",
     description="Menandai PO supplier bahwa dana sudah dirilis oleh admin. Setelah dirilis, surat PO supplier dapat dilihat.",
+    dependencies=[Depends(require_permission(("admin.po_supplier_release", "approve")))],
 )
 async def rilis_dana_purchase_order(request: Request, id: str, db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(PurchaseOrder).where(PurchaseOrder.id == id))
@@ -266,6 +290,10 @@ async def delete_purchase_order(request: Request, id: str, db: AsyncSession = De
     po = result.scalar_one_or_none()
     if not po:
         raise HTTPException(status_code=404, detail="Tidak ditemukan")
+    if po.type == "supplier":
+        await assert_permission(request, db, ("marketing.purchase_orders_supplier", "delete"))
+    else:
+        await assert_permission(request, db, ("marketing.purchase_orders_customer", "delete"))
     po_name = po.po_number
     old_data = model_to_dict(po)
     upl_result = await db.execute(

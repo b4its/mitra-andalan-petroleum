@@ -51,6 +51,7 @@ openapi_tags = [
     {"name": "uploads", "description": "Upload file (signature, dokumen, foto, dll). Multi-file, max 50MB/file. Kaitkan ke parent via `document_type` (`ol`/`po`/`do`/`invoice`/`profile`) + `document_id`. Cascade delete otomatis saat parent dihapus."},
     {"name": "accounting", "description": "Modul akuntansi: chart of accounts, jurnal umum, buku besar seluruh akun (`ledger-all`), pemasukan, pengeluaran, neraca saldo, kas harian, rekap monitoring (filter range tanggal), dan ringkasan keuangan."},
     {"name": "admin-database", "description": "Admin database: export dan import data SQL."},
+    {"name": "rbac", "description": "Role-Based Access Control (RBAC): pengaturan hak akses granular per role dan per fitur. Khusus Administrator."},
 ]
 
 app = FastAPI(

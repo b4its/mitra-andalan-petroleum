@@ -7,6 +7,7 @@ from sqlalchemy import select, func, or_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_db
+from app.core.rbac import require_permission
 from app.models.offering_letter import OfferingLetter
 from app.models.customer import Customer
 from app.models.purchase_order import PurchaseOrder
@@ -51,6 +52,12 @@ def _to_response(ol: OfferingLetter, customer_name: str) -> OfferingLetterRespon
     response_model=PaginatedResponse[OfferingLetterResponse],
     summary="List offering letters",
     description="Menampilkan daftar surat penawaran dengan pagination. Menyertakan nama customer.",
+    dependencies=[Depends(require_permission(
+        ("marketing.offering_letters", "view"),
+        ("marketing.purchase_orders_customer", "create"),
+        ("marketing.purchase_orders_supplier", "create"),
+        ("admin.rekap_modules", "view"),
+    ))],
 )
 async def list_offering_letters(
     page: int = 1, page_size: int = 20, search: str | None = Query(default=None),
@@ -94,6 +101,7 @@ async def list_offering_letters(
     response_model=OfferingLetterPurchaseOrdersResponse,
     summary="Purchase order & delivery order terkait offering letter",
     description="Menampilkan purchase order yang terhubung ke surat penawaran (via `id_offering_letters`) beserta delivery order terkait tiap purchase order (via `id_purchase_order`).",
+    dependencies=[Depends(require_permission(("marketing.offering_letters", "view"), ("admin.rekap_modules", "view")))],
 )
 async def get_offering_letter_purchase_orders(
     id: str, db: AsyncSession = Depends(get_db)
@@ -177,6 +185,7 @@ async def get_offering_letter_purchase_orders(
     response_model=OfferingLetterResponse,
     summary="Detail offering letter",
     description="Mendapatkan detail surat penawaran termasuk field `details` JSON.",
+    dependencies=[Depends(require_permission(("marketing.offering_letters", "view"), ("admin.rekap_modules", "view")))],
 )
 async def get_offering_letter(id: str, db: AsyncSession = Depends(get_db)):
     stmt = (
@@ -198,6 +207,7 @@ async def get_offering_letter(id: str, db: AsyncSession = Depends(get_db)):
     status_code=201,
     summary="Buat offering letter",
     description="Membuat surat penawaran baru. Field `details` bisa diisi dengan form data dari frontend (supplyPoint, fuelPrices, personInCharge, dll).",
+    dependencies=[Depends(require_permission(("marketing.offering_letters", "create")))],
 )
 async def create_offering_letter(request: Request, body: OfferingLetterCreate, db: AsyncSession = Depends(get_db)):
     customer_name = ""
@@ -247,6 +257,7 @@ async def create_offering_letter(request: Request, body: OfferingLetterCreate, d
     response_model=OfferingLetterResponse,
     summary="Update offering letter",
     description="Update field tertentu pada surat penawaran (status, details, dll).",
+    dependencies=[Depends(require_permission(("marketing.offering_letters", "update")))],
 )
 async def update_offering_letter(request: Request, id: str, body: OfferingLetterUpdate, db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(OfferingLetter).where(OfferingLetter.id == id))
@@ -298,6 +309,7 @@ async def _delete_upload_files(uploads: list[Upload]):
     response_model=MessageResponse,
     summary="Hapus offering letter",
     description="Menghapus surat penawaran berdasarkan ID. Upload terkait juga ikut terhapus.",
+    dependencies=[Depends(require_permission(("marketing.offering_letters", "delete")))],
 )
 async def delete_offering_letter(request: Request, id: str, db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(OfferingLetter).where(OfferingLetter.id == id))

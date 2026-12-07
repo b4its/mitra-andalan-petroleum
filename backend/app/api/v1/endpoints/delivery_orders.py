@@ -8,6 +8,7 @@ from sqlalchemy import select, func, or_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_db
+from app.core.rbac import require_permission
 from app.utils.activity_logger import log_activity, actor_from_request, model_to_dict
 from app.models.delivery_order import DeliveryOrder
 from app.models.customer import Customer
@@ -123,6 +124,13 @@ def _to_response(do, customer_name, po_transportir_number=None):
     response_model=PaginatedResponse[DeliveryOrderResponse],
     summary="List delivery orders",
     description="Daftar delivery order. Filter `status_rilis_dana=true` untuk Operations. Filter `purchase_order_id` untuk riwayat DO dari satu PO.",
+    dependencies=[Depends(require_permission(
+        ("operations.delivery_orders", "view"),
+        ("finance.delivery_orders", "view"),
+        ("admin.data_do", "view"),
+        ("admin.rekap_modules", "view"),
+        ("finance.invoices", "create"),
+    ))],
 )
 async def list_delivery_orders(
     page: int = 1, page_size: int = 20,
@@ -185,6 +193,12 @@ async def list_delivery_orders(
     "/delivery-orders/{id}",
     response_model=DeliveryOrderResponse,
     summary="Detail delivery order",
+    dependencies=[Depends(require_permission(
+        ("operations.delivery_orders", "view"),
+        ("finance.delivery_orders", "view"),
+        ("admin.data_do", "view"),
+        ("admin.rekap_modules", "view"),
+    ))],
 )
 async def get_delivery_order(id: str, db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(DeliveryOrder).where(DeliveryOrder.id == id))
@@ -206,6 +220,7 @@ async def get_delivery_order(id: str, db: AsyncSession = Depends(get_db)):
     status_code=201,
     summary="Buat delivery order",
     description="Membuat DO baru. Jika id_purchase_order diberikan, data PO (po_number, customer, fuel_total) otomatis diambil dari PO.",
+    dependencies=[Depends(require_permission(("operations.delivery_orders", "create")))],
 )
 async def create_delivery_order(request: Request, body: DeliveryOrderCreate, db: AsyncSession = Depends(get_db)):
     data = body.model_dump()
@@ -302,6 +317,7 @@ async def create_delivery_order(request: Request, body: DeliveryOrderCreate, db:
     "/delivery-orders/{id}",
     response_model=DeliveryOrderResponse,
     summary="Update delivery order",
+    dependencies=[Depends(require_permission(("operations.delivery_orders", "update"), ("admin.data_do", "update")))],
 )
 async def update_delivery_order(request: Request, id: str, body: DeliveryOrderUpdate, db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(DeliveryOrder).where(DeliveryOrder.id == id))
@@ -348,6 +364,7 @@ async def update_delivery_order(request: Request, id: str, body: DeliveryOrderUp
     response_model=DeliveryOrderResponse,
     summary="Rilis Dana",
     description="Finance: tandai rilis dana. DO akan muncul di Operations.",
+    dependencies=[Depends(require_permission(("finance.delivery_orders", "approve"), ("admin.data_do", "approve")))],
 )
 async def rilis_dana(request: Request, id: str, db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(DeliveryOrder).where(DeliveryOrder.id == id))
@@ -393,6 +410,7 @@ async def rilis_dana(request: Request, id: str, db: AsyncSession = Depends(get_d
     response_model=DeliveryOrderResponse,
     summary="Siapkan Pengantaran",
     description="Operations: tandai pengantaran sudah disiapkan.",
+    dependencies=[Depends(require_permission(("operations.delivery_orders", "update"), ("admin.data_do", "update")))],
 )
 async def ready_order(request: Request, id: str, db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(DeliveryOrder).where(DeliveryOrder.id == id))
@@ -438,6 +456,7 @@ async def ready_order(request: Request, id: str, db: AsyncSession = Depends(get_
     response_model=DeliveryOrderResponse,
     summary="Selesai Dikirim",
     description="Operations: konfirmasi pengiriman selesai. Item yang diantar ditandai 'delivered' pada PO Transportir; jika semua item diantar, PO Transportir berstatus completed. PO Supplier terkait dicatat end-to-end sampai ke customer.",
+    dependencies=[Depends(require_permission(("operations.delivery_orders", "update"), ("admin.data_do", "update")))],
 )
 async def selesai_dikirim(request: Request, id: str, db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(DeliveryOrder).where(DeliveryOrder.id == id))
@@ -558,6 +577,7 @@ async def selesai_dikirim(request: Request, id: str, db: AsyncSession = Depends(
     response_model=DeliveryOrderResponse,
     summary="Lunas Ongkir",
     description="Admin/Finance: tandai pelunasan ongkir. Tersedia setelah Operations menandai pengiriman selesai (status_selesai_dikirim).",
+    dependencies=[Depends(require_permission(("finance.delivery_orders", "approve"), ("admin.data_do", "approve")))],
 )
 async def lunas_ongkir(request: Request, id: str, db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(DeliveryOrder).where(DeliveryOrder.id == id))
@@ -613,6 +633,7 @@ async def _delete_upload_files(uploads: list[Upload]):
     "/delivery-orders/{id}",
     response_model=MessageResponse,
     summary="Hapus delivery order",
+    dependencies=[Depends(require_permission(("operations.delivery_orders", "delete"), ("admin.data_do", "delete")))],
 )
 async def delete_delivery_order(request: Request, id: str, db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(DeliveryOrder).where(DeliveryOrder.id == id))

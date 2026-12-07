@@ -7,6 +7,7 @@ from sqlalchemy import select, func, or_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_db
+from app.core.rbac import require_permission
 from app.models.invoice import Invoice
 from app.models.customer import Customer
 from app.models.upload import Upload
@@ -52,6 +53,7 @@ def _to_response(inv, customer_name):
     response_model=PaginatedResponse[InvoiceResponse],
     summary="List invoices",
     description="Daftar invoice dengan pagination. Menyertakan nama customer.",
+    dependencies=[Depends(require_permission(("finance.invoices", "view"), ("admin.rekap_modules", "view")))],
 )
 async def list_invoices(
     page: int = 1, page_size: int = 20,
@@ -84,6 +86,7 @@ async def list_invoices(
     response_model=InvoiceResponse,
     summary="Detail invoice",
     description="Detail invoice termasuk field `details` JSON.",
+    dependencies=[Depends(require_permission(("finance.invoices", "view"), ("admin.rekap_modules", "view")))],
 )
 async def get_invoice(id: str, db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(Invoice).where(Invoice.id == id))
@@ -100,6 +103,7 @@ async def get_invoice(id: str, db: AsyncSession = Depends(get_db)):
     status_code=201,
     summary="Buat invoice",
     description="Membuat invoice baru. Field `details` untuk data form frontend (products, paymentStatus, dll).",
+    dependencies=[Depends(require_permission(("finance.invoices", "create")))],
 )
 async def create_invoice(request: Request, body: InvoiceCreate, db: AsyncSession = Depends(get_db)):
     data = body.model_dump()
@@ -137,6 +141,7 @@ async def create_invoice(request: Request, body: InvoiceCreate, db: AsyncSession
     response_model=InvoiceResponse,
     summary="Update invoice",
     description="Update invoice (status, details, dll).",
+    dependencies=[Depends(require_permission(("finance.invoices", "update")))],
 )
 async def update_invoice(request: Request, id: str, body: InvoiceUpdate, db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(Invoice).where(Invoice.id == id))
@@ -183,6 +188,7 @@ async def _delete_upload_files(uploads: list[Upload]):
     response_model=MessageResponse,
     summary="Hapus invoice",
     description="Hapus invoice berdasarkan ID. Upload terkait juga ikut terhapus.",
+    dependencies=[Depends(require_permission(("finance.invoices", "delete")))],
 )
 async def delete_invoice(request: Request, id: str, db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(Invoice).where(Invoice.id == id))

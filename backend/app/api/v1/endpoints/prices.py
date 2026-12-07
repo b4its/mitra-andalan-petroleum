@@ -3,6 +3,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_db
+from app.core.rbac import require_permission
 from app.utils.activity_logger import log_activity, actor_from_request, model_to_dict
 from app.models.price import Price
 from app.schemas.price import PriceCreate, PriceResponse, PriceUpdate
@@ -48,6 +49,7 @@ async def get_price(id: str, db: AsyncSession = Depends(get_db)):
     status_code=201,
     summary="Buat harga",
     description="Mencatat harga baru (harga solar atau biaya pengiriman).",
+    dependencies=[Depends(require_permission(("marketing.prices", "create")))],
 )
 async def create_price(request: Request, body: PriceCreate, db: AsyncSession = Depends(get_db)):
     price = Price(**body.model_dump())
@@ -77,6 +79,7 @@ async def create_price(request: Request, body: PriceCreate, db: AsyncSession = D
     response_model=PriceResponse,
     summary="Update harga",
     description="Update data harga berdasarkan ID.",
+    dependencies=[Depends(require_permission(("marketing.prices", "update")))],
 )
 async def update_price(request: Request, id: str, body: PriceUpdate, db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(Price).where(Price.id == id))
@@ -112,6 +115,7 @@ async def update_price(request: Request, id: str, body: PriceUpdate, db: AsyncSe
     response_model=MessageResponse,
     summary="Hapus harga",
     description="Hapus harga berdasarkan ID.",
+    dependencies=[Depends(require_permission(("marketing.prices", "delete")))],
 )
 async def delete_price(request: Request, id: str, db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(Price).where(Price.id == id))

@@ -4,6 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_db
+from app.core.rbac import require_permission
 from app.models.customer import Customer
 from app.schemas.common import MessageResponse
 from app.schemas.customer import (
@@ -46,6 +47,7 @@ async def get_customer(id: str, db: AsyncSession = Depends(get_db)):
     status_code=201,
     summary="Buat customer",
     description="Mendaftarkan customer baru.",
+    dependencies=[Depends(require_permission(("master.customers", "create")))],
 )
 async def create_customer(request: Request, body: CustomerCreate, db: AsyncSession = Depends(get_db)):
     c = Customer(**body.model_dump())
@@ -78,6 +80,7 @@ async def create_customer(request: Request, body: CustomerCreate, db: AsyncSessi
     response_model=CustomerResponse,
     summary="Update customer",
     description="Update data customer.",
+    dependencies=[Depends(require_permission(("master.customers", "update")))],
 )
 async def update_customer(request: Request, id: str, body: CustomerUpdate, db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(Customer).where(Customer.id == id))
@@ -117,6 +120,7 @@ async def update_customer(request: Request, id: str, body: CustomerUpdate, db: A
     response_model=MessageResponse,
     summary="Hapus customer",
     description="Hapus customer berdasarkan ID.",
+    dependencies=[Depends(require_permission(("master.customers", "delete")))],
 )
 async def delete_customer(request: Request, id: str, db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(Customer).where(Customer.id == id))

@@ -1,11 +1,12 @@
 from datetime import date, datetime, timezone
 from io import BytesIO
 
-from fastapi import APIRouter, HTTPException, UploadFile, File
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
 from fastapi.responses import StreamingResponse
 from sqlalchemy import select, text
 
 from app.core.database import Base, engine
+from app.core.rbac import require_permission
 import app.models  # noqa: F401 - ensure all tables are registered in metadata
 
 router = APIRouter(prefix="/admin/database")
@@ -171,6 +172,7 @@ def _split_sql(sql: str) -> list[str]:
     "/export",
     summary="Export data SQL",
     description="Export lengkap database: struktur tabel (CREATE TABLE) + data (DELETE dan INSERT).",
+    dependencies=[Depends(require_permission(("admin.database", "export")))],
 )
 async def export_database():
     tables = Base.metadata.sorted_tables
@@ -234,6 +236,7 @@ async def export_database():
     "/import",
     summary="Import data SQL",
     description="Import file .sql dan jalankan statement SQL secara berurutan.",
+    dependencies=[Depends(require_permission(("admin.database", "create")))],
 )
 async def import_database(file: UploadFile = File(...)):
     if not (file.filename or "").lower().endswith(".sql"):
@@ -273,6 +276,7 @@ async def import_database(file: UploadFile = File(...)):
     "/clear",
     summary="Bersihkan database",
     description="Hapus seluruh data dari semua tabel aplikasi.",
+    dependencies=[Depends(require_permission(("admin.database", "delete")))],
 )
 async def clear_database():
     tables = list(Base.metadata.sorted_tables)

@@ -5,6 +5,7 @@ from sqlalchemy import select, func, or_, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_db
+from app.core.rbac import require_permission
 from app.utils.activity_logger import log_activity, actor_from_request, model_to_dict
 from app.models.accounting import Account, JournalEntry, JournalLine
 from app.schemas.common import PaginatedResponse
@@ -127,6 +128,13 @@ def _journal_to_dict(entry: JournalEntry, lines) -> dict:
     "/accounting/accounts",
     response_model=list[AccountResponse],
     summary="Daftar akun (chart of accounts)",
+    dependencies=[Depends(require_permission(
+        ("accounting.accounts", "view"),
+        ("accounting.journals", "create"),
+        ("accounting.ledger", "view"),
+        ("accounting.cashflow_analysis", "view"),
+        ("admin.rekap_modules", "view"),
+    ))],
 )
 async def list_accounts(
     search: str | None = Query(default=None),
@@ -153,6 +161,7 @@ async def list_accounts(
     "/accounting/accounts/{id}",
     response_model=AccountResponse,
     summary="Detail akun",
+    dependencies=[Depends(require_permission(("accounting.accounts", "view"), ("admin.rekap_modules", "view")))],
 )
 async def get_account(id: str, db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(Account).where(Account.id == id))
@@ -167,6 +176,7 @@ async def get_account(id: str, db: AsyncSession = Depends(get_db)):
     response_model=AccountResponse,
     status_code=201,
     summary="Buat akun baru",
+    dependencies=[Depends(require_permission(("accounting.accounts", "create")))],
 )
 async def create_account(request: Request, body: AccountCreate, db: AsyncSession = Depends(get_db)):
     exists = await db.execute(select(Account).where(Account.code == body.code))
@@ -198,6 +208,7 @@ async def create_account(request: Request, body: AccountCreate, db: AsyncSession
     "/accounting/accounts/{id}",
     response_model=AccountResponse,
     summary="Update akun",
+    dependencies=[Depends(require_permission(("accounting.accounts", "update")))],
 )
 async def update_account(request: Request, id: str, body: AccountUpdate, db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(Account).where(Account.id == id))
@@ -238,6 +249,7 @@ async def update_account(request: Request, id: str, body: AccountUpdate, db: Asy
     "/accounting/accounts/{id}",
     response_model=MessageResponse,
     summary="Hapus akun",
+    dependencies=[Depends(require_permission(("accounting.accounts", "delete")))],
 )
 async def delete_account(request: Request, id: str, db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(Account).where(Account.id == id))
@@ -276,6 +288,7 @@ async def delete_account(request: Request, id: str, db: AsyncSession = Depends(g
     "/accounting/accounts/{id}/detail",
     response_model=AccountDetailResponse,
     summary="Detail lengkap akun dengan mutasi jurnal",
+    dependencies=[Depends(require_permission(("accounting.accounts", "view"), ("accounting.ledger", "view"), ("admin.rekap_modules", "view")))],
 )
 async def get_account_detail(id: str, db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(Account).where(Account.id == id))
@@ -343,6 +356,7 @@ async def get_account_detail(id: str, db: AsyncSession = Depends(get_db)):
     "/accounting/journal",
     response_model=PaginatedResponse[JournalEntryResponse],
     summary="Daftar jurnal umum",
+    dependencies=[Depends(require_permission(("accounting.journals", "view"), ("accounting.dashboard", "view"), ("admin.rekap_modules", "view")))],
 )
 async def list_journals(
     page: int = 1,
@@ -388,6 +402,7 @@ async def list_journals(
     "/accounting/journal/{id}",
     response_model=JournalEntryResponse,
     summary="Detail jurnal",
+    dependencies=[Depends(require_permission(("accounting.journals", "view"), ("admin.rekap_modules", "view")))],
 )
 async def get_journal(id: str, db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(JournalEntry).where(JournalEntry.id == id))
@@ -423,6 +438,7 @@ async def _assert_accounts_exist(db: AsyncSession, lines) -> None:
     status_code=201,
     summary="Buat jurnal umum",
     description="Membuat jurnal dengan minimal 2 baris. Total debit harus sama dengan total credit.",
+    dependencies=[Depends(require_permission(("accounting.journals", "create"), ("accounting.cashflow_analysis", "create")))],
 )
 async def create_journal(request: Request, body: JournalEntryCreate, db: AsyncSession = Depends(get_db)):
     entry_number = await _next_entry_number(db, body.entry_date)
@@ -468,6 +484,7 @@ async def create_journal(request: Request, body: JournalEntryCreate, db: AsyncSe
     "/accounting/journal/{id}",
     response_model=JournalEntryResponse,
     summary="Update jurnal umum",
+    dependencies=[Depends(require_permission(("accounting.journals", "update"), ("accounting.cashflow_analysis", "update")))],
 )
 async def update_journal(request: Request, id: str, body: JournalEntryUpdate, db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(JournalEntry).where(JournalEntry.id == id))
@@ -535,6 +552,7 @@ async def update_journal(request: Request, id: str, body: JournalEntryUpdate, db
     "/accounting/journal/{id}",
     response_model=MessageResponse,
     summary="Hapus jurnal umum",
+    dependencies=[Depends(require_permission(("accounting.journals", "delete"), ("accounting.cashflow_analysis", "delete")))],
 )
 async def delete_journal(request: Request, id: str, db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(JournalEntry).where(JournalEntry.id == id))
@@ -664,6 +682,7 @@ async def _ledger_for_account(
     response_model=LedgerResponse,
     summary="Buku besar",
     description="Riwayat mutasi per akun dengan saldo berjalan (running balance).",
+    dependencies=[Depends(require_permission(("accounting.ledger", "view"), ("admin.rekap_modules", "view")))],
 )
 async def get_ledger(
     account_id: str = Query(...),
@@ -682,6 +701,7 @@ async def get_ledger(
     response_model=LedgerListResponse,
     summary="Buku besar semua akun",
     description="Buku besar untuk SELURUH akun sekaligus (saldo awal, mutasi, saldo akhir) dalam satu respons. Filter dengan range tanggal.",
+    dependencies=[Depends(require_permission(("accounting.ledger", "view"), ("admin.rekap_modules", "view")))],
 )
 async def get_ledger_all(
     date_from: date | None = Query(default=None),
@@ -704,6 +724,7 @@ async def get_ledger_all(
     response_model=TrialBalanceResponse,
     summary="Neraca saldo",
     description="Saldo debit/credit seluruh akun aktif.",
+    dependencies=[Depends(require_permission(("accounting.reports", "view"), ("finance.financial_reports", "view"), ("admin.rekap_modules", "view"), ("admin.dashboard", "view")))],
 )
 async def get_trial_balance(db: AsyncSession = Depends(get_db)):
     accounts = (await db.execute(select(Account).order_by(Account.code))).scalars().all()
@@ -816,6 +837,7 @@ def _pct_change(current: float, previous: float) -> float:
         "Laporan laba rugi lengkap: pendapatan, beban, laba kotor, laba operasi, "
         "laba bersih, plus perbandingan dengan periode sebelumnya."
     ),
+    dependencies=[Depends(require_permission(("accounting.reports", "view"), ("finance.financial_reports", "view"), ("admin.rekap_modules", "view"), ("admin.dashboard", "view")))],
 )
 async def get_income_statement(
     date_from: date | None = Query(default=None, description="Awal periode"),
@@ -893,6 +915,7 @@ async def get_income_statement(
         "Bandingkan metrik keuangan utama (pendapatan, beban, laba bersih, kas) "
         "antara periode terpilih dengan periode sebelumnya."
     ),
+    dependencies=[Depends(require_permission(("accounting.reports", "view"), ("finance.financial_reports", "view"), ("admin.rekap_modules", "view"), ("admin.dashboard", "view")))],
 )
 async def get_period_comparison(
     date_from: date | None = Query(default=None),
@@ -1042,6 +1065,7 @@ async def _income_expense_rows(
     response_model=PaginatedResponse[IncomeExpenseRow],
     summary="Pemasukan",
     description="Pemasukan = mutasi kredit pada akun pendapatan (revenue).",
+    dependencies=[Depends(require_permission(("accounting.cashflow_analysis", "view"), ("admin.rekap_modules", "view")))],
 )
 async def list_income(
     page: int = 1, page_size: int = 20,
@@ -1062,6 +1086,7 @@ async def list_income(
     response_model=PaginatedResponse[IncomeExpenseRow],
     summary="Pengeluaran",
     description="Pengeluaran = mutasi debit pada akun beban (expense).",
+    dependencies=[Depends(require_permission(("accounting.cashflow_analysis", "view"), ("admin.rekap_modules", "view")))],
 )
 async def list_expenses(
     page: int = 1, page_size: int = 20,
@@ -1084,6 +1109,7 @@ async def list_expenses(
     response_model=AccountingSummary,
     summary="Ringkasan akuntansi",
     description="Total pemasukan, pengeluaran, laba bersih, saldo kas/bank, dan jurnal terbaru.",
+    dependencies=[Depends(require_permission(("accounting.dashboard", "view"), ("accounting.reports", "view"), ("finance.financial_reports", "view"), ("admin.rekap_modules", "view"), ("admin.dashboard", "view")))],
 )
 async def get_summary(
     date_from: date | None = Query(default=None),
@@ -1187,6 +1213,7 @@ async def get_summary(
     response_model=BalanceSheetResponse,
     summary="Neraca (Balance Sheet)",
     description="Laporan posisi keuangan: Aset, Kewajiban, dan Ekuitas.",
+    dependencies=[Depends(require_permission(("accounting.reports", "view"), ("finance.financial_reports", "view"), ("admin.rekap_modules", "view"), ("admin.dashboard", "view")))],
 )
 async def get_balance_sheet(
     date_from: date | None = Query(default=None),
@@ -1249,6 +1276,7 @@ async def get_balance_sheet(
     response_model=CashflowResponse,
     summary="Rekap Arus Kas (Cashflow)",
     description="Laporan arus kas: operasi, investasi, dan pendanaan.",
+    dependencies=[Depends(require_permission(("accounting.reports", "view"), ("finance.financial_reports", "view"), ("admin.rekap_modules", "view"), ("admin.dashboard", "view")))],
 )
 async def get_cashflow(
     date_from: date | None = Query(default=None),
@@ -1353,6 +1381,7 @@ async def get_cashflow(
     response_model=CostRecapResponse,
     summary="Rekap Biaya",
     description="Rekap seluruh biaya (expense) yang dikelompokkan per akun.",
+    dependencies=[Depends(require_permission(("accounting.reports", "view"), ("admin.rekap_modules", "view"), ("admin.dashboard", "view")))],
 )
 async def get_cost_recap(
     date_from: date | None = Query(default=None),
@@ -1406,6 +1435,7 @@ async def get_cost_recap(
     response_model=MonitoringResponse,
     summary="Rekap Monitoring Bulanan",
     description="Rekap monitoring pendapatan, biaya, dan margin per bulan. Filter memakai range tanggal `date_from`/`date_to` (default: tahun berjalan).",
+    dependencies=[Depends(require_permission(("accounting.reports", "view"), ("admin.rekap_modules", "view"), ("admin.dashboard", "view")))],
 )
 async def get_monitoring(
     date_from: date | None = Query(default=None, description="Awal periode (default: 1 Januari tahun berjalan)"),
@@ -1520,6 +1550,7 @@ async def get_monitoring(
     response_model=DailyCashResponse,
     summary="Kas Harian",
     description="Mutasi kas/bank harian dengan saldo berjalan.",
+    dependencies=[Depends(require_permission(("accounting.ledger", "view"), ("admin.rekap_modules", "view"), ("admin.dashboard", "view")))],
 )
 async def get_daily_cash(
     date_from: date | None = Query(default=None),
@@ -1606,6 +1637,7 @@ async def get_daily_cash(
     response_model=BankInterestResponse,
     summary="Rekap Bunga Bank",
     description="Rekap bunga bank: pinjaman, pembayaran, dan kalkulasi bunga.",
+    dependencies=[Depends(require_permission(("accounting.cashflow_analysis", "view"), ("admin.rekap_modules", "view"), ("admin.dashboard", "view")))],
 )
 async def get_bank_interest(
     date_from: date | None = Query(default=None),

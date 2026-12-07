@@ -4,6 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_db
+from app.core.rbac import assert_permission, require_permission, resolve_actor
 from app.utils.activity_logger import log_activity, actor_from_request
 from app.models.user import User
 from app.schemas.profile import (
@@ -32,6 +33,7 @@ def _safe_user_dict(user: User) -> dict:
     response_model=list[ProfileResponse],
     summary="List users",
     description="Daftar semua user/profile (terbaru di atas). User memiliki `signature` (URL tanda tangan) dan `signature_caption` (penanda siapa).",
+    dependencies=[Depends(require_permission(("admin.users", "view"), ("admin.rbac", "view")))],
 )
 async def list_profiles(db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(User).order_by(User.created_at.desc()))
@@ -69,7 +71,10 @@ async def list_profiles_demo(db: AsyncSession = Depends(get_db)):
     summary="Detail user",
     description="Detail user/profile berdasarkan ID.",
 )
-async def get_profile(id: str, db: AsyncSession = Depends(get_db)):
+async def get_profile(id: str, request: Request, db: AsyncSession = Depends(get_db)):
+    actor_user, _role, has_headers = await resolve_actor(request, db)
+    if has_headers and (not actor_user or actor_user.id != id):
+        await assert_permission(request, db, ("admin.users", "view"))
     result = await db.execute(select(User).where(User.id == id))
     user = result.scalar_one_or_none()
     if not user:
@@ -83,6 +88,7 @@ async def get_profile(id: str, db: AsyncSession = Depends(get_db)):
     status_code=201,
     summary="Buat user",
     description="Mendaftarkan user baru (email harus unik).",
+    dependencies=[Depends(require_permission(("admin.users", "create")))],
 )
 async def create_profile(request: Request, body: ProfileCreate, db: AsyncSession = Depends(get_db)):
     existing = await db.execute(select(User).where(User.email == body.email))
@@ -124,6 +130,12 @@ async def update_profile(request: Request, id: str, body: ProfileUpdate, db: Asy
     user = result.scalar_one_or_none()
     if not user:
         raise HTTPException(status_code=404, detail="Tidak ditemukan")
+    actor_user, _role, has_headers = await resolve_actor(request, db)
+    if has_headers:
+        is_self = bool(actor_user and actor_user.id == id)
+        changing_role = body.role is not None and body.role != user.role
+        if not is_self or changing_role:
+            await assert_permission(request, db, ("admin.users", "update"))
     old_data = _safe_user_dict(user)
     data = body.model_dump(exclude_unset=True)
     if "password" in data:
@@ -156,6 +168,7 @@ async def update_profile(request: Request, id: str, body: ProfileUpdate, db: Asy
     response_model=MessageResponse,
     summary="Hapus user",
     description="Hapus user berdasarkan ID.",
+    dependencies=[Depends(require_permission(("admin.users", "delete")))],
 )
 async def delete_profile(request: Request, id: str, db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(User).where(User.id == id))

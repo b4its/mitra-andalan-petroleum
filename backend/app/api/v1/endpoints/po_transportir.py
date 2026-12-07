@@ -6,6 +6,7 @@ from sqlalchemy import select, func, or_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_db
+from app.core.rbac import require_permission
 from app.utils.activity_logger import log_activity, actor_from_request, model_to_dict
 from app.models.po_transportir import PoTransportir
 from app.models.purchase_order import PurchaseOrder
@@ -54,6 +55,11 @@ def _to_response(po: PoTransportir, customer_name: str = "", po_number: str | No
     response_model=PaginatedResponse[PoTransportirResponse],
     summary="List PO transportir",
     description="Menampilkan daftar Purchase Order Transportir dengan pagination. PO yang semua item sudah diantar (status completed) disembunyikan kecuali `include_completed=true`.",
+    dependencies=[Depends(require_permission(
+        ("operations.po_transportir", "view"),
+        ("operations.delivery_orders", "create"),
+        ("admin.rekap_modules", "view"),
+    ))],
 )
 async def list_po_transportir(
     page: int = 1, page_size: int = 20, search: str | None = Query(default=None),
@@ -113,6 +119,7 @@ async def list_po_transportir(
     "/po-transportir/{id}",
     response_model=PoTransportirResponse,
     summary="Detail PO transportir",
+    dependencies=[Depends(require_permission(("operations.po_transportir", "view"), ("admin.rekap_modules", "view")))],
 )
 async def get_po_transportir(id: str, db: AsyncSession = Depends(get_db)):
     po = await db.get(PoTransportir, id)
@@ -138,6 +145,7 @@ async def get_po_transportir(id: str, db: AsyncSession = Depends(get_db)):
     response_model=PoTransportirResponse,
     summary="Buat PO transportir",
     status_code=201,
+    dependencies=[Depends(require_permission(("operations.po_transportir", "create")))],
 )
 async def create_po_transportir(request: Request, body: PoTransportirCreate, db: AsyncSession = Depends(get_db)):
     # ── Resolve PO Customer ──────────────────────────────────────
@@ -214,6 +222,7 @@ async def create_po_transportir(request: Request, body: PoTransportirCreate, db:
     "/po-transportir/{id}",
     response_model=PoTransportirResponse,
     summary="Perbarui PO transportir",
+    dependencies=[Depends(require_permission(("operations.po_transportir", "update")))],
 )
 async def update_po_transportir(
     request: Request,
@@ -267,6 +276,7 @@ async def update_po_transportir(
     "/po-transportir/{id}",
     response_model=MessageResponse,
     summary="Hapus PO transportir",
+    dependencies=[Depends(require_permission(("operations.po_transportir", "delete")))],
 )
 async def delete_po_transportir(request: Request, id: str, db: AsyncSession = Depends(get_db)):
     po = await db.get(PoTransportir, id)

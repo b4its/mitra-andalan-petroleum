@@ -4,6 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from datetime import datetime
 
 from app.api.deps import get_db
+from app.core.rbac import require_permission
 from app.models.activity import Activity
 from app.schemas.common import PaginatedResponse
 from app.schemas.activity import ActivityResponse
@@ -15,7 +16,8 @@ router = APIRouter()
     "/activities",
     response_model=PaginatedResponse[ActivityResponse],
     summary="List activities",
-    description="Daftar semua aktivitas sistem dengan filter."
+    description="Daftar semua aktivitas sistem dengan filter.",
+    dependencies=[Depends(require_permission(("admin.activities", "view"), ("admin.users", "view"), ("admin.dashboard", "view")))],
 )
 async def list_activities(
     page: int = Query(1, ge=1),
@@ -86,7 +88,8 @@ async def list_activities(
     "/activities/resource-types",
     response_model=list[str],
     summary="List distinct resource types",
-    description="Daftar semua jenis resource yang muncul di log aktivitas."
+    description="Daftar semua jenis resource yang muncul di log aktivitas.",
+    dependencies=[Depends(require_permission(("admin.activities", "view"), ("admin.dashboard", "view")))],
 )
 async def list_resource_types(db: AsyncSession = Depends(get_db)):
     """Get all distinct resource types for the filter dropdown."""
@@ -102,7 +105,8 @@ async def list_resource_types(db: AsyncSession = Depends(get_db)):
     "/activities/{id}",
     response_model=ActivityResponse,
     summary="Detail activity",
-    description="Detail aktivitas berdasarkan ID."
+    description="Detail aktivitas berdasarkan ID.",
+    dependencies=[Depends(require_permission(("admin.activities", "view"), ("admin.users", "view")))],
 )
 async def get_activity(id: str, db: AsyncSession = Depends(get_db)):
     """Get single activity by ID"""
