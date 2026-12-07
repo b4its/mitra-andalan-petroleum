@@ -10,6 +10,7 @@ import {
   marketingPOAdditionalSchema,
   operationsDOFooterSchema,
   operationsPOTransportFooterSchema,
+  financeInvoiceProductsSchema,
   financeInvoiceFooterSchema
 } from '~/types/schemas'
 
@@ -400,5 +401,63 @@ describe('marketingPODetailsSchema offering letter PBBKB integration', () => {
       expect(result.data.selectedOfferingLetter?.id).toBe('ol-1')
       expect(result.data.selectedOfferingLetter?.ppkb).toBe(900)
     }
+  })
+})
+
+describe('financeInvoiceProductsSchema shrinkage tolerance', () => {
+  const baseProducts = {
+    products: [
+      {
+        qty: 10000,
+        unit: 'Liter',
+        name: 'Solar Industri (B35)',
+        price: 18000,
+        totalPrice: 180000000
+      }
+    ],
+    priceSummary: {
+      subTotal: 180000000,
+      prePaid: 0,
+      discount: 0,
+      ppn: 19800000,
+      grandTotal: 199800000,
+      spellNumber: 'Seratus Sembilan Puluh Sembilan Juta Delapan Ratus Ribu'
+    }
+  }
+
+  it('accepts omitted shrinkage fields for backward compatibility', () => {
+    expect(financeInvoiceProductsSchema.safeParse(baseProducts).success).toBe(true)
+  })
+
+  it('preserves shrinkage tolerance, actual liter, claim price, and shrinkage amount', () => {
+    const result = financeInvoiceProductsSchema.safeParse({
+      ...baseProducts,
+      priceSummary: {
+        ...baseProducts.priceSummary,
+        shrinkageTolerancePercent: 0.003,
+        actualShrinkageLiter: 50,
+        shrinkageClaimPrice: 25000,
+        shrinkageAmount: 500000,
+        grandTotal: 199300000
+      }
+    })
+    expect(result.success).toBe(true)
+    if (result.success) {
+      expect(result.data.priceSummary.shrinkageTolerancePercent).toBe(0.003)
+      expect(result.data.priceSummary.actualShrinkageLiter).toBe(50)
+      expect(result.data.priceSummary.shrinkageClaimPrice).toBe(25000)
+      expect(result.data.priceSummary.shrinkageAmount).toBe(500000)
+    }
+  })
+
+  it('rejects negative actualShrinkageLiter or shrinkageClaimPrice', () => {
+    const negLiter = financeInvoiceProductsSchema.safeParse({
+      ...baseProducts,
+      priceSummary: {
+        ...baseProducts.priceSummary,
+        actualShrinkageLiter: -5
+      }
+    })
+    expect(negLiter.success).toBe(false)
   })
 })

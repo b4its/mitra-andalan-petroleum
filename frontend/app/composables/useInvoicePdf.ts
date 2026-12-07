@@ -2,7 +2,7 @@ import angkaTerbilang from '@develoka/angka-terbilang-js'
 import { useChangeCase } from '@vueuse/integrations/useChangeCase.js'
 import logoImage from '~/assets/images/map-logo-only.jpg'
 import type { TableCell } from 'pdfmake'
-import type { InvoiceDetailsData } from '~/types/finance'
+import type { InvoiceDetailsData, PriceSummary } from '~/types/finance'
 
 /**
  * Bangun PDF Invoice dari data details.
@@ -36,7 +36,7 @@ export function useInvoicePdf() {
     })()
     const grandTotalInWords = `${
       useChangeCase(
-        angkaTerbilang(details.priceSummary.grandTotal || 0),
+        angkaTerbilang(Math.max(0, Math.round(details.priceSummary.grandTotal || 0))),
         'capitalCase'
       ).value
     } Rupiah`
@@ -86,40 +86,99 @@ export function useInvoicePdf() {
 
     const tableBodyDetails: TableCell[][] = []
     const rp = (value: number): string => `Rp ${formatNumber(value)}`
+    const ps = (details.priceSummary || {}) as Partial<PriceSummary>
+    const products = details?.products || []
+    const totalQtyLiter = products.reduce(
+      (sum, p) => sum + (Number(p.qty) || 0),
+      0
+    )
+    const tolPercent = ps.shrinkageTolerancePercent ?? 0
+    const tolLiter = totalQtyLiter * tolPercent
+    const actualLiter = ps.actualShrinkageLiter ?? 0
+    const excessLiter = Math.max(0, actualLiter - tolLiter)
+    const claimPrice = ps.shrinkageClaimPrice ?? 0
+    const shrinkageRupiah = ps.shrinkageAmount ?? Math.round(excessLiter * claimPrice)
+    const hasShrinkageInfo = actualLiter > 0 || shrinkageRupiah > 0
 
-    for (let i = 0; i < Math.max(details.products?.length ?? 0, 3); i++) {
-      const product = details?.products[i]
+    products.forEach((product, i) => {
       tableBodyDetails.push([
         {
-          text: product ? (i + 1).toString() : '',
+          text: (i + 1).toString(),
           alignment: 'center',
           border: [true, false, true, false]
         },
         {
-          text: product ? formatNumber(product.qty || 0) : '',
+          text: formatNumber(product.qty || 0),
           alignment: 'center',
           border: [true, false, true, false]
         },
         {
-          text: product?.unit || '',
+          text: product.unit || '',
           alignment: 'center',
           border: [true, false, true, false]
         },
         {
-          text: product?.name || '',
+          text: product.name || '',
           alignment: 'left',
           border: [true, false, true, false]
         },
         {
-          text: product ? rp(product.price || 0) : '',
+          text: rp(product.price || 0),
           alignment: 'right',
           border: [true, false, true, false]
         },
         {
-          text: product ? rp(product.totalPrice || 0) : '',
+          text: rp(product.totalPrice || 0),
           alignment: 'right',
           border: [true, false, true, false]
         }
+      ])
+    })
+
+    if (hasShrinkageInfo) {
+      const tolPctLabel = `${Number((tolPercent * 100).toFixed(2))}%`
+      tableBodyDetails.push([
+        {
+          text: '',
+          alignment: 'center',
+          border: [true, false, true, false]
+        },
+        {
+          text: excessLiter > 0 ? formatNumber(Number(excessLiter.toFixed(2))) : '0',
+          alignment: 'center',
+          border: [true, false, true, false]
+        },
+        {
+          text: 'Liter',
+          alignment: 'center',
+          border: [true, false, true, false]
+        },
+        {
+          text: `Potongan Susut BBM (Aktual: ${formatNumber(actualLiter)} L | Toleransi ${tolPctLabel}: ${formatNumber(Number(tolLiter.toFixed(2)))} L | Selisih: ${formatNumber(Number(excessLiter.toFixed(2)))} L)`,
+          alignment: 'left',
+          border: [true, false, true, false]
+        },
+        {
+          text: rp(claimPrice),
+          alignment: 'right',
+          border: [true, false, true, false]
+        },
+        {
+          text: shrinkageRupiah > 0 ? `-${rp(shrinkageRupiah)}` : rp(0),
+          alignment: 'right',
+          border: [true, false, true, false]
+        }
+      ])
+    }
+
+    while (tableBodyDetails.length < 3) {
+      tableBodyDetails.push([
+        { text: '', alignment: 'center', border: [true, false, true, false] },
+        { text: '', alignment: 'center', border: [true, false, true, false] },
+        { text: '', alignment: 'center', border: [true, false, true, false] },
+        { text: '', alignment: 'left', border: [true, false, true, false] },
+        { text: '', alignment: 'right', border: [true, false, true, false] },
+        { text: '', alignment: 'right', border: [true, false, true, false] }
       ])
     }
 
@@ -390,6 +449,21 @@ export function useInvoicePdf() {
                   { text: 'Discount', bold: true },
                   {
                     text: `${rp(details.priceSummary.discount || 0)}`,
+                    alignment: 'right'
+                  }
+                ],
+                [
+                  {
+                    text: '',
+                    colSpan: 4,
+                    border: [false, false, false, false]
+                  },
+                  {},
+                  {},
+                  {},
+                  { text: 'Susut', bold: true },
+                  {
+                    text: `${rp(shrinkageRupiah)}`,
                     alignment: 'right'
                   }
                 ],

@@ -368,6 +368,10 @@ export const financeInvoiceProductsSchema = z.object({
     subTotal: z.number(),
     prePaid: z.number().optional(),
     discount: z.number().optional(),
+    shrinkageTolerancePercent: z.number().min(0, 'Min 0%').optional(),
+    actualShrinkageLiter: z.number().min(0, 'Min 0 Liter').optional(),
+    shrinkageClaimPrice: z.number().min(0, 'Min 0').optional(),
+    shrinkageAmount: z.number().optional(),
     ppn: z.number(),
     grandTotal: z.number(),
     spellNumber: z.string()

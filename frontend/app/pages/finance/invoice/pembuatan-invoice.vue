@@ -113,7 +113,11 @@ const financeProducts = reactive<FinanceInvoiceProductsState>({
     ppn: 0,
     spellNumber: '',
     discount: undefined,
-    prePaid: undefined
+    prePaid: undefined,
+    shrinkageTolerancePercent: 0.003,
+    actualShrinkageLiter: 0,
+    shrinkageClaimPrice: 25000,
+    shrinkageAmount: 0
   }
 })
 const financeFooter = reactive<FinanceInvoiceFooterState>({
