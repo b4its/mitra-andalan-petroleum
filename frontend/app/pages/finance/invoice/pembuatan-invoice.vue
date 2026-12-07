@@ -113,7 +113,11 @@ const financeProducts = reactive<FinanceInvoiceProductsState>({
     ppn: 0,
     spellNumber: '',
     discount: undefined,
-    prePaid: undefined
+    prePaid: undefined,
+    shrinkageTolerancePercent: 0.003,
+    actualShrinkageLiter: 0,
+    shrinkageClaimPrice: 25000,
+    shrinkageAmount: 0
   }
 })
 const financeFooter = reactive<FinanceInvoiceFooterState>({
@@ -128,9 +132,20 @@ const financeFooter = reactive<FinanceInvoiceFooterState>({
   },
   signature: {
     companyName: 'PT. Mitra Andalan Petroleum',
-    createdBy: `${user.value?.name || ''}`
+    createdBy: `${user.value?.name || ''}`,
+    digitalSignature: false
   }
 })
+
+watch(
+  user,
+  (u) => {
+    if (u?.name && !financeFooter.signature.createdBy) {
+      financeFooter.signature.createdBy = u.name
+    }
+  },
+  { immediate: true }
+)
 
 const purchaseOrders = ref(
   poCustomer.value.map((po) => {

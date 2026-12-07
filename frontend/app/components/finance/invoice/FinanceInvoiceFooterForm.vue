@@ -127,22 +127,31 @@ function onSubmit(_event: FormSubmitEvent<FinanceInvoiceFooterState>) {
 
       <p>Tertanda Pengirim</p>
 
-      <div class="flex w-full gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 w-full gap-4">
         <UFormField name="companyName" label="Nama Perusahaan" required>
           <UInput
             v-model="state.signature.companyName"
             type="text"
             autocomplete="off"
+            class="w-full"
           />
         </UFormField>
 
-        <UFormField name="createdBy" label="Dibuat Oleh" required>
-          <UInput
-            v-model="state.signature.createdBy"
-            type="text"
-            autocomplete="off"
+        <div class="flex flex-col gap-2">
+          <UFormField name="createdBy" label="Dibuat Oleh" required>
+            <UInput
+              v-model="state.signature.createdBy"
+              type="text"
+              autocomplete="off"
+              class="w-full"
+            />
+          </UFormField>
+
+          <UCheckbox
+            v-model="state.signature.digitalSignature"
+            label="Gunakan TTD Digital"
           />
-        </UFormField>
+        </div>
       </div>
 
       <div class="flex justify-between pt-4">

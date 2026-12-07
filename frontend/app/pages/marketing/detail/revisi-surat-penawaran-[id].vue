@@ -1,15 +1,17 @@
 <script setup lang="ts">
 import type { StepperItem } from '@nuxt/ui'
-import type { ResUploads } from '~/types'
-import type { Customer, OfferingLetterPost } from '~/types/marketing'
+import type { Customer, OfferingLetterDetails, OfferingLetterPost, OfferingLetters } from '~/types/marketing'
 import type {
   MarketingOLDetailsState,
   MarketingOLFooterState,
   MarketingOLHeaderState
 } from '~/types/schemas'
+import { useOfferingLetterPdf } from '~/composables/useOfferingLetterPdf'
 
 const toast = useToast()
-const { get, put, postFile } = useApi()
+const { get, put } = useApi()
+const previewOpen = ref(false)
+const { buildOfferingLetterPdf } = useOfferingLetterPdf()
 
 interface CustomerOption {
   id: string
@@ -62,12 +64,15 @@ const idOfferingLetter = route.params.id
 const { data: offeringLetter, pending: pendingOL } = await useAsyncData(
   'offering-letter',
   async () => {
-    const res = await get<OfferingLetterPost>(
+    const res = await get<OfferingLetters>(
       `/offering-letters/${idOfferingLetter}`
     )
     return res
   }
 )
+
+const validPaymentTerms = ['15-30', '30-45', '45-60', '60-75', '75-90']
+const normalizedPaymentTerm = (offeringLetter.value?.details?.paymentTerm || '').replace(/\s*-\s*/, '-')
 
 const letterHeader = reactive<MarketingOLHeaderState>({
   location: offeringLetter.value?.details?.location || '',
@@ -79,7 +84,7 @@ const letterHeader = reactive<MarketingOLHeaderState>({
     || '722/MAP/II-06/26',
   regarding: offeringLetter.value?.details?.regarding
     || 'Surat Penawaran Harga Bahan Bakar Minyak Bio Diesel',
-  receiver: offeringLetter.value?.details?.receiver || ''
+  receiver: offeringLetter.value?.customer_id || offeringLetter.value?.details?.receiver || ''
 })
 
 const letterOfferDetails = reactive<MarketingOLDetailsState>({
@@ -95,7 +100,9 @@ const letterOfferDetails = reactive<MarketingOLDetailsState>({
   volumeTolerance: offeringLetter.value?.details?.volumeTolerance || 0.005,
   paymentMethod: (offeringLetter.value?.details?.paymentMethod as 'cash' | 'kredit') || 'kredit',
   cashMethod: (offeringLetter.value?.details?.cashMethod as 'cash_before_delivery' | 'cash_after_delivery' | undefined) || undefined,
-  paymentTerm: offeringLetter.value?.details?.paymentTerm || '1 - 14',
+  paymentTerm: validPaymentTerms.includes(normalizedPaymentTerm)
+    ? normalizedPaymentTerm
+    : '15-30',
   latePenalty: offeringLetter.value?.details?.latePenalty || 0.01,
   servicePattern: offeringLetter.value?.details?.servicePattern
     || 'Pengiriman truk tangki ke lokasi customer',
@@ -145,8 +152,8 @@ const letterFooter = reactive<MarketingOLFooterState>({
   purchaseOrderDeadline:
     offeringLetter.value?.details?.purchaseOrderDeadline || '1 - 14',
   offeror: {
-    name: offeringLetter.value?.details?.offeror.name || 'Nico Pratama',
-    signature: undefined
+    name: offeringLetter.value?.details?.offeror?.name || 'Nico Pratama',
+    digitalSignature: Boolean(offeringLetter.value?.details?.offeror?.digitalSignature)
   },
   companyInformation: {
     address: offeringLetter.value?.details?.companyInformation.address
@@ -158,42 +165,6 @@ const letterFooter = reactive<MarketingOLFooterState>({
       || 'cs@map.co.id'
   }
 })
-
-const { data: signature, pending: pendingSignature } = await useAsyncData('signature', async () => {
-  let res = await get<ResUploads[]>('/uploads', {
-    document_type: 'ol',
-    document_id: idOfferingLetter
-  })
-
-  if (!res.length && letterHeader.offeringLetterNumber) {
-    res = await get<ResUploads[]>('/uploads', {
-      document_type: 'ol',
-      document_id: letterHeader.offeringLetterNumber
-    })
-  }
-
-  return {
-    url: res[0]?.url
-  }
-})
-
-const loadedSignatureFile = ref<File | null>(null)
-
-async function loadExistingFile() {
-  if (!signature.value?.url) return
-  const url = signature.value.url
-  const response = await fetch(url)
-  if (!response.ok) return
-  const blob = await response.blob()
-  const filename = url.split('/').pop()!
-  const file = new File([blob], filename, {
-    type: blob.type
-  })
-  letterFooter.offeror.signature = file
-  loadedSignatureFile.value = file
-}
-
-onMounted(loadExistingFile)
 
 const stepper = useTemplateRef('stepper')
 
@@ -209,29 +180,24 @@ function onDetailsSubmit() {
   stepper.value?.next()
 }
 
+async function buildPreviewPdf() {
+  const details = {
+    ...letterHeader,
+    ...letterOfferDetails,
+    ...letterFooter
+  }
+  const customerName = customerList.value.find(
+    c => c.id === letterHeader.receiver
+  )?.name || offeringLetter.value?.customer_name || ''
+  return await buildOfferingLetterPdf(
+    details as unknown as OfferingLetterDetails,
+    customerName
+  )
+}
+
 async function onFooterSubmit() {
   try {
-    // Validasi & unggah tanda tangan DULU sebelum revisi disimpan, agar kalau
-    // tanda tangan belum ada, revisi TIDAK ikut tersimpan (sebelumnya PUT jalan
-    // lebih dulu lalu error tanda tangan → data tersimpan tapi muncul toast Gagal).
-    const signature = letterFooter.offeror.signature
-    if (!signature) {
-      throw new Error('Tanda tangan belum diunggah')
-    }
-
-    if (signature !== loadedSignatureFile.value) {
-      const resUpload = await postFile<ResUploads[]>('/upload', {
-        files: [signature],
-        folder: 'marketing',
-        document_type: 'ol',
-        document_id: String(idOfferingLetter)
-      })
-
-      console.log(resUpload)
-      loadedSignatureFile.value = signature
-    }
-
-    const res = await put<unknown, OfferingLetterPost>(
+    await put<unknown, OfferingLetterPost>(
       `/offering-letters/${idOfferingLetter}`,
       {
         customer_id: letterHeader.receiver,
@@ -241,26 +207,24 @@ async function onFooterSubmit() {
         regarding: letterHeader.regarding,
         receiver: letterHeader.receiver,
         status: 'under_revision',
-        transport_price: letterOfferDetails.fuelPrices.sellingPrice.ppn,
+        transport_price: letterOfferDetails.fuelPrices.sellingPrice.oat ?? 0,
         fuel_total_price: letterOfferDetails.fuelPrices.totalPrice,
         details: {
           ...letterHeader,
           ...letterOfferDetails,
-          ...letterFooter,
-          offeror: { ...letterFooter.offeror, signature: undefined }
+          ...letterFooter
         }
       }
     )
-    console.log(res)
+
+    await refreshNuxtData()
 
     toast.add({
       title: 'Sukses',
       icon: 'i-lucide-check-circle',
-      description: 'Data Penawaran berhasil dibuat',
+      description: 'Data Penawaran berhasil direvisi',
       color: 'success'
     })
-
-    // console.log({ ...letterHeader, ...letterOfferDetails, ...letterFooter });
   } catch (e: unknown) {
     toast.add({
       title: 'Gagal',
@@ -274,7 +238,7 @@ definePageMeta({ layout: 'marketing' })
 </script>
 
 <template>
-  <div v-if="pendingOL || pendingCustomers || pendingSignature" class="space-y-4 py-4">
+  <div v-if="pendingOL || pendingCustomers" class="space-y-4 py-4">
     <div v-for="i in 3" :key="i" class="space-y-2">
       <USkeleton class="h-4 w-32 rounded" />
       <USkeleton class="h-10 w-full rounded-lg" />
@@ -311,8 +275,16 @@ definePageMeta({ layout: 'marketing' })
         v-model:location="letterHeader.location"
         :has-previous="stepper?.hasPrev"
         @previous="previousNavigation"
+        @preview="previewOpen = true"
         @submit="onFooterSubmit"
       />
     </template>
   </UStepper>
+
+  <DocumentPreviewModal
+    :open="previewOpen"
+    title="Preview Revisi Surat Penawaran"
+    :build-pdf="buildPreviewPdf"
+    @close="previewOpen = false"
+  />
 </template>

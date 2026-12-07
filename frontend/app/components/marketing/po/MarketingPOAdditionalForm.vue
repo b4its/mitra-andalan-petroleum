@@ -113,22 +113,38 @@ function onSubmit(_event: FormSubmitEvent<MarketingPOAdditionalState>) {
 
       <p>Tanda Tangan</p>
 
-      <div class="flex w-full gap-4">
-        <UFormField name="createdBy" label="Dibuat Oleh" required>
-          <UInput
-            v-model="state.signed.createdBy"
-            type="text"
-            autocomplete="off"
-          />
-        </UFormField>
+      <div class="grid grid-cols-1 sm:grid-cols-2 w-full gap-4">
+        <div class="flex flex-col gap-2">
+          <UFormField name="createdBy" label="Dibuat Oleh" required>
+            <UInput
+              v-model="state.signed.createdBy"
+              type="text"
+              autocomplete="off"
+              class="w-full"
+            />
+          </UFormField>
 
-        <UFormField name="approvedBy" label="Disetujui Oleh">
-          <UInput
-            v-model="state.signed.approvedBy"
-            type="text"
-            autocomplete="off"
+          <UCheckbox
+            v-model="state.signed.createdByDigitalSignature"
+            label="Gunakan TTD Digital"
           />
-        </UFormField>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <UFormField name="approvedBy" label="Disetujui Oleh">
+            <UInput
+              v-model="state.signed.approvedBy"
+              type="text"
+              autocomplete="off"
+              class="w-full"
+            />
+          </UFormField>
+
+          <UCheckbox
+            v-model="state.signed.approvedByDigitalSignature"
+            label="Gunakan TTD Digital"
+          />
+        </div>
       </div>
 
       <div class="flex justify-between pt-4">

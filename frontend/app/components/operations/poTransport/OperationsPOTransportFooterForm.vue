@@ -223,17 +223,23 @@ function onSubmit(_event: FormSubmitEvent<OperationsPOTransportFooterState>) {
 
       <USeparator />
 
-      <UFormField name="offerorName" label="Hormat Kami" required>
-        <UInput v-model="state.offeror.name" type="text" autocomplete="off" />
-      </UFormField>
+      <p>Tanda Tangan</p>
 
-      <UFormField name="offerorSignature" label="Tanda Tangan" required>
-        <UFileUpload
-          v-model="state.offeror.signature"
-          label="Upload File Tanda Tangan"
-          description="Format file .png dengan max 50MB"
+      <div class="flex flex-col gap-2">
+        <UFormField name="offeror.name" label="Hormat Kami" required>
+          <UInput
+            v-model="state.offeror.name"
+            type="text"
+            autocomplete="off"
+            class="w-full"
+          />
+        </UFormField>
+
+        <UCheckbox
+          v-model="state.offeror.digitalSignature"
+          label="Gunakan TTD Digital"
         />
-      </UFormField>
+      </div>
 
       <USeparator />
 

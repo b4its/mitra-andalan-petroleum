@@ -39,7 +39,9 @@ export interface Details {
   indexSensitivity: number
   fuelReceived: number
   companyCoordinator: string
+  companyCoordinatorDigitalSignature?: boolean
   distributionAdmin: string
+  distributionAdminDigitalSignature?: boolean
   receiver: string
   driver: string
 }
@@ -218,7 +220,7 @@ export interface PoTransportirDetails {
   }
   offeror: {
     name: string
-    signature?: unknown
+    digitalSignature?: boolean
   }
 }
 

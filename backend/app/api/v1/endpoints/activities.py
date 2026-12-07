@@ -24,6 +24,7 @@ async def list_activities(
     page_size: int = Query(20, ge=1, le=100),
     action: str | None = Query(None),
     resource_type: str | None = Query(None),
+    resource_id: str | None = Query(None),
     actor_name: str | None = Query(None),
     from_date: datetime | None = Query(None),
     to_date: datetime | None = Query(None),
@@ -51,7 +52,10 @@ async def list_activities(
     
     if resource_type:
         query = query.where(Activity.resource_type == resource_type)
-    
+
+    if resource_id:
+        query = query.where(Activity.resource_id == resource_id)
+
     if actor_name:
         query = query.where(Activity.actor_name.ilike(f"%{actor_name}%"))
     

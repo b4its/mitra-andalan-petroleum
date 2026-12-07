@@ -184,7 +184,9 @@ const doAdditional = reactive<OperationsDOAdditionalState>({
 })
 const doFooter = reactive<OperationsDOFooterState>({
   companyCoordinator: user.value?.name || 'Bambang Nugroho',
+  companyCoordinatorDigitalSignature: false,
   distributionAdmin: user.value?.name || 'Rina Marlina',
+  distributionAdminDigitalSignature: false,
   receiver: 'Dedi Kurniawan',
   driver: 'Supriyanto'
 })
@@ -288,7 +290,13 @@ function hydrateFormFromExistingDeliveryOrder(
   Object.assign(doFooter, {
     companyCoordinator:
       details.companyCoordinator || doFooter.companyCoordinator,
+    companyCoordinatorDigitalSignature: Boolean(
+      details.companyCoordinatorDigitalSignature
+    ),
     distributionAdmin: details.distributionAdmin || doFooter.distributionAdmin,
+    distributionAdminDigitalSignature: Boolean(
+      details.distributionAdminDigitalSignature
+    ),
     receiver: details.receiver || undefined,
     driver: details.driver || details.driverInformation?.name || undefined
   })

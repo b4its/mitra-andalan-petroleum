@@ -54,17 +54,25 @@ const { data: OlData, pending: pendingOlData } = await useAsyncData(
       page: 1,
       page_size: 50
     })
-    return res.items.map((ol: OfferingLetters) => ({
-      id: ol.id,
-      offeringLetterNumber: ol.offering_letter_number,
-      customerName: ol.customer_name,
-      customerId: ol.customer_id,
-      fuelTotalPrice: ol.fuel_total_price,
-      transportPrice: ol.transport_price,
-      dateCreated: ol.created_at.toString(),
-      dateChanged: ol.updated_at.toString(),
-      status: ol.status
-    }))
+    return res.items.map((ol: OfferingLetters) => {
+      const fp = ol.details?.fuelPrices
+      const rawPpkb = fp?.sellingPrice?.ppkb
+        ?? ((fp?.basePrice || 0) * (fp?.percentageNum?.ppkb || 0))
+      const ppkb = Math.round(Number(rawPpkb) || 0)
+
+      return {
+        id: ol.id,
+        offeringLetterNumber: ol.offering_letter_number,
+        customerName: ol.customer_name,
+        customerId: ol.customer_id,
+        fuelTotalPrice: ol.fuel_total_price,
+        transportPrice: ol.transport_price,
+        ppkb,
+        dateCreated: ol.created_at.toString(),
+        dateChanged: ol.updated_at.toString(),
+        status: ol.status
+      }
+    })
   },
   {
     default: () => []
@@ -72,25 +80,28 @@ const { data: OlData, pending: pendingOlData } = await useAsyncData(
 )
 
 const offeringLetters = computed(() =>
-  OlData.value
-    .filter(ol => ol.status === 'po_received')
-    .map((ol) => {
-      return {
-        label: ol.customerName || '',
-        value: {
-          id: ol.id,
-          offeringLetterNumber: ol.offeringLetterNumber,
-          customerName: ol.customerName,
-          customerId: ol.customerId,
-          fuelTotalPrice: ol.fuelTotalPrice,
-          transportPrice: ol.transportPrice,
-          dateCreated: ol.dateCreated,
-          dateChanged: ol.dateChanged,
-          status: ol.status
-        },
-        olNumber: ol.offeringLetterNumber
+  OlData.value.map((ol) => {
+    return {
+      label: ol.customerName
+        ? `${ol.customerName} (${ol.offeringLetterNumber})`
+        : ol.offeringLetterNumber,
+      customerName: ol.customerName || '',
+      olNumber: ol.offeringLetterNumber,
+      ppkb: ol.ppkb,
+      value: {
+        id: ol.id,
+        offeringLetterNumber: ol.offeringLetterNumber,
+        customerName: ol.customerName,
+        customerId: ol.customerId,
+        fuelTotalPrice: ol.fuelTotalPrice,
+        transportPrice: ol.transportPrice,
+        ppkb: ol.ppkb,
+        dateCreated: ol.dateCreated,
+        dateChanged: ol.dateChanged,
+        status: ol.status
       }
-    })
+    }
+  })
 )
 
 const suppliers = computed(() =>
@@ -148,7 +159,7 @@ const letterOfferDetails = reactive<MarketingPODetailsState>({
     accountNumber: '123456789',
     accountName: 'PT. Mitra Andalan Petroleum'
   },
-  selectedOfferingLetter: {},
+  selectedOfferingLetter: undefined,
   products: [
     {
       name: 'Bio Diesel',
@@ -178,9 +189,21 @@ const letterAdditional = reactive<MarketingPOAdditionalState>({
   },
   signed: {
     createdBy: user.value?.name || '',
-    approvedBy: 'Ahmad Fauzi'
+    approvedBy: 'Ahmad Fauzi',
+    createdByDigitalSignature: false,
+    approvedByDigitalSignature: false
   }
 })
+
+watch(
+  user,
+  (u) => {
+    if (u?.name && !letterAdditional.signed.createdBy) {
+      letterAdditional.signed.createdBy = u.name
+    }
+  },
+  { immediate: true }
+)
 
 const stepper = useTemplateRef('stepper')
 
@@ -235,6 +258,9 @@ async function onFormSubmit() {
         total: poData.totalProductsPrice,
         status: 'created',
         created_by: user.value?.id ?? null,
+        id_offering_letters: poData.selectedOfferingLetter?.id
+          ? JSON.stringify([poData.selectedOfferingLetter.id])
+          : null,
         details: {
           ...letterCompanyMain,
           ...letterCompanyAssociate,
@@ -245,26 +271,10 @@ async function onFormSubmit() {
     )
     console.log(res)
 
-    // console.log({
-    //   po_number: poData.po.number,
-    //   type: "supplier",
-    //   customer_id: null,
-    //   supplier_id: poData.receiver.id || "",
-    //   date: poData.po.date,
-    //   total: poData.totalProductsPrice,
-    //   status: "created",
-    //   details: {
-    //     ...letterCompanyMain,
-    //     ...letterCompanyAssociate,
-    //     ...letterOfferDetails,
-    //     ...letterAdditional,
-    //   },
-    // });
-
     toast.add({
       title: 'Sukses',
       icon: 'i-lucide-check-circle',
-      description: 'Data Penawaran berhasil dibuat',
+      description: 'Data Purchase Order Supplier berhasil dibuat',
       color: 'success'
     })
 

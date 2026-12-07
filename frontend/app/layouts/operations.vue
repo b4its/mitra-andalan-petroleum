@@ -42,6 +42,30 @@ const links = computed<NavigationMenuItem[][]>(() => {
     })
   }
 
+  const poTransChildren: NavigationMenuItem[] = []
+  if (can('operations.po_transportir', 'create')) {
+    poTransChildren.push({
+      label: 'Pembuatan PO Transportir',
+      to: '/operations/po-transportir',
+      onSelect: closeNav
+    })
+  }
+  if (can('operations.po_transportir', 'view')) {
+    poTransChildren.push({
+      label: 'Data PO Transportir',
+      to: '/operations/rekap-po-transportir',
+      onSelect: closeNav
+    })
+  }
+  if (poTransChildren.length) {
+    items.push({
+      label: 'Manajemen PO Transportir',
+      icon: 'i-lucide-warehouse',
+      defaultOpen: true,
+      children: poTransChildren
+    })
+  }
+
   const doChildren: NavigationMenuItem[] = []
   if (can('operations.delivery_orders', 'create')) {
     doChildren.push({
@@ -70,30 +94,6 @@ const links = computed<NavigationMenuItem[][]>(() => {
       icon: 'i-lucide-truck',
       defaultOpen: true,
       children: doChildren
-    })
-  }
-
-  const poTransChildren: NavigationMenuItem[] = []
-  if (can('operations.po_transportir', 'create')) {
-    poTransChildren.push({
-      label: 'Pembuatan PO Transportir',
-      to: '/operations/po-transportir',
-      onSelect: closeNav
-    })
-  }
-  if (can('operations.po_transportir', 'view')) {
-    poTransChildren.push({
-      label: 'Data PO Transportir',
-      to: '/operations/rekap-po-transportir',
-      onSelect: closeNav
-    })
-  }
-  if (poTransChildren.length) {
-    items.push({
-      label: 'Manajemen PO Transportir',
-      icon: 'i-lucide-warehouse',
-      defaultOpen: true,
-      children: poTransChildren
     })
   }
 

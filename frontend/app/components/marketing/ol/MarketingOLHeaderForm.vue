@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { FormSubmitEvent } from '@nuxt/ui'
+import type { FormErrorEvent, FormSubmitEvent } from '@nuxt/ui'
 import {
   marketingOLHeaderSchema,
   type MarketingOLHeaderState
@@ -23,12 +23,25 @@ const emit = defineEmits<{
 }>()
 
 const state = defineModel<MarketingOLHeaderState>({ required: true })
+const toast = useToast()
+const showValidationAlert = ref(false)
 
 function previous() {
   emit('previous')
 }
 
+function onFormError(event: FormErrorEvent) {
+  showValidationAlert.value = true
+  toast.add({
+    title: 'Data Wajib Belum Lengkap',
+    description: `Mohon lengkapi ${event.errors.length} kolom wajib pada Kop Surat Penawaran sebelum melanjutkan.`,
+    color: 'error',
+    icon: 'i-lucide-circle-alert'
+  })
+}
+
 function onSubmit(_event: FormSubmitEvent<MarketingOLHeaderState>) {
+  showValidationAlert.value = false
   emit('submit')
 }
 </script>
@@ -36,10 +49,12 @@ function onSubmit(_event: FormSubmitEvent<MarketingOLHeaderState>) {
 <template>
   <UForm
     id="letter-header"
+    v-slot="{ errors }"
     :schema="marketingOLHeaderSchema"
     :state="state"
     :ui="{ base: 'lg:w-full lg:max-w-2xl lg:mx-auto mt-8' }"
     @submit="onSubmit"
+    @error="onFormError"
   >
     <UPageCard variant="soft">
       <UFormField name="date" label="Tanggal Dibuat" required>
@@ -96,6 +111,22 @@ function onSubmit(_event: FormSubmitEvent<MarketingOLHeaderState>) {
           </template>
         </USelectMenu>
       </UFormField>
+
+      <UAlert
+        v-if="showValidationAlert && errors.length > 0"
+        color="error"
+        variant="subtle"
+        icon="i-lucide-circle-alert"
+        title="Mohon lengkapi data wajib berikut sebelum melanjutkan:"
+      >
+        <template #description>
+          <ul class="list-disc pl-4 mt-1 space-y-0.5 text-xs">
+            <li v-for="(err, idx) in errors" :key="err.name || idx">
+              {{ err.message }}
+            </li>
+          </ul>
+        </template>
+      </UAlert>
 
       <div class="flex justify-between pt-4">
         <UButton

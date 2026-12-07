@@ -69,6 +69,10 @@ export interface PriceSummary {
   spellNumber: string
   discount: number
   prePaid: number
+  shrinkageTolerancePercent?: number
+  actualShrinkageLiter?: number
+  shrinkageClaimPrice?: number
+  shrinkageAmount?: number
 }
 
 export interface InvoiceProduct {
@@ -82,6 +86,7 @@ export interface InvoiceProduct {
 export interface Signature {
   companyName: string
   createdBy: string
+  digitalSignature?: boolean
 }
 
 export interface TermsAndCondition {
