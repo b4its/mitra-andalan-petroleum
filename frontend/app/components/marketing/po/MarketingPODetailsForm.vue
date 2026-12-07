@@ -1,13 +1,21 @@
 <script setup lang="ts">
-import type { FormSubmitEvent, SelectMenuItem } from '@nuxt/ui'
+import type { FormSubmitEvent } from '@nuxt/ui'
 import {
   marketingPODetailsSchema,
   type MarketingPODetailsState
 } from '~/types/schemas'
 
+interface OfferingLetterOption {
+  label: string
+  customerName?: string
+  olNumber?: string
+  ppkb?: number
+  value: NonNullable<MarketingPODetailsState['selectedOfferingLetter']>
+}
+
 defineProps<{
   hasPrevious: boolean | undefined
-  offeringLetters: SelectMenuItem[]
+  offeringLetters: OfferingLetterOption[]
   isSupplier?: boolean
 }>()
 
@@ -24,7 +32,10 @@ function emptyProduct() {
     unit: '',
     price: 0,
     totalPrice: 0,
-    ppkb: 0,
+    ppkb:
+      typeof state.value.selectedOfferingLetter?.ppkb === 'number'
+        ? state.value.selectedOfferingLetter.ppkb
+        : 0,
     pph: 0,
     ppn: 0
   }
@@ -58,6 +69,17 @@ watch(
   { deep: true, immediate: true }
 )
 
+watch(
+  () => state.value.selectedOfferingLetter,
+  (selected) => {
+    if (selected && typeof selected.ppkb === 'number') {
+      state.value.products?.forEach((p) => {
+        p.ppkb = selected.ppkb
+      })
+    }
+  }
+)
+
 function previous() {
   emit('previous')
 }
@@ -77,6 +99,34 @@ function onSubmit(_event: FormSubmitEvent<MarketingPODetailsState>) {
   >
     <UPageCard variant="soft">
       <p>Deskripsi Purchase Order Produk</p>
+
+      <UFormField
+        v-if="isSupplier"
+        name="selectedOfferingLetter"
+        label="Nomor Surat Penawaran"
+      >
+        <USelectMenu
+          v-model="state.selectedOfferingLetter"
+          :items="offeringLetters"
+          placeholder="Pilih Surat Penawaran"
+          value-key="value"
+          :ui="{ content: 'min-w-fit' }"
+          class="w-full"
+        >
+          <template #item-label="{ item }">
+            <span>{{ item.customerName || item.olNumber }}</span>
+            <span
+              v-if="item.customerName && item.olNumber"
+              class="text-muted text-xs"
+            >
+              ({{ item.olNumber }})
+            </span>
+            <span class="text-muted text-xs">
+              · PBBKB {{ formatCurrency(item.ppkb ?? 0) }}
+            </span>
+          </template>
+        </USelectMenu>
+      </UFormField>
 
       <div class="flex w-full gap-4">
         <UFormField
@@ -246,7 +296,7 @@ function onSubmit(_event: FormSubmitEvent<MarketingPODetailsState>) {
             <div v-if="isSupplier" class="flex items-end gap-2">
               <UFormField
                 :name="`products.${index}.ppkb`"
-                label="PPKB"
+                label="PBBKB"
                 class="w-full"
               >
                 <UInputNumber

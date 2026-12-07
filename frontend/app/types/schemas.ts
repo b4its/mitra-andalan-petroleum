@@ -161,7 +161,20 @@ export const marketingPODetailsSchema = z.object({
     accountNumber: z.string(),
     accountName: z.string()
   }),
-  selectedOfferingLetter: z.object(),
+  selectedOfferingLetter: z
+    .object({
+      id: z.string().optional(),
+      offeringLetterNumber: z.string().optional(),
+      customerName: z.string().nullable().optional(),
+      customerId: z.string().nullable().optional(),
+      fuelTotalPrice: z.number().optional(),
+      transportPrice: z.number().optional(),
+      ppkb: z.number().optional(),
+      dateCreated: z.string().optional(),
+      dateChanged: z.string().optional(),
+      status: z.string().optional()
+    })
+    .optional(),
   products: z
     .array(
       z.object({

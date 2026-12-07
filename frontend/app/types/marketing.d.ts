@@ -31,7 +31,7 @@ export interface Details {
   po: Po
   vat: number
   paymentAddress: PaymentAddress
-  selectedOfferingLetter: SelectedOfferingLetter
+  selectedOfferingLetter?: SelectedOfferingLetter
   products: Product[]
   totalProductsPrice: number
   termAndCondition: string
@@ -82,15 +82,16 @@ export interface Product {
 }
 
 export interface SelectedOfferingLetter {
-  id: string
-  offeringLetterNumber: string
-  customerName: string
-  customerId: string
-  fuelTotalPrice: number
-  transportPrice: number
-  dateCreated: Date
-  dateChanged: Date
-  status: string
+  id?: string
+  offeringLetterNumber?: string
+  customerName?: string | null
+  customerId?: string | null
+  fuelTotalPrice?: number
+  transportPrice?: number
+  ppkb?: number
+  dateCreated?: Date | string
+  dateChanged?: Date | string
+  status?: string
 }
 
 export interface Signed {
