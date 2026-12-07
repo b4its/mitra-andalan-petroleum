@@ -68,8 +68,8 @@ watch(
 </script>
 
 <template>
-  <div class="flex flex-col w-full gap-4">
-    <UFormField label="Provinsi" class="w-full">
+  <div class="flex flex-col w-full min-w-0 gap-4">
+    <UFormField label="Provinsi" class="w-full min-w-0">
       <USelectMenu
         v-model="province"
         :items="provinces.map(p => p.name)"
@@ -77,7 +77,7 @@ watch(
         :disabled="provincesLoading || provincesError"
         searchable
         placeholder="Pilih Provinsi"
-        :ui="{ content: 'min-w-fit' }"
+        :ui="{ content: 'min-w-fit max-w-[calc(100vw-2rem)]' }"
         class="w-full"
       />
       <p v-if="provincesError" class="text-xs text-red-500 mt-1">
@@ -85,7 +85,7 @@ watch(
       </p>
     </UFormField>
 
-    <UFormField label="Kota/Kabupaten" class="w-full">
+    <UFormField label="Kota/Kabupaten" class="w-full min-w-0">
       <USelectMenu
         v-model="city"
         :items="regencies.map(r => r.name)"
@@ -93,7 +93,7 @@ watch(
         :disabled="!selectedProvince || regenciesLoading || regenciesError"
         searchable
         placeholder="Pilih Kota/Kabupaten"
-        :ui="{ content: 'min-w-fit' }"
+        :ui="{ content: 'min-w-fit max-w-[calc(100vw-2rem)]' }"
         class="w-full"
       />
       <p v-if="regenciesError" class="text-xs text-red-500 mt-1">

@@ -80,13 +80,13 @@ function onClose() {
 <template>
   <UModal
     :open="open"
-    :ui="{ content: 'max-w-4xl h-[85vh] flex flex-col' }"
+    :ui="{ content: 'max-w-4xl h-[90dvh] sm:h-[85dvh] flex flex-col' }"
     @update:open="(v: boolean) => { if (!v) onClose() }"
   >
     <template #title>
-      <div class="flex items-center gap-2">
-        <UIcon name="i-lucide-file-text" class="size-5 text-primary" />
-        <span>{{ title || 'Preview Dokumen' }}</span>
+      <div class="flex items-center gap-2 min-w-0 pr-8">
+        <UIcon name="i-lucide-file-text" class="size-5 shrink-0 text-primary" />
+        <span class="truncate">{{ title || 'Preview Dokumen' }}</span>
       </div>
     </template>
 
@@ -117,22 +117,17 @@ function onClose() {
         <!-- Preview hanya visual (tanpa toolbar print/download) -->
         <div
           v-else-if="pages.length"
-          class="flex-1 min-h-0 overflow-auto rounded-lg border border-default bg-neutral-100 dark:bg-neutral-900 p-4"
+          class="flex-1 min-h-0 overflow-auto rounded-lg border border-default bg-neutral-100 dark:bg-neutral-900 p-2 sm:p-4"
         >
-          <div class="flex flex-col items-center gap-4">
+          <div class="flex flex-col items-center gap-3 sm:gap-4">
             <div
               v-for="(page, index) in pages"
               :key="index"
-              class="shadow-lg rounded-md bg-white overflow-hidden"
+              class="w-full max-w-[720px] shadow-lg rounded-md bg-white overflow-hidden"
             >
               <img
                 :src="page.dataUrl"
-                :style="{
-                  width: '100%',
-                  maxWidth: '720px',
-                  display: 'block',
-                  height: 'auto'
-                }"
+                class="w-full h-auto block"
                 :alt="`Halaman ${index + 1}`"
               >
             </div>
@@ -149,7 +144,7 @@ function onClose() {
     </template>
 
     <template #footer>
-      <div class="flex justify-end gap-2">
+      <div class="flex flex-wrap justify-end gap-2 w-full">
         <UButton
           icon="i-lucide-refresh-cw"
           color="neutral"

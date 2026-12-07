@@ -154,15 +154,7 @@ const links = computed<NavigationMenuItem[][]>(() => {
       </template>
     </UDashboardSidebar>
 
-    <UDashboardPanel id="accounting-main">
-      <template #header>
-        <UDashboardNavbar :ui="{ right: 'gap-2' }" />
-      </template>
-
-      <template #body>
-        <slot />
-      </template>
-    </UDashboardPanel>
+    <slot />
 
   </UDashboardGroup>
 </template>

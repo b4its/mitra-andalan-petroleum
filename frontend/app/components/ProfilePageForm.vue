@@ -188,11 +188,11 @@ function toggleShow() {
         :schema="profileSchema"
         :state="profile"
         :ui="{
-          base: 'lg:max-w-lg'
+          base: 'w-full lg:max-w-lg'
         }"
         @submit="onSubmit"
       >
-        <UPageCard variant="subtle">
+        <UPageCard variant="subtle" class="w-full min-w-0">
           <UFormField name="name" label="Nama" required>
             <UInput v-model="profile.name" autocomplete="off" />
           </UFormField>
@@ -236,29 +236,29 @@ function toggleShow() {
             <!-- Live preview: file baru yang dipilih atau tanda tangan terpasang -->
             <div
               v-if="newSignaturePreview"
-              class="mt-2 flex items-center gap-2 rounded-lg bg-elevated/50 border border-dashed border-primary/40 p-2"
+              class="mt-2 flex flex-wrap items-center gap-2 rounded-lg bg-elevated/50 border border-dashed border-primary/40 p-2"
             >
               <img
                 :src="newSignaturePreview"
                 alt="Tanda tangan baru"
-                class="h-10 w-auto max-w-40 object-contain"
+                class="h-10 w-auto max-w-full sm:max-w-40 object-contain"
               >
-              <span class="text-xs text-muted">
+              <span class="text-xs text-muted min-w-0">
                 Tanda tangan baru (belum disimpan)
               </span>
             </div>
 
             <div
               v-else-if="userSignature && !signatureImageError"
-              class="mt-2 flex items-center gap-2 rounded-lg bg-elevated/50 p-2"
+              class="mt-2 flex flex-wrap items-center gap-2 rounded-lg bg-elevated/50 p-2"
             >
               <img
                 :src="userSignature"
                 alt="Tanda tangan saat ini"
-                class="h-10 w-auto max-w-40 object-contain"
+                class="h-10 w-auto max-w-full sm:max-w-40 object-contain"
                 @error="signatureImageError = true"
               >
-              <span class="text-xs text-muted">
+              <span class="text-xs text-muted min-w-0">
                 Tanda tangan terpasang saat ini
               </span>
             </div>
@@ -267,7 +267,7 @@ function toggleShow() {
               v-else
               class="mt-2 flex items-center gap-2 rounded-lg bg-warning/10 border border-dashed border-warning/40 p-2"
             >
-              <UIcon name="i-lucide-alert-triangle" class="size-4 text-warning" />
+              <UIcon name="i-lucide-alert-triangle" class="size-4 shrink-0 text-warning" />
               <span class="text-xs text-warning">
                 {{
                   signatureImageError
@@ -294,7 +294,7 @@ function toggleShow() {
             label="Simpan Perubahan"
             color="primary"
             type="submit"
-            class="w-fit mt-4"
+            class="w-full sm:w-fit justify-center mt-4"
           />
         </UPageCard>
       </UForm>

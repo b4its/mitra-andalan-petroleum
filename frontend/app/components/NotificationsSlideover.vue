@@ -25,8 +25,8 @@ const { notifications, isSlideoverOpen, openDetail, loading } = useNotifications
           :class="{ 'opacity-60': notification.is_read }"
           @click="openDetail(notification)"
         >
-          <div class="flex items-start justify-between gap-2">
-            <div class="flex items-center gap-2 min-w-0">
+          <div class="flex items-start justify-between gap-2 min-w-0">
+            <div class="flex items-center gap-2 min-w-0 flex-1">
               <span
                 v-if="!notification.is_read"
                 class="mt-1 size-2 shrink-0 rounded-full bg-error"
@@ -43,7 +43,7 @@ const { notifications, isSlideoverOpen, openDetail, loading } = useNotifications
               {{ notification.created_at ? formatDate(notification.created_at) : '' }}
             </time>
           </div>
-          <p class="mt-1 pl-4 text-xs text-dimmed line-clamp-2">
+          <p class="mt-1 pl-4 text-xs text-dimmed line-clamp-2 break-words">
             {{ notification.message }}
           </p>
         </button>

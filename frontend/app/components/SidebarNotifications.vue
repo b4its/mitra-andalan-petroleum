@@ -14,7 +14,8 @@ onMounted(() => fetchNotifications())
       color="neutral"
       variant="ghost"
       :square="collapsed"
-      class="w-full justify-start"
+      class="w-full"
+      :class="collapsed ? 'justify-center' : 'justify-start'"
       aria-label="Buka notifikasi"
       @click="isSlideoverOpen = true"
     >

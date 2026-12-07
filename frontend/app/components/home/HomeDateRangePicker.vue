@@ -7,6 +7,8 @@ import {
 } from "@internationalized/date";
 import type { RangeDate } from "~/types";
 
+const isSmOrLarger = useMediaQuery("(min-width: 640px)");
+
 const df = new DateFormatter("id-ID", {
   dateStyle: "medium",
 });
@@ -103,7 +105,7 @@ const selectRange = (range: {
       color="neutral"
       variant="ghost"
       icon="i-lucide-calendar"
-      class="data-[state=open]:bg-elevated group"
+      class="data-[state=open]:bg-elevated group max-w-full min-w-0"
     >
       <span class="truncate">
         <template v-if="selected.start">
@@ -126,15 +128,16 @@ const selectRange = (range: {
     </UButton>
 
     <template #content>
-      <div class="flex items-stretch sm:divide-x divide-default">
-        <div class="hidden sm:flex flex-col justify-center">
+      <div class="flex flex-col sm:flex-row items-stretch divide-y sm:divide-y-0 sm:divide-x divide-default max-w-[calc(100vw-1rem)] overflow-x-auto">
+        <div class="grid grid-cols-2 gap-1 p-2 sm:p-0 sm:gap-0 sm:flex sm:flex-col sm:justify-center">
           <UButton
             v-for="(range, index) in ranges"
             :key="index"
             :label="range.label"
             color="neutral"
             variant="ghost"
-            class="rounded-none px-4"
+            size="xs"
+            class="rounded sm:rounded-none px-2.5 sm:px-4 justify-start"
             :class="[
               isRangeSelected(range) ? 'bg-elevated' : 'hover:bg-elevated/50',
             ]"
@@ -147,7 +150,7 @@ const selectRange = (range: {
           v-model="calendarRange"
           locale="id-ID"
           class="p-2"
-          :number-of-months="2"
+          :number-of-months="isSmOrLarger ? 2 : 1"
           range
         />
       </div>

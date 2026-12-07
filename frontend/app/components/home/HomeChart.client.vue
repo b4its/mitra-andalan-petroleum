@@ -88,12 +88,12 @@ const template = (d: DataRecord) =>
 <template>
   <UCard
     ref="cardRef"
-    :ui="{ root: 'overflow-visible', body: 'px-0! pt-0! pb-3!' }"
+    :ui="{ root: 'min-w-0 w-full overflow-visible', body: 'px-0! pt-0! pb-3!' }"
   >
     <template #header>
-      <div>
+      <div class="min-w-0">
         <p class="text-xs text-muted uppercase mb-1.5">Revenue</p>
-        <p class="text-3xl text-highlighted font-semibold">
+        <p class="text-xl sm:text-2xl lg:text-3xl text-highlighted font-semibold break-words">
           {{ formatNumber(total) }}
         </p>
       </div>
@@ -102,7 +102,7 @@ const template = (d: DataRecord) =>
     <VisXYContainer
       :data="data"
       :padding="{ top: 40 }"
-      class="h-96"
+      class="h-64 sm:h-80 lg:h-96"
       :width="width"
     >
       <VisLine :x="x" :y="y" color="var(--ui-primary)" />

@@ -75,7 +75,7 @@ function isImage(mime: string): boolean {
     <!-- Drop zone -->
     <div
       ref="dropZoneRef"
-      class="relative flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-neutral-300 p-6 transition hover:border-primary-400 dark:border-neutral-600"
+      class="relative flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-neutral-300 p-4 sm:p-6 text-center transition hover:border-primary-400 dark:border-neutral-600"
       @dragover.prevent
       @drop.prevent="event => event.dataTransfer?.files && onDrop(event.dataTransfer.files)"
     >
@@ -105,11 +105,11 @@ function isImage(mime: string): boolean {
 
     <!-- Preview grid -->
     <div v-if="pendingFiles.length" class="space-y-3">
-      <div class="flex items-center justify-between">
+      <div class="flex flex-wrap items-center justify-between gap-2">
         <p class="text-sm font-medium">
           {{ pendingFiles.length }} file dipilih
         </p>
-        <div class="flex gap-2">
+        <div class="flex flex-wrap gap-2">
           <UButton
             size="xs"
             color="primary"
@@ -169,7 +169,9 @@ function isImage(mime: string): boolean {
 
           <!-- Remove button -->
           <button
-            class="absolute right-1 top-1 flex size-6 items-center justify-center rounded-full bg-black/50 text-white opacity-0 transition group-hover:opacity-100"
+            type="button"
+            aria-label="Hapus file"
+            class="absolute right-1 top-1 flex size-6 items-center justify-center rounded-full bg-black/60 text-white opacity-100 sm:opacity-0 transition sm:group-hover:opacity-100 focus-visible:opacity-100"
             @click="onRemove(index)"
           >
             <UIcon name="i-lucide-x" class="size-4" />
@@ -186,7 +188,7 @@ function isImage(mime: string): boolean {
       <div
         v-for="upload in uploadedFiles"
         :key="upload.id"
-        class="flex items-center gap-3 rounded-lg border border-green-200 bg-green-50 p-3 dark:border-green-800 dark:bg-green-900/20"
+        class="flex flex-wrap sm:flex-nowrap items-center gap-2 sm:gap-3 rounded-lg border border-green-200 bg-green-50 p-3 dark:border-green-800 dark:bg-green-900/20"
       >
         <UIcon
           name="i-lucide-check-circle"
@@ -199,7 +201,7 @@ function isImage(mime: string): boolean {
           <a
             :href="upload.url"
             target="_blank"
-            class="text-xs text-primary-500 underline"
+            class="block truncate text-xs text-primary-500 underline"
           >
             {{ upload.url }}
           </a>

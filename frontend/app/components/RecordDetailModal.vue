@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { createReusableTemplate } from '@vueuse/core'
+
 type DocType = 'ol' | 'po' | 'do' | 'invoice'
 
 interface RecordDetail {
@@ -446,18 +448,65 @@ async function downloadFile(upload: RecordUpload) {
   a.click()
   document.body.removeChild(a)
 }
+
+const [DefineFileList, ReuseFileList] = createReusableTemplate<{ files: RecordUpload[] }>()
 </script>
 
 <template>
+  <DefineFileList v-slot="{ files }">
+    <div class="space-y-2">
+      <div
+        v-for="file in files"
+        :key="file.id"
+        class="flex items-center justify-between gap-3 rounded-lg border border-default bg-muted/30 px-3 py-2.5 min-w-0"
+      >
+        <div class="flex items-center gap-2.5 min-w-0 flex-1">
+          <UIcon
+            :name="fileIcon(file.mime_type)"
+            class="size-5 shrink-0 text-primary"
+          />
+          <div class="min-w-0 flex-1">
+            <p class="text-sm font-medium truncate">
+              {{ file.original_filename }}
+            </p>
+            <p class="text-xs text-muted truncate">
+              {{ fmtSize(file.size) }} · {{ file.mime_type }}
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <!-- Lihat (redirect ke halaman lampiran) -->
+          <UButton
+            icon="i-lucide-eye"
+            size="xs"
+            color="neutral"
+            variant="ghost"
+            :to="`/lampiran/${file.id}`"
+            aria-label="Lihat file"
+          />
+          <!-- Download -->
+          <UButton
+            icon="i-lucide-download"
+            size="xs"
+            color="primary"
+            variant="ghost"
+            aria-label="Unduh file"
+            @click="downloadFile(file)"
+          />
+        </div>
+      </div>
+    </div>
+  </DefineFileList>
+
   <UModal
     :open="open"
-    :ui="{ content: 'max-w-2xl' }"
+    :ui="{ content: 'max-w-2xl max-h-[90dvh]' }"
     @update:open="emit('update:open', $event)"
   >
     <template #title>
-      <div class="flex items-center gap-2">
-        <UIcon name="i-lucide-file-text" class="size-4 text-primary" />
-        {{ titleMap[type] }}
+      <div class="flex items-center gap-2 min-w-0 pr-8">
+        <UIcon name="i-lucide-file-text" class="size-4 shrink-0 text-primary" />
+        <span class="truncate">{{ titleMap[type] }}</span>
       </div>
     </template>
 
@@ -478,7 +527,7 @@ async function downloadFile(upload: RecordUpload) {
       <template v-else>
         <!-- ── Offering Letter ── -->
         <div v-if="type === 'ol' && data" class="space-y-4 text-sm">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 [&>div]:min-w-0">
             <div>
               <p class="text-xs text-muted uppercase tracking-wide mb-0.5">
                 Nomor Surat Penawaran
@@ -583,7 +632,7 @@ async function downloadFile(upload: RecordUpload) {
 
         <!-- ── Purchase Order ── -->
         <div v-else-if="type === 'po' && data" class="space-y-4 text-sm">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 [&>div]:min-w-0">
             <div>
               <p class="text-xs text-muted uppercase tracking-wide mb-0.5">
                 Nomor Purchase Order
@@ -674,13 +723,13 @@ async function downloadFile(upload: RecordUpload) {
 
           <!-- ── Riwayat Delivery Order (parent PO) ── -->
           <div class="border-t border-default pt-3">
-            <div class="flex items-center justify-between mb-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
               <p
                 class="text-xs font-semibold text-muted uppercase tracking-wide"
               >
                 Riwayat Delivery Order dari Purchase Order ini
               </p>
-              <UBadge variant="subtle" color="primary">
+              <UBadge variant="subtle" color="primary" class="shrink-0">
                 {{ poRelatedDos?.length || 0 }} Delivery Order
               </UBadge>
             </div>
@@ -700,23 +749,23 @@ async function downloadFile(upload: RecordUpload) {
               <div
                 v-for="doItem in poRelatedDos"
                 :key="doItem.id"
-                class="rounded-lg border border-default p-3 space-y-2"
+                class="rounded-lg border border-default p-3 space-y-2 min-w-0"
               >
-                <div class="flex flex-wrap items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2 min-w-0">
                   <UIcon name="i-lucide-truck" class="size-4 text-primary shrink-0" />
-                  <p class="font-semibold">
+                  <p class="font-semibold min-w-0 break-all sm:break-normal">
                     {{ fmt(doItem.do_number) }}
                   </p>
                   <UBadge
                     :color="doStatusColor[doItem.status] ?? 'neutral'"
                     variant="subtle"
-                    class="ml-auto"
+                    class="ml-auto shrink-0"
                   >
                     {{ statusLabel(doItem.status) }}
                   </UBadge>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-xs [&>div]:min-w-0">
                   <div>
                     <p class="text-muted">
                       Customer
@@ -794,7 +843,7 @@ async function downloadFile(upload: RecordUpload) {
 
         <!-- ── Delivery Order ── -->
         <div v-else-if="type === 'do' && data" class="space-y-4 text-sm">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 [&>div]:min-w-0">
             <div>
               <p class="text-xs text-muted uppercase tracking-wide mb-0.5">
                 Nomor Delivery Order
@@ -895,23 +944,23 @@ async function downloadFile(upload: RecordUpload) {
             <!-- Detail PO -->
             <div
               v-else
-              class="rounded-lg border border-default p-3 space-y-3"
+              class="rounded-lg border border-default p-3 space-y-3 min-w-0"
             >
-              <div class="flex flex-wrap items-center gap-2">
+              <div class="flex flex-wrap items-center gap-2 min-w-0">
                 <UIcon name="i-lucide-shopping-cart" class="size-4 text-primary shrink-0" />
-                <p class="font-semibold">
+                <p class="font-semibold min-w-0 break-all sm:break-normal">
                   {{ fmt(doRelatedPo.po_number) }}
                 </p>
                 <UBadge
                   :color="doRelatedPo.type === 'customer' ? 'info' : 'warning'"
                   variant="subtle"
-                  class="ml-auto capitalize"
+                  class="ml-auto shrink-0 capitalize"
                 >
                   {{ doRelatedPo.type }}
                 </UBadge>
               </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-xs [&>div]:min-w-0">
                 <div>
                   <p class="text-muted">
                     Customer
@@ -1131,7 +1180,7 @@ async function downloadFile(upload: RecordUpload) {
 
         <!-- ── Invoice ── -->
         <div v-else-if="type === 'invoice' && data" class="space-y-4 text-sm">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 [&>div]:min-w-0">
             <div>
               <p class="text-xs text-muted uppercase tracking-wide mb-0.5">
                 Nomor Invoice
@@ -1246,48 +1295,7 @@ async function downloadFile(upload: RecordUpload) {
           </p>
 
           <!-- File list -->
-          <div v-else class="space-y-2">
-            <div
-              v-for="file in uploads"
-              :key="file.id"
-              class="flex items-center justify-between gap-3 rounded-lg border border-default bg-muted/30 px-3 py-2.5"
-            >
-              <div class="flex items-center gap-2.5 min-w-0">
-                <UIcon
-                  :name="fileIcon(file.mime_type)"
-                  class="size-5 shrink-0 text-primary"
-                />
-                <div class="min-w-0">
-                  <p class="text-sm font-medium truncate">
-                    {{ file.original_filename }}
-                  </p>
-                  <p class="text-xs text-muted">
-                    {{ fmtSize(file.size) }} · {{ file.mime_type }}
-                  </p>
-                </div>
-              </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <!-- Lihat (redirect ke halaman lampiran) -->
-                <UButton
-                  icon="i-lucide-eye"
-                  size="xs"
-                  color="neutral"
-                  variant="ghost"
-                  :to="`/lampiran/${file.id}`"
-                  aria-label="Lihat file"
-                />
-                <!-- Download -->
-                <UButton
-                  icon="i-lucide-download"
-                  size="xs"
-                  color="primary"
-                  variant="ghost"
-                  aria-label="Unduh file"
-                  @click="downloadFile(file)"
-                />
-              </div>
-            </div>
-          </div>
+          <ReuseFileList v-else :files="uploads" />
         </div>
 
         <!-- ── Lampiran Purchase Order Customer ── -->
@@ -1322,48 +1330,7 @@ async function downloadFile(upload: RecordUpload) {
           </p>
 
           <!-- File list PO -->
-          <div v-else class="space-y-2">
-            <div
-              v-for="file in poUploads"
-              :key="file.id"
-              class="flex items-center justify-between gap-3 rounded-lg border border-default bg-muted/30 px-3 py-2.5"
-            >
-              <div class="flex items-center gap-2.5 min-w-0">
-                <UIcon
-                  :name="fileIcon(file.mime_type)"
-                  class="size-5 shrink-0 text-primary"
-                />
-                <div class="min-w-0">
-                  <p class="text-sm font-medium truncate">
-                    {{ file.original_filename }}
-                  </p>
-                  <p class="text-xs text-muted">
-                    {{ fmtSize(file.size) }} · {{ file.mime_type }}
-                  </p>
-                </div>
-              </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <!-- Lihat (redirect ke halaman lampiran) -->
-                <UButton
-                  icon="i-lucide-eye"
-                  size="xs"
-                  color="neutral"
-                  variant="ghost"
-                  :to="`/lampiran/${file.id}`"
-                  aria-label="Lihat file"
-                />
-                <!-- Download -->
-                <UButton
-                  icon="i-lucide-download"
-                  size="xs"
-                  color="primary"
-                  variant="ghost"
-                  aria-label="Unduh file"
-                  @click="downloadFile(file)"
-                />
-              </div>
-            </div>
-          </div>
+          <ReuseFileList v-else :files="poUploads" />
         </div>
 
         <!-- ── Lampiran Terkait (PO & Surat Penawaran) untuk DO ── -->
@@ -1393,48 +1360,7 @@ async function downloadFile(upload: RecordUpload) {
           </p>
 
           <!-- File list -->
-          <div v-else class="space-y-2">
-            <div
-              v-for="file in doRelatedUploads"
-              :key="file.id"
-              class="flex items-center justify-between gap-3 rounded-lg border border-default bg-muted/30 px-3 py-2.5"
-            >
-              <div class="flex items-center gap-2.5 min-w-0">
-                <UIcon
-                  :name="fileIcon(file.mime_type)"
-                  class="size-5 shrink-0 text-primary"
-                />
-                <div class="min-w-0">
-                  <p class="text-sm font-medium truncate">
-                    {{ file.original_filename }}
-                  </p>
-                  <p class="text-xs text-muted">
-                    {{ fmtSize(file.size) }} · {{ file.mime_type }}
-                  </p>
-                </div>
-              </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <!-- Lihat (redirect ke halaman lampiran) -->
-                <UButton
-                  icon="i-lucide-eye"
-                  size="xs"
-                  color="neutral"
-                  variant="ghost"
-                  :to="`/lampiran/${file.id}`"
-                  aria-label="Lihat file"
-                />
-                <!-- Download -->
-                <UButton
-                  icon="i-lucide-download"
-                  size="xs"
-                  color="primary"
-                  variant="ghost"
-                  aria-label="Unduh file"
-                  @click="downloadFile(file)"
-                />
-              </div>
-            </div>
-          </div>
+          <ReuseFileList v-else :files="doRelatedUploads" />
         </div>
 
         <!-- ── Lampiran Terkait (DO, PO & Surat Penawaran) untuk Invoice ── -->
@@ -1464,48 +1390,7 @@ async function downloadFile(upload: RecordUpload) {
           </p>
 
           <!-- File list -->
-          <div v-else class="space-y-2">
-            <div
-              v-for="file in invoiceRelatedUploads"
-              :key="file.id"
-              class="flex items-center justify-between gap-3 rounded-lg border border-default bg-muted/30 px-3 py-2.5"
-            >
-              <div class="flex items-center gap-2.5 min-w-0">
-                <UIcon
-                  :name="fileIcon(file.mime_type)"
-                  class="size-5 shrink-0 text-primary"
-                />
-                <div class="min-w-0">
-                  <p class="text-sm font-medium truncate">
-                    {{ file.original_filename }}
-                  </p>
-                  <p class="text-xs text-muted">
-                    {{ fmtSize(file.size) }} · {{ file.mime_type }}
-                  </p>
-                </div>
-              </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <!-- Lihat (redirect ke halaman lampiran) -->
-                <UButton
-                  icon="i-lucide-eye"
-                  size="xs"
-                  color="neutral"
-                  variant="ghost"
-                  :to="`/lampiran/${file.id}`"
-                  aria-label="Lihat file"
-                />
-                <!-- Download -->
-                <UButton
-                  icon="i-lucide-download"
-                  size="xs"
-                  color="primary"
-                  variant="ghost"
-                  aria-label="Unduh file"
-                  @click="downloadFile(file)"
-                />
-              </div>
-            </div>
-          </div>
+          <ReuseFileList v-else :files="invoiceRelatedUploads" />
         </div>
       </template>
     </template>

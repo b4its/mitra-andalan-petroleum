@@ -137,25 +137,26 @@ async function downloadFile() {
       class="sticky top-0 z-10 border-b border-default bg-elevated/80 backdrop-blur"
     >
       <div
-        class="mx-auto flex w-full max-w-5xl items-center gap-3 px-4 py-3"
+        class="mx-auto flex w-full max-w-5xl items-center gap-2 sm:gap-3 px-3 py-2.5 sm:px-4 sm:py-3"
       >
         <UButton
           icon="i-lucide-arrow-left"
           color="neutral"
           variant="ghost"
           aria-label="Kembali"
+          class="shrink-0"
           @click="router.back()"
         />
-        <div class="flex min-w-0 flex-1 items-center gap-2.5">
+        <div class="flex min-w-0 flex-1 items-center gap-2 sm:gap-2.5">
           <UIcon
             :name="fileIcon(upload)"
             class="size-5 shrink-0 text-primary"
           />
-          <div class="min-w-0">
+          <div class="min-w-0 flex-1">
             <p class="truncate text-sm font-semibold">
               {{ upload?.original_filename || 'Lampiran' }}
             </p>
-            <p v-if="upload" class="text-xs text-muted">
+            <p v-if="upload" class="truncate text-xs text-muted">
               {{ fmtSize(upload.size) }} · {{ upload.mime_type }}
             </p>
           </div>
@@ -164,15 +165,18 @@ async function downloadFile() {
           icon="i-lucide-download"
           color="primary"
           variant="soft"
+          size="sm"
+          aria-label="Download"
+          class="shrink-0"
           :disabled="!upload"
           @click="downloadFile"
         >
-          Download
+          <span class="hidden sm:inline">Download</span>
         </UButton>
       </div>
     </header>
 
-    <main class="mx-auto w-full max-w-5xl px-4 py-6">
+    <main class="mx-auto w-full max-w-5xl px-3 py-4 sm:px-4 sm:py-6">
       <!-- Loading -->
       <div v-if="pending" class="space-y-3">
         <USkeleton v-for="i in 3" :key="i" class="h-64 rounded-lg" />
@@ -192,14 +196,14 @@ async function downloadFile() {
           v-if="fileKind(upload) === 'image'"
           :src="fileUrl(upload.url)"
           :alt="upload.original_filename"
-          class="mx-auto max-h-[75dvh] rounded-lg border border-default bg-elevated object-contain"
+          class="mx-auto max-h-[75dvh] max-w-full rounded-lg border border-default bg-elevated object-contain"
         >
 
         <!-- Preview PDF -->
         <iframe
           v-else-if="fileKind(upload) === 'pdf'"
           :src="fileUrl(upload.url)"
-          class="h-[75dvh] w-full rounded-lg border border-default bg-elevated"
+          class="h-[65dvh] sm:h-[75dvh] w-full rounded-lg border border-default bg-elevated"
         />
 
         <!-- Preview Excel / CSV -->
@@ -235,11 +239,11 @@ async function downloadFile() {
 
           <div
             v-else-if="sheetHtml"
-            class="max-h-[75dvh] overflow-auto rounded-lg border border-default bg-elevated p-2"
+            class="max-h-[75dvh] max-w-full overflow-auto rounded-lg border border-default bg-elevated p-2"
           >
             <!-- eslint-disable vue/no-v-html -- SheetJS escapes cell content, safe -->
             <div
-              class="text-xs text-muted"
+              class="text-xs text-muted [&_table]:min-w-full [&_table]:border-collapse [&_td]:border [&_td]:border-default [&_td]:px-2 [&_td]:py-1 [&_th]:border [&_th]:border-default [&_th]:px-2 [&_th]:py-1"
               v-html="sheetHtml"
             />
             <!-- eslint-enable vue/no-v-html -->
@@ -251,7 +255,7 @@ async function downloadFile() {
           <iframe
             v-if="wordPdfUrl"
             :src="wordPdfUrl"
-            class="h-[75dvh] w-full rounded-lg border border-default bg-elevated"
+            class="h-[65dvh] sm:h-[75dvh] w-full rounded-lg border border-default bg-elevated"
           />
 
           <UEmpty

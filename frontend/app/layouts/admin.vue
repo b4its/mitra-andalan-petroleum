@@ -195,7 +195,8 @@ const links = computed<NavigationMenuItem[][]>(() => {
           color="neutral"
           variant="ghost"
           :square="collapsed"
-          class="w-full justify-start"
+          class="w-full"
+          :class="collapsed ? 'justify-center' : 'justify-start'"
           @click="notificationsOpen = true"
         >
           <template v-if="!collapsed && unreadCount" #trailing>

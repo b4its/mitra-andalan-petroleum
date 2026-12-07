@@ -75,21 +75,17 @@ const items = computed<DropdownMenuItem[][]>(() => [
     }"
   >
     <UButton
-      v-bind="{
-        ...user,
-        label: collapsed ? undefined : user?.name,
-        avatar: {
-          alt: user?.name
-        },
-        trailingIcon: collapsed ? undefined : 'i-lucide-chevron-down'
-      }"
+      :label="collapsed ? undefined : user?.name"
+      :avatar="{ alt: user?.name }"
+      :trailing-icon="collapsed ? undefined : 'i-lucide-chevron-down'"
       color="neutral"
       variant="ghost"
       block
       :square="collapsed"
-      class="data-[state=open]:bg-elevated"
+      class="min-w-0 data-[state=open]:bg-elevated"
       :ui="{
-        trailingIcon: 'text-dimmed'
+        label: 'truncate',
+        trailingIcon: 'text-dimmed shrink-0'
       }"
     />
 

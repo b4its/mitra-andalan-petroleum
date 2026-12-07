@@ -21,7 +21,7 @@ onMounted(async () => {
     </template>
 
     <template #body>
-      <h1 class="text-3xl font-bold dark:text-neutral-50 text-neutral-900">
+      <h1 class="text-xl sm:text-2xl lg:text-3xl font-bold dark:text-neutral-50 text-neutral-900">
         Dashboard Mitra Andalan Petroleum
       </h1>
     </template>

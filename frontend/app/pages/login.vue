@@ -117,31 +117,41 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
 </script>
 
 <template>
-  <UPageCard class="max-w-md mx-auto mt-48">
-    <UAuthForm
-      ref="authFormRef"
-      title="Masuk MAP"
-      description="Login dengan akun Anda"
-      icon="i-lucide-log-in"
-      :schema="schema"
-      :fields="fields"
-      :loading="loading"
-      :submit="{ label: 'Masuk' }"
-      @submit="onSubmit"
-    />
+  <div class="min-h-dvh flex items-center justify-center px-4 py-8 sm:py-12">
+    <UPageCard class="w-full max-w-md">
+      <UAuthForm
+        ref="authFormRef"
+        title="Masuk MAP"
+        description="Login dengan akun Anda"
+        icon="i-lucide-log-in"
+        :schema="schema"
+        :fields="fields"
+        :loading="loading"
+        :submit="{ label: 'Masuk' }"
+        @submit="onSubmit"
+      />
 
-    <template #footer>
-      <div class="text-xs text-muted space-y-1">
-        <p class="font-medium">
-          Akun terdaftar di sistem:
-        </p>
-        <p v-for="acc in accounts" :key="acc.id">
-          {{ acc.role }}:
-          <button type="button" class="underline hover:text-primary" @click="fillEmail(acc.email)">
-            {{ acc.email }} || {{ acc.password }}
-          </button>
-        </p>
-      </div>
-    </template>
-  </UPageCard>
+      <template #footer>
+        <div class="text-xs text-muted space-y-1.5">
+          <p class="font-medium">
+            Akun terdaftar di sistem:
+          </p>
+          <p
+            v-for="acc in accounts"
+            :key="acc.id"
+            class="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5"
+          >
+            <span class="shrink-0">{{ acc.role }}:</span>
+            <button
+              type="button"
+              class="text-left break-all underline hover:text-primary"
+              @click="fillEmail(acc.email)"
+            >
+              {{ acc.email }} || {{ acc.password }}
+            </button>
+          </p>
+        </div>
+      </template>
+    </UPageCard>
+  </div>
 </template>
