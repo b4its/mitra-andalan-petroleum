@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Customer, OfferingLetterPost } from '~/types/marketing'
+import type { Customer, OfferingLetters } from '~/types/marketing'
 import { useOfferingLetterPdf } from '~/composables/useOfferingLetterPdf'
 
 const pdfLink = ref<string | null>(null)
@@ -11,7 +11,7 @@ const idOfferingLetter = route.params.id
 const { data: offeringLetter, pending } = await useAsyncData(
   'offering-letter-details',
   async () => {
-    const res = await get<OfferingLetterPost>(
+    const res = await get<OfferingLetters>(
       `/offering-letters/${idOfferingLetter}`
     )
     return res
@@ -21,10 +21,9 @@ const { data: offeringLetter, pending } = await useAsyncData(
 const { data: customerDetail, pending: pendingCustomer } = await useAsyncData(
   'customer-detail-surat',
   async () => {
-    const res = await get<Customer>(
-      `/customers/${offeringLetter.value?.details?.receiver}`
-    )
-    return res
+    const cid = offeringLetter.value?.customer_id || offeringLetter.value?.details?.receiver
+    if (!cid || !cid.includes('-') || cid.includes(' ')) return null
+    return await get<Customer>(`/customers/${cid}`).catch(() => null)
   }
 )
 
@@ -56,7 +55,7 @@ const loadPdf = async () => {
   if (!details) return
   pdfLink.value = await buildOfferingLetterPdf(
     details,
-    customerDetail.value?.name || details.receiver || '',
+    customerDetail.value?.name || offeringLetter.value?.customer_name || details.receiver || '',
     { signatureCaption: signatureCaption.value }
   )
 }

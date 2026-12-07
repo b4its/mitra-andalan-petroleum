@@ -44,43 +44,43 @@ export const operationsDOSchema = z.object({
 export type OperationsDOState = z.infer<typeof operationsDOSchema>
 
 export const marketingOLHeaderSchema = z.object({
-  location: z.string().min(2).or(z.literal('')),
-  date: z.iso.date(),
-  offeringLetterNumber: z.string(),
-  regarding: z.string(),
-  receiver: z.string()
+  location: z.string().min(2, 'Lokasi minimal 2 karakter').or(z.literal('')),
+  date: z.iso.date('Tanggal dibuat wajib diisi'),
+  offeringLetterNumber: z.string().trim().min(1, 'Nomor surat wajib diisi'),
+  regarding: z.string().trim().min(1, 'Perihal surat wajib diisi'),
+  receiver: z.string().trim().min(1, 'Yang Terhormat (Customer) wajib dipilih')
 })
 
 export type MarketingOLHeaderState = z.infer<typeof marketingOLHeaderSchema>
 
 export const marketingOLDetailsSchema = z.object({
-  supplyPoint: z.string(),
-  qualityAssurance: z.string(),
-  custodyTransfer: z.string(),
-  unloadingProcedure: z.string(),
-  volumeUnit: z.string(),
-  volumeTolerance: z.number().min(0),
-  paymentMethod: z.enum(['cash', 'kredit']),
+  supplyPoint: z.string().trim().min(1, 'Supply Point wajib diisi'),
+  qualityAssurance: z.string().trim().min(1, 'Jaminan Kualitas wajib diisi'),
+  custodyTransfer: z.string().trim().min(1, 'Custody Transfer wajib diisi'),
+  unloadingProcedure: z.string().trim().min(1, 'Prosedur Bongkar wajib diisi'),
+  volumeUnit: z.string().trim().min(1, 'Satuan Volume wajib diisi'),
+  volumeTolerance: z.number({ error: 'Toleransi Volume wajib diisi' }).min(0, 'Toleransi Volume minimal 0%'),
+  paymentMethod: z.enum(['cash', 'kredit'], { error: 'Metode Pembayaran wajib dipilih' }),
   cashMethod: z
     .enum(['cash_before_delivery', 'cash_after_delivery'])
     .optional(),
-  paymentTerm: z.string().min(1, 'Wajib diisi'),
-  latePenalty: z.number().min(0.01),
-  servicePattern: z.string(),
+  paymentTerm: z.string().trim().min(1, 'Term Pembayaran wajib dipilih'),
+  latePenalty: z.number({ error: 'Penalty Keterlambatan wajib diisi' }).min(0.01, 'Penalty Keterlambatan minimal 1%'),
+  servicePattern: z.string().trim().min(1, 'Pola Pelayanan wajib diisi'),
   personInCharge: z.object({
-    name: z.string(),
-    phoneNumber: z.string().min(1, 'Nomor telepon wajib diisi')
+    name: z.string().trim().min(1, 'Nama Penanggung Jawab wajib diisi'),
+    phoneNumber: z.string().trim().min(1, 'Nomor Telepon Penanggung Jawab wajib diisi')
   }),
   paymentAddress: z.object({
-    bankName: z.string(),
-    accountNumber: z.string(),
-    accountName: z.string()
+    bankName: z.string().trim().min(1, 'Nama Bank wajib diisi'),
+    accountNumber: z.string().trim().min(1, 'Nomor Rekening wajib diisi'),
+    accountName: z.string().trim().min(1, 'Nama Rekening wajib diisi')
   }),
   fuelPrices: z.object({
-    logisticInformation: z.string(),
-    productName: z.string(),
-    hppPrice: z.number(),
-    basePrice: z.number(),
+    logisticInformation: z.string().trim().min(1, 'Informasi Logistik wajib diisi'),
+    productName: z.string().trim().min(1, 'Produk wajib diisi'),
+    hppPrice: z.number({ error: 'HPP wajib diisi' }).min(0, 'HPP minimal 0'),
+    basePrice: z.number({ error: 'Harga Dasar Solar wajib diisi' }).min(0, 'Harga Dasar Solar minimal 0'),
     totalPrice: z.number(),
     sellingPrice: z.object({
       ppkb: z.number(),
@@ -89,13 +89,21 @@ export const marketingOLDetailsSchema = z.object({
       pph: z.number().nullable().optional()
     }),
     percentageNum: z.object({
-      ppkb: z.number(),
-      oat: z.number(),
-      ppn: z.number(),
+      ppkb: z.number({ error: 'Persentase PBBKB wajib diisi' }).min(0, 'Persentase PBBKB minimal 0%'),
+      oat: z.number({ error: 'Persentase OAT wajib diisi' }).min(0, 'Persentase OAT minimal 0%'),
+      ppn: z.number({ error: 'Persentase PPN wajib diisi' }).min(0, 'Persentase PPN minimal 0%'),
       pph: z.number().optional()
     })
   }),
   informasiTambahan: z.array(z.string()).optional()
+}).superRefine((val, ctx) => {
+  if (val.paymentMethod === 'cash' && !val.cashMethod) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['cashMethod'],
+      message: 'Jenis Cash wajib dipilih'
+    })
+  }
 })
 
 export type MarketingOLDetailsState = z.infer<typeof marketingOLDetailsSchema>

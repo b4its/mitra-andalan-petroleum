@@ -25,6 +25,7 @@ class ActivityResponse(BaseModel):
 class ActivityFilter(BaseModel):
     action: Optional[str] = None
     resource_type: Optional[str] = None
+    resource_id: Optional[str] = None
     actor_name: Optional[str] = None
     user_id: Optional[str] = None
     from_date: Optional[datetime] = None

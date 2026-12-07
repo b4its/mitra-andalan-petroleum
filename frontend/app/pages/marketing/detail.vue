@@ -1,59 +1,75 @@
 <script setup lang="ts">
-import type { NavigationMenuItem } from "@nuxt/ui";
-import type { Customer, OfferingLetterPost } from "~/types/marketing";
+import type { NavigationMenuItem } from '@nuxt/ui'
+import type { Customer, OfferingLetters } from '~/types/marketing'
 
-const route = useRoute();
-const idOfferingLetter = route.params.id;
-const { get } = useApi();
+const route = useRoute()
+const idOfferingLetter = computed(() => String(route.params.id || ''))
+const { get } = useApi()
 
 const { data: offeringLetterDetails, pending: pendingOL } = await useAsyncData(
-  "offering-letter-detail",
+  () => `offering-letter-detail-${idOfferingLetter.value}`,
   async () => {
-    const res = await get<OfferingLetterPost>(
-      `/offering-letters/${idOfferingLetter}`,
-    );
-    return res;
+    if (!idOfferingLetter.value) return null
+    return await get<OfferingLetters>(
+      `/offering-letters/${idOfferingLetter.value}`
+    )
   },
-);
+  { watch: [idOfferingLetter] }
+)
 
 const { data: customerDetail, pending: pendingCustomer } = await useAsyncData(
-  "customer-detail-offering",
+  () => `customer-detail-offering-${idOfferingLetter.value}`,
   async () => {
-    const res = await get<Customer>(
-      `/customers/${offeringLetterDetails.value?.details?.receiver}`,
-    );
-    return res;
+    const cid = offeringLetterDetails.value?.customer_id || offeringLetterDetails.value?.details?.receiver
+    if (!cid || !cid.includes('-') || cid.includes(' ')) return null
+    return await get<Customer>(`/customers/${cid}`).catch(() => null)
   },
-);
+  { watch: [offeringLetterDetails] }
+)
 
-const links = [
+const customerDisplayName = computed(
+  () => customerDetail.value?.name || offeringLetterDetails.value?.customer_name || ''
+)
+
+const navbarTitle = computed(() => {
+  if (pendingOL.value || pendingCustomer.value) {
+    return 'Surat Penawaran Customer (…)'
+  }
+  const olNumber = offeringLetterDetails.value?.details?.offeringLetterNumber
+    || offeringLetterDetails.value?.offering_letter_number
+    || '-'
+  return customerDisplayName.value
+    ? `Surat Penawaran Customer (${olNumber}) | ${customerDisplayName.value}`
+    : `Surat Penawaran Customer (${olNumber})`
+})
+
+const links = computed<NavigationMenuItem[][]>(() => [
   [
     {
-      label: "Revisi Surat Penawaran Customer",
-      icon: "i-lucide-file-user",
-      to: `/marketing/detail/revisi-surat-penawaran-${idOfferingLetter}`,
+      label: 'Revisi Surat Penawaran Customer',
+      icon: 'i-lucide-file-user',
+      to: `/marketing/detail/revisi-surat-penawaran-${idOfferingLetter.value}`
     },
     {
-      label: "Detail Surat Penawaran Customer",
-      icon: "i-lucide-receipt-text",
-      to: `/marketing/detail/surat-penawaran-${idOfferingLetter}`,
+      label: 'Detail Surat Penawaran Customer',
+      icon: 'i-lucide-receipt-text',
+      to: `/marketing/detail/surat-penawaran-${idOfferingLetter.value}`
     },
-  ],
-] satisfies NavigationMenuItem[][];
+    {
+      label: 'Log Revisi Surat Penawaran',
+      icon: 'i-lucide-history',
+      to: `/marketing/detail/log-revisi-surat-penawaran-${idOfferingLetter.value}`
+    }
+  ]
+])
 
-definePageMeta({ layout: "marketing" });
+definePageMeta({ layout: 'marketing' })
 </script>
 
 <template>
   <UDashboardPanel id="offering-letter" :ui="{ body: 'lg:py-12' }">
     <template #header>
-      <UDashboardNavbar
-        :title="
-          pendingOL || pendingCustomer
-            ? `Surat Penawaran Customer (…)`
-            : `Surat Penawaran Customer (${offeringLetterDetails?.details?.offeringLetterNumber}) ${customerDetail?.name ? `| ${customerDetail?.name}` : ''}`
-        "
-      >
+      <UDashboardNavbar :title="navbarTitle">
         <template #leading>
           <UDashboardSidebarCollapse />
         </template>
