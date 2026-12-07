@@ -11,6 +11,7 @@ const table = useTemplateRef('table')
 const columnPinning = ref({ right: ['actions'] })
 const toast = useToast()
 const { get, put, post, del } = useApi()
+const { can } = useRbac()
 
 const search = ref('')
 const debouncedSearch = refDebounced(search, 300)
@@ -327,6 +328,7 @@ const columns: TableColumn<DeliveryOrderRow>[] = [
                     v-if="
                       row.original.status_selesai_dikirim
                         && !row.original.status_lunas_ongkir
+                        && can('admin.data_do', 'approve')
                     "
                     size="xs"
                     color="warning"
@@ -353,6 +355,7 @@ const columns: TableColumn<DeliveryOrderRow>[] = [
                   </UButton>
 
                   <UButton
+                    v-if="can('admin.data_do', 'update')"
                     class="flex w-full"
                     icon="i-lucide-pencil"
                     size="sm"
@@ -364,6 +367,7 @@ const columns: TableColumn<DeliveryOrderRow>[] = [
                   </UButton>
 
                   <UButton
+                    v-if="can('admin.data_do', 'delete')"
                     icon="i-lucide-trash-2"
                     size="sm"
                     color="error"

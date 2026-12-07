@@ -76,20 +76,28 @@ function newestFirst<T>(data: T, path: string): T {
   return data
 }
 
-async function request(input: string, init?: RequestInit) {
-  const headers = new Headers(init?.headers)
+export function getAuthHeaders(): Record<string, string> {
+  const result: Record<string, string> = {}
   if (import.meta.client) {
     const raw = localStorage.getItem('auth')
     if (raw) {
       try {
         const { id, name, role } = JSON.parse(raw)
-        if (id) headers.set('x-user-id', id)
-        if (name) headers.set('x-user-name', name)
-        if (role) headers.set('x-user-role', role)
+        if (id) result['x-user-id'] = id
+        if (name) result['x-user-name'] = name
+        if (role) result['x-user-role'] = role
       } catch {
         /* abaikan payload auth yang korup */
       }
     }
+  }
+  return result
+}
+
+async function request(input: string, init?: RequestInit) {
+  const headers = new Headers(init?.headers)
+  for (const [k, v] of Object.entries(getAuthHeaders())) {
+    headers.set(k, v)
   }
   try {
     return await fetch(input, { ...init, headers })

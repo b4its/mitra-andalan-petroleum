@@ -2,6 +2,7 @@
 definePageMeta({ layout: 'admin' })
 
 const toast = useToast()
+const { can } = useRbac()
 const exporting = ref(false)
 const importing = ref(false)
 const clearing = ref(false)
@@ -78,7 +79,9 @@ async function downloadExport() {
   if (exporting.value) return
   exporting.value = true
   try {
-    const res = await fetch('/api/v1/admin/database/export')
+    const res = await fetch('/api/v1/admin/database/export', {
+      headers: getAuthHeaders()
+    })
     if (!res.ok) {
       const err = await res.json().catch(() => ({ detail: res.statusText }))
       throw new Error(err.detail || 'Gagal export data SQL')
@@ -119,6 +122,7 @@ async function importSql() {
 
     const res = await fetch('/api/v1/admin/database/import', {
       method: 'POST',
+      headers: getAuthHeaders(),
       body: formData
     })
     const body = await res.json().catch(() => ({}))
@@ -148,7 +152,10 @@ async function clearDatabase() {
   if (clearing.value || !canClear.value) return
   clearing.value = true
   try {
-    const res = await fetch('/api/v1/admin/database/clear', { method: 'POST' })
+    const res = await fetch('/api/v1/admin/database/clear', {
+      method: 'POST',
+      headers: getAuthHeaders()
+    })
     const body = await res.json().catch(() => ({}))
     if (!res.ok) {
       throw new Error(body.detail || 'Gagal membersihkan database')
@@ -214,6 +221,7 @@ async function clearDatabase() {
                 data tabel aplikasi.
               </p>
               <UButton
+                v-if="can('admin.database', 'export')"
                 color="success"
                 icon="i-lucide-database-backup"
                 :loading="exporting"
@@ -258,6 +266,7 @@ async function clearDatabase() {
               </UFormField>
 
               <UButton
+                v-if="can('admin.database', 'create')"
                 icon="i-lucide-database-zap"
                 color="warning"
                 :disabled="!canImport"
@@ -306,6 +315,7 @@ async function clearDatabase() {
             </div>
 
             <UButton
+              v-if="can('admin.database', 'delete')"
               icon="i-lucide-database-x"
               color="error"
               :disabled="!canClear"

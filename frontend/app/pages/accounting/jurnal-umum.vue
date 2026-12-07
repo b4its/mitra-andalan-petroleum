@@ -10,6 +10,7 @@ import type {
 import type { RangeDate } from "~/types";
 
 const { get, post } = useApi();
+const { can } = useRbac();
 const toast = useToast();
 const loading = ref(false);
 const range = ref<RangeDate>({
@@ -361,7 +362,12 @@ definePageMeta({ layout: "accounting" });
                   Export
                 </UButton>
               </UDropdownMenu>
-              <UButton icon="i-lucide-plus" color="primary" @click="openCreate">
+              <UButton
+                v-if="can('accounting.journals', 'create')"
+                icon="i-lucide-plus"
+                color="primary"
+                @click="openCreate"
+              >
                 Buat Jurnal
               </UButton>
             </div>

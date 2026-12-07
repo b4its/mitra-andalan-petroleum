@@ -8,6 +8,7 @@ definePageMeta({ layout: 'admin' })
 
 const toast = useToast()
 const { get, post, put, del } = useApi()
+const { can } = useRbac()
 
 // ── Tipe lokal ────────────────────────────────────────────────
 interface Supplier {
@@ -379,7 +380,12 @@ const modalTitle = computed(() => {
             />
           </div>
           <div class="flex flex-wrap justify-end gap-2">
-            <UButton icon="i-lucide-circle-plus" color="primary" @click="openAdd">
+            <UButton
+              v-if="can('master.suppliers', 'create')"
+              icon="i-lucide-circle-plus"
+              color="primary"
+              @click="openAdd"
+            >
               Tambah Supplier
             </UButton>
           </div>
@@ -404,6 +410,7 @@ const modalTitle = computed(() => {
                   @click="openView(row.original)"
                 />
                 <UButton
+                  v-if="can('master.suppliers', 'update')"
                   icon="i-lucide-pencil"
                   size="xs"
                   color="primary"
@@ -412,6 +419,7 @@ const modalTitle = computed(() => {
                   @click="openEdit(row.original)"
                 />
                 <UButton
+                  v-if="can('master.suppliers', 'delete')"
                   icon="i-lucide-trash-2"
                   size="xs"
                   color="error"

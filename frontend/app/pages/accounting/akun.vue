@@ -5,6 +5,7 @@ import type { ExportColumn } from '~/composables/useExport'
 import type { AccountingAccount, AccountType } from '~/types/accounting'
 
 const { get, post, put } = useApi()
+const { can } = useRbac()
 const toast = useToast()
 const loading = ref(false)
 const search = ref('')
@@ -322,7 +323,12 @@ definePageMeta({ layout: 'accounting' })
                   Export
                 </UButton>
               </UDropdownMenu>
-              <UButton icon="i-lucide-plus" color="primary" @click="openCreate">
+              <UButton
+                v-if="can('accounting.accounts', 'create')"
+                icon="i-lucide-plus"
+                color="primary"
+                @click="openCreate"
+              >
                 Tambah Akun
               </UButton>
             </div>
@@ -356,6 +362,7 @@ definePageMeta({ layout: 'accounting' })
                     Detail
                   </UButton>
                   <UButton
+                    v-if="can('accounting.accounts', 'update')"
                     icon="i-lucide-pencil"
                     size="sm"
                     color="neutral"

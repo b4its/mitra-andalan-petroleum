@@ -13,6 +13,7 @@ const columnPinning = ref({ right: ["actions"] });
 
 const toast = useToast();
 const { get, put } = useApi();
+const { can } = useRbac();
 const loading = ref(false);
 
 const search = ref("");
@@ -235,8 +236,10 @@ function openDetail(id: string) {
           </UButton>
           <UButton
             v-if="
-              row.original.invoiceStatus === 'unpaid' ||
-              row.original.invoiceStatus === 'overdue'
+              can('finance.invoices', 'update') && (
+                row.original.invoiceStatus === 'unpaid' ||
+                row.original.invoiceStatus === 'overdue'
+              )
             "
             :loading="loading"
             variant="soft"

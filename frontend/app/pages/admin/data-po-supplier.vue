@@ -11,6 +11,7 @@ const table = useTemplateRef('table')
 const columnPinning = ref({ right: ['actions'] })
 const toast = useToast()
 const { get, post } = useApi()
+const { can } = useRbac()
 
 const search = ref('')
 const debouncedSearch = refDebounced(search, 300)
@@ -181,7 +182,7 @@ async function onRilisDana(id: string) {
             <template #actions-cell="{ row }">
               <div class="flex items-center gap-2">
                 <UButton
-                  v-if="!row.original.status_rilis_dana"
+                  v-if="!row.original.status_rilis_dana && can('admin.po_supplier_release', 'approve')"
                   icon="i-lucide-hand-coins"
                   size="sm"
                   color="warning"

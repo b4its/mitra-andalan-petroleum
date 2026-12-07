@@ -8,7 +8,8 @@ definePageMeta({ layout: 'admin' })
 const UBadge = resolveComponent('UBadge')
 const UButton = resolveComponent('UButton')
 const toast = useToast()
-const { get, post, put, postFile } = useApi()
+const { get, post, put, del, postFile } = useApi()
+const { can } = useRbac()
 
 interface Activity {
   id: string
@@ -354,15 +355,7 @@ async function confirmDelete() {
   if (deleting.value || !deleteTarget.value) return
   deleting.value = true
   try {
-    const { get: _g, post: _p, put: _u } = useApi()
-    // Gunakan fetch langsung karena useApi tidak expose delete
-    const res = await fetch(`/api/v1/profiles/${deleteTarget.value.id}`, {
-      method: 'DELETE'
-    })
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({ detail: res.statusText }))
-      throw new Error(err.detail || `Error ${res.status}`)
-    }
+    await del(`/profiles/${deleteTarget.value.id}`)
     toast.add({
       title: 'Berhasil',
       description: `Pengguna ${deleteTarget.value.name} berhasil dihapus.`,
@@ -439,7 +432,12 @@ const showPassword = ref(false)
             />
           </div>
           <div class="flex flex-wrap justify-end gap-2">
-            <UButton icon="i-lucide-user-plus" color="primary" @click="openAdd">
+            <UButton
+              v-if="can('admin.users', 'create')"
+              icon="i-lucide-user-plus"
+              color="primary"
+              @click="openAdd"
+            >
               Tambah Pengguna
             </UButton>
           </div>
@@ -464,6 +462,7 @@ const showPassword = ref(false)
                   @click="openView(row.original)"
                 />
                 <UButton
+                  v-if="can('admin.users', 'update')"
                   icon="i-lucide-pencil"
                   size="xs"
                   color="primary"
@@ -472,6 +471,7 @@ const showPassword = ref(false)
                   @click="openEdit(row.original)"
                 />
                 <UButton
+                  v-if="can('admin.users', 'delete')"
                   icon="i-lucide-trash-2"
                   size="xs"
                   color="error"

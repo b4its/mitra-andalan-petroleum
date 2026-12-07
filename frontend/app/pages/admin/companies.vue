@@ -9,6 +9,7 @@ definePageMeta({ layout: 'admin' })
 
 const toast = useToast()
 const { get, post, put, del, postFile } = useApi()
+const { can } = useRbac()
 
 // ── Tipe lokal ────────────────────────────────────────────────
 interface CompanyLocal {
@@ -340,7 +341,12 @@ function clearImage() {
             />
           </div>
           <div class="flex flex-wrap justify-end gap-2">
-            <UButton icon="i-lucide-plus" color="primary" @click="openAdd">
+            <UButton
+              v-if="can('master.companies', 'create')"
+              icon="i-lucide-plus"
+              color="primary"
+              @click="openAdd"
+            >
               Tambah Perusahaan
             </UButton>
           </div>
@@ -365,6 +371,7 @@ function clearImage() {
                   @click="openView(row.original)"
                 />
                 <UButton
+                  v-if="can('master.companies', 'update')"
                   icon="i-lucide-pencil"
                   size="xs"
                   color="primary"
@@ -373,6 +380,7 @@ function clearImage() {
                   @click="openEdit(row.original)"
                 />
                 <UButton
+                  v-if="can('master.companies', 'delete')"
                   icon="i-lucide-trash-2"
                   size="xs"
                   color="error"

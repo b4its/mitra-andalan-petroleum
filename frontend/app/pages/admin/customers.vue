@@ -8,6 +8,7 @@ definePageMeta({ layout: 'admin' })
 
 const toast = useToast()
 const { get, post, put, del } = useApi()
+const { can } = useRbac()
 
 // ── Tipe lokal ────────────────────────────────────────────────
 interface Customer {
@@ -359,7 +360,12 @@ const modalTitle = computed(() => {
             />
           </div>
           <div class="flex flex-wrap justify-end gap-2">
-            <UButton icon="i-lucide-user-plus" color="primary" @click="openAdd">
+            <UButton
+              v-if="can('master.customers', 'create')"
+              icon="i-lucide-user-plus"
+              color="primary"
+              @click="openAdd"
+            >
               Tambah Customer
             </UButton>
           </div>
@@ -384,6 +390,7 @@ const modalTitle = computed(() => {
                   @click="openView(row.original)"
                 />
                 <UButton
+                  v-if="can('master.customers', 'update')"
                   icon="i-lucide-pencil"
                   size="xs"
                   color="primary"
@@ -392,6 +399,7 @@ const modalTitle = computed(() => {
                   @click="openEdit(row.original)"
                 />
                 <UButton
+                  v-if="can('master.customers', 'delete')"
                   icon="i-lucide-trash-2"
                   size="xs"
                   color="error"
