@@ -69,6 +69,7 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
         role: string
         token: string
         logged_in_at: string
+        permissions?: Record<string, string[]>
       },
       {
         email: string
@@ -86,7 +87,8 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
       password: event.data.password,
       role: result.role as Role,
       token: result.token,
-      loggedInAt: result.logged_in_at
+      loggedInAt: result.logged_in_at,
+      permissions: result.permissions
     })
 
     toast.add({

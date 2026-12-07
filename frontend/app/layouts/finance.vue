@@ -4,70 +4,99 @@ import type { NavigationMenuItem } from '@nuxt/ui'
 const open = ref(false)
 
 const { user } = useAuth()
-const isAdmin = computed(() => user.value?.role === 'admin')
+const { can, isAdmin, fetchMyPermissions, extraCrossModuleNavItems } = useRbac()
+
+onMounted(() => fetchMyPermissions())
+
+const closeNav = () => {
+  open.value = false
+}
 
 const links = computed<NavigationMenuItem[][]>(() => {
   const items: NavigationMenuItem[] = []
 
-  // Jika admin yang sedang mengakses halaman finance, tambah link kembali ke admin
   if (isAdmin.value) {
     items.push({
       label: 'Kembali ke Admin',
       icon: 'i-lucide-arrow-left',
       to: '/admin',
       exact: true,
-      onSelect: () => { open.value = false }
+      onSelect: closeNav
+    })
+  } else if (user.value?.role && user.value.role !== 'finance') {
+    items.push({
+      label: 'Kembali ke Beranda',
+      icon: 'i-lucide-arrow-left',
+      to: `/${user.value.role}`,
+      exact: true,
+      onSelect: closeNav
     })
   }
 
-  items.push(
-    {
+  if (can('finance.dashboard', 'view')) {
+    items.push({
       label: 'Beranda',
       icon: 'i-lucide-house',
       to: '/finance',
-      onSelect: () => {
-        open.value = false
-      }
-    },
-    {
+      onSelect: closeNav
+    })
+  }
+
+  if (can('finance.delivery_orders', 'view')) {
+    items.push({
       label: 'Data Delivery Order',
       icon: 'i-lucide-truck',
       to: '/finance/do',
-      onSelect: () => {
-        open.value = false
-      }
-    },
-    {
+      onSelect: closeNav
+    })
+  }
+
+  if (can('finance.financial_reports', 'view')) {
+    items.push({
       label: 'Laporan Keuangan',
       icon: 'i-lucide-file-bar-chart',
       to: '/finance/laporan-keuangan',
-      onSelect: () => {
-        open.value = false
-      }
-    },
-    {
+      onSelect: closeNav
+    })
+  }
+
+  const invChildren: NavigationMenuItem[] = []
+  if (can('finance.invoices', 'create')) {
+    invChildren.push({
+      label: 'Pembuatan Invoice',
+      to: '/finance/invoice/pembuatan-invoice',
+      exact: true,
+      onSelect: closeNav
+    })
+  }
+  if (can('finance.invoices', 'view')) {
+    invChildren.push({
+      label: 'Data Invoice Customer',
+      to: '/finance/invoice/data-invoice-customer',
+      onSelect: closeNav
+    })
+  }
+  if (invChildren.length) {
+    items.push({
       label: 'Manajemen Invoice',
       icon: 'i-lucide-receipt',
       defaultOpen: true,
-      children: [
-        {
-          label: 'Pembuatan Invoice',
-          to: '/finance/invoice/pembuatan-invoice',
-          exact: true,
-          onSelect: () => {
-            open.value = false
-          }
-        },
-        {
-          label: 'Data Invoice Customer',
-          to: '/finance/invoice/data-invoice-customer',
-          onSelect: () => {
-            open.value = false
-          }
-        }
-      ]
-    }
-  )
+      children: invChildren
+    })
+  }
+
+  const extras = extraCrossModuleNavItems('finance').map(item => ({
+    ...item,
+    onSelect: closeNav
+  }))
+  if (extras.length && user.value?.role === 'finance') {
+    items.push({
+      label: 'Akses Lintas Role',
+      icon: 'i-lucide-shield-check',
+      defaultOpen: false,
+      children: extras
+    })
+  }
 
   return [items] satisfies NavigationMenuItem[][]
 })

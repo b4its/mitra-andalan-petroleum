@@ -15,6 +15,7 @@ export interface AuthUser {
   signature?: string;
   signatureCaption?: string;
   loggedInAt: string;
+  permissions?: Record<string, string[]>;
 }
 
 export interface Stat {

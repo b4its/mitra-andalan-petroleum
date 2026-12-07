@@ -4,7 +4,13 @@ import type { NavigationMenuItem } from '@nuxt/ui'
 const open = ref(false)
 
 const { user } = useAuth()
-const isAdmin = computed(() => user.value?.role === 'admin')
+const { can, isAdmin, fetchMyPermissions, extraCrossModuleNavItems } = useRbac()
+
+onMounted(() => fetchMyPermissions())
+
+const closeNav = () => {
+  open.value = false
+}
 
 const links = computed<NavigationMenuItem[][]>(() => {
   const items: NavigationMenuItem[] = []
@@ -16,77 +22,101 @@ const links = computed<NavigationMenuItem[][]>(() => {
       icon: 'i-lucide-arrow-left',
       to: '/admin',
       exact: true,
-      onSelect: () => {
-        open.value = false
-      }
+      onSelect: closeNav
+    })
+  } else if (user.value?.role && user.value.role !== 'marketing') {
+    items.push({
+      label: 'Kembali ke Beranda',
+      icon: 'i-lucide-arrow-left',
+      to: `/${user.value.role}`,
+      exact: true,
+      onSelect: closeNav
     })
   }
 
-  items.push(
-    {
+  if (can('marketing.dashboard', 'view')) {
+    items.push({
       label: 'Beranda',
       icon: 'i-lucide-house',
       to: '/marketing',
-      onSelect: () => {
-        open.value = false
-      }
-    },
-    {
+      onSelect: closeNav
+    })
+  }
+
+  const customerChildren: NavigationMenuItem[] = []
+  if (can('marketing.offering_letters', 'view')) {
+    customerChildren.push({
+      label: 'Rekap',
+      to: '/marketing/customer',
+      exact: true,
+      onSelect: closeNav
+    })
+    customerChildren.push({
+      label: 'Surat Penawaran Customer',
+      to: '/marketing/customer/penawaran',
+      exact: true,
+      onSelect: closeNav
+    })
+  }
+  if (can('marketing.purchase_orders_customer', 'view')) {
+    customerChildren.push({
+      label: 'Purchase Order Customer',
+      to: '/marketing/customer/po',
+      onSelect: closeNav
+    })
+  }
+  if (customerChildren.length) {
+    items.push({
       label: 'Customer',
       icon: 'i-lucide-users',
-
       defaultOpen: true,
-      children: [
-        {
-          label: 'Rekap',
-          to: '/marketing/customer',
-          exact: true,
-          onSelect: () => {
-            open.value = false
-          }
-        },
-        {
-          label: 'Surat Penawaran Customer',
-          to: '/marketing/customer/penawaran',
-          exact: true,
-          onSelect: () => {
-            open.value = false
-          }
-        },
-        {
-          label: 'Purchase Order Customer',
-          to: '/marketing/customer/po',
-          onSelect: () => {
-            open.value = false
-          }
-        }
-      ]
-    },
-    {
+      children: customerChildren
+    })
+  }
+
+  if (can('marketing.purchase_orders_supplier', 'view')) {
+    items.push({
       label: 'Supplier',
       icon: 'i-lucide-truck',
-
       defaultOpen: true,
       children: [
         {
           label: 'Rekap',
           to: '/marketing/supplier',
           exact: true,
-          onSelect: () => {
-            open.value = false
-          }
+          onSelect: closeNav
         },
         {
           label: 'Purchase Order Supplier',
           to: '/marketing/supplier/po',
           exact: true,
-          onSelect: () => {
-            open.value = false
-          }
+          onSelect: closeNav
         }
       ]
-    }
-  )
+    })
+  }
+
+  if (can('marketing.prices', 'view')) {
+    items.push({
+      label: 'Harga',
+      icon: 'i-lucide-tag',
+      to: '/marketing/harga',
+      onSelect: closeNav
+    })
+  }
+
+  const extras = extraCrossModuleNavItems('marketing').map(item => ({
+    ...item,
+    onSelect: closeNav
+  }))
+  if (extras.length && user.value?.role === 'marketing') {
+    items.push({
+      label: 'Akses Lintas Role',
+      icon: 'i-lucide-shield-check',
+      defaultOpen: false,
+      children: extras
+    })
+  }
 
   return [items] satisfies NavigationMenuItem[][]
 })

@@ -22,11 +22,15 @@ export function useAuth() {
   function setUser(newUser: AuthUser) {
     localStorage.setItem('auth', JSON.stringify(newUser))
     user.value = newUser
+    const { syncFromLogin } = useRbac()
+    syncFromLogin(newUser.role, newUser.permissions)
   }
 
   function logout() {
     localStorage.removeItem('auth')
     user.value = null
+    const { clearRbac } = useRbac()
+    clearRbac()
   }
 
   const isLoggedIn = computed(() => !!user.value)
