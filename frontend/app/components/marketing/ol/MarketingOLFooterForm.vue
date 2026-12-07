@@ -126,7 +126,7 @@ function onSubmit(_event: FormSubmitEvent<MarketingOLFooterState>) {
     v-slot="{ errors }"
     :schema="marketingOLFooterSchema"
     :state="state"
-    :ui="{ base: 'lg:w-full lg:max-w-2xl lg:mx-auto mt-8' }"
+    :ui="{ base: 'w-full max-w-2xl mx-auto mt-4 sm:mt-8' }"
     @submit="onSubmit"
     @error="onFormError"
   >
@@ -141,6 +141,7 @@ function onSubmit(_event: FormSubmitEvent<MarketingOLFooterState>) {
           :items="deadlineOptions"
           value-key="value"
           placeholder="Pilih periode tenggat"
+          class="w-full"
         />
       </UFormField>
 
@@ -154,6 +155,7 @@ function onSubmit(_event: FormSubmitEvent<MarketingOLFooterState>) {
           v-model="deadlineCustom"
           type="text"
           placeholder="Contoh: 5 - 20 atau 30"
+          class="w-full"
         />
       </UFormField>
 
@@ -200,10 +202,11 @@ function onSubmit(_event: FormSubmitEvent<MarketingOLFooterState>) {
         />
       </div>
 
-      <div class="flex w-full gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 w-full gap-4">
         <UFormField
           name="companyInformation.phoneNumber"
           label="Nomor Telepon"
+          class="w-full min-w-0"
           required
         >
           <UInput
@@ -211,18 +214,21 @@ function onSubmit(_event: FormSubmitEvent<MarketingOLFooterState>) {
             v-maska="'0541-#######'"
             type="text"
             autocomplete="off"
+            class="w-full"
           />
         </UFormField>
 
         <UFormField
           name="companyInformation.email"
           label="Alamat Email"
+          class="w-full min-w-0"
           required
         >
           <UInput
             v-model="state.companyInformation.email"
             type="email"
             autocomplete="off"
+            class="w-full"
           />
         </UFormField>
       </div>
@@ -243,7 +249,7 @@ function onSubmit(_event: FormSubmitEvent<MarketingOLFooterState>) {
         </template>
       </UAlert>
 
-      <div class="flex justify-between pt-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-4">
         <UButton
           type="button"
           variant="ghost"
@@ -254,7 +260,7 @@ function onSubmit(_event: FormSubmitEvent<MarketingOLFooterState>) {
           Sebelumnya
         </UButton>
 
-        <div class="flex gap-2">
+        <div class="flex flex-wrap gap-2">
           <UButton
             type="button"
             color="info"

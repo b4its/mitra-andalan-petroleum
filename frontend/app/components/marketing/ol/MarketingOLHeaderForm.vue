@@ -52,13 +52,18 @@ function onSubmit(_event: FormSubmitEvent<MarketingOLHeaderState>) {
     v-slot="{ errors }"
     :schema="marketingOLHeaderSchema"
     :state="state"
-    :ui="{ base: 'lg:w-full lg:max-w-2xl lg:mx-auto mt-8' }"
+    :ui="{ base: 'w-full max-w-2xl mx-auto mt-4 sm:mt-8' }"
     @submit="onSubmit"
     @error="onFormError"
   >
     <UPageCard variant="soft">
       <UFormField name="date" label="Tanggal Dibuat" required>
-        <UInput v-model="state.date" type="date" autocomplete="off" />
+        <UInput
+          v-model="state.date"
+          type="date"
+          autocomplete="off"
+          class="w-full"
+        />
       </UFormField>
 
       <USeparator />
@@ -69,6 +74,7 @@ function onSubmit(_event: FormSubmitEvent<MarketingOLHeaderState>) {
           type="text"
           autocomplete="off"
           placeholder="Surat Penawaran Harga Bahan Bakar Minyak Bio diesel"
+          class="w-full"
         />
       </UFormField>
 
@@ -78,6 +84,7 @@ function onSubmit(_event: FormSubmitEvent<MarketingOLHeaderState>) {
           placeholder="Contoh 722/MAP/II-06/26"
           type="text"
           autocomplete="off"
+          class="w-full"
         />
       </UFormField>
 
@@ -128,7 +135,7 @@ function onSubmit(_event: FormSubmitEvent<MarketingOLHeaderState>) {
         </template>
       </UAlert>
 
-      <div class="flex justify-between pt-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-4">
         <UButton
           type="button"
           variant="ghost"

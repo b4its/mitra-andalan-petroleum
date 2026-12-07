@@ -31,7 +31,7 @@ function onSubmit(_event: FormSubmitEvent<MarketingPOCustomerState>) {
     id="po-customer"
     :schema="marketingPOCustomerSchema"
     :state="state"
-    :ui="{ base: 'lg:w-full lg:max-w-2xl lg:mx-auto mt-8' }"
+    :ui="{ base: 'w-full max-w-2xl mx-auto mt-4 sm:mt-8' }"
     @submit="onSubmit"
   >
     <UPageCard variant="soft">
@@ -61,20 +61,26 @@ function onSubmit(_event: FormSubmitEvent<MarketingPOCustomerState>) {
           v-model="state.purchaseOrderNumber"
           type="text"
           autocomplete="off"
+          class="w-full"
         />
       </UFormField>
 
-      <div class="flex gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <UFormField
           name="total"
           label="Total (Liter)"
-          class="w-full"
+          class="w-full min-w-0"
           required
         >
           <UInputNumber v-model="state.total" class="w-full" :min="1" />
         </UFormField>
 
-        <UFormField name="poReceivedDate" label="Purchase Order Customer Diterima" required>
+        <UFormField
+          name="poReceivedDate"
+          label="Purchase Order Customer Diterima"
+          class="w-full min-w-0"
+          required
+        >
           <UInput
             v-model="state.poReceivedDate"
             type="date"
@@ -92,8 +98,12 @@ function onSubmit(_event: FormSubmitEvent<MarketingPOCustomerState>) {
         />
       </UFormField>
 
-      <div class="flex justify-end pt-4">
-        <UButton type="submit" trailing-icon="i-lucide-arrow-right">
+      <div class="flex flex-wrap justify-end pt-4">
+        <UButton
+          type="submit"
+          trailing-icon="i-lucide-arrow-right"
+          class="w-full sm:w-auto justify-center"
+        >
           Upload Purchase Order Customer
         </UButton>
       </div>

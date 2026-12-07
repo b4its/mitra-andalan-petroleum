@@ -35,21 +35,36 @@ function onSubmit(_event: FormSubmitEvent<MarketingPOAdditionalState>) {
     id="letter-footer"
     :schema="marketingPOAdditionalSchema"
     :state="state"
-    :ui="{ base: 'lg:w-full lg:max-w-2xl lg:mx-auto mt-8' }"
+    :ui="{ base: 'w-full max-w-2xl mx-auto mt-4 sm:mt-8' }"
     @submit="onSubmit"
   >
     <UPageCard variant="soft">
-      <div class="flex w-full gap-4">
-        <UFormField name="termAndCondition" label="Term & Condition" required>
+      <div class="grid grid-cols-1 sm:grid-cols-2 w-full gap-4">
+        <UFormField
+          name="termAndCondition"
+          label="Term & Condition"
+          class="w-full min-w-0"
+          required
+        >
           <UInput
             v-model="state.termAndCondition"
             type="text"
             autocomplete="off"
+            class="w-full"
           />
         </UFormField>
 
-        <UFormField name="details" label="Rincian">
-          <UInput v-model="state.details" type="text" autocomplete="off" />
+        <UFormField
+          name="details"
+          label="Rincian"
+          class="w-full min-w-0"
+        >
+          <UInput
+            v-model="state.details"
+            type="text"
+            autocomplete="off"
+            class="w-full"
+          />
         </UFormField>
       </div>
 
@@ -77,6 +92,7 @@ function onSubmit(_event: FormSubmitEvent<MarketingPOAdditionalState>) {
           v-model="state.delivery.loadingTerminal"
           type="text"
           autocomplete="off"
+          class="w-full"
         />
       </UFormField>
 
@@ -94,6 +110,7 @@ function onSubmit(_event: FormSubmitEvent<MarketingPOAdditionalState>) {
           v-model="state.delivery.picOperationMap"
           type="text"
           autocomplete="off"
+          class="w-full"
         />
       </UFormField>
 
@@ -106,6 +123,7 @@ function onSubmit(_event: FormSubmitEvent<MarketingPOAdditionalState>) {
           v-model="state.forwarder.trucking"
           type="text"
           autocomplete="off"
+          class="w-full"
         />
       </UFormField>
 
@@ -147,7 +165,7 @@ function onSubmit(_event: FormSubmitEvent<MarketingPOAdditionalState>) {
         </div>
       </div>
 
-      <div class="flex justify-between pt-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-4">
         <UButton
           variant="ghost"
           color="neutral"
@@ -157,7 +175,7 @@ function onSubmit(_event: FormSubmitEvent<MarketingPOAdditionalState>) {
           Sebelumnya
         </UButton>
 
-        <div class="flex gap-2">
+        <div class="flex flex-wrap gap-2">
           <UButton
             color="info"
             variant="soft"

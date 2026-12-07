@@ -77,14 +77,14 @@ definePageMeta({ layout: 'marketing' })
 
       <UDashboardToolbar>
         <!-- NOTE: The `-mx-1` class is used to align with the `DashboardSidebarCollapse` button here. -->
-        <UNavigationMenu :items="links" highlight class="-mx-1 flex-1" />
+        <UNavigationMenu :items="links" highlight class="-mx-1 flex-1 overflow-x-auto" />
       </UDashboardToolbar>
     </template>
 
     <template #body>
       <div
         v-if="pendingOL || pendingCustomer"
-        class="flex flex-col gap-4 w-full px-4 lg:px-6"
+        class="flex flex-col gap-4 w-full min-w-0 px-4 lg:px-6"
       >
         <div class="space-y-3">
           <USkeleton v-for="i in 6" :key="i" class="h-12 rounded-lg" />
@@ -92,7 +92,7 @@ definePageMeta({ layout: 'marketing' })
       </div>
       <div
         v-else
-        class="flex flex-col gap-4 sm:gap-6 lg:gap-12 w-full px-4 lg:px-6"
+        class="flex flex-col gap-4 sm:gap-6 lg:gap-12 w-full min-w-0 px-4 lg:px-6"
       >
         <NuxtPage />
       </div>

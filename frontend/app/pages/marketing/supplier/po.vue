@@ -308,7 +308,9 @@ definePageMeta({ layout: 'marketing' })
     v-else
     ref="stepper"
     disabled
-    :items
+    :items="items"
+    class="w-full min-w-0"
+    :ui="{ header: 'overflow-x-auto pb-2' }"
   >
     <template #companyInformation>
       <MarketingPOCompanyForm

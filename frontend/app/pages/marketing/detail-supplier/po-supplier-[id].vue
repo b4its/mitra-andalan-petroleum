@@ -43,10 +43,10 @@ onMounted(() => {
 </script>
 
 <template>
-  <main class="h-180 w-full">
-    <div v-if="pending" class="h-full w-full space-y-4 p-8">
-      <USkeleton class="h-8 w-64 rounded" />
-      <USkeleton class="h-4 w-80 rounded" />
+  <main class="h-[65vh] sm:h-[75vh] lg:h-180 min-h-[420px] w-full">
+    <div v-if="pending" class="h-full w-full space-y-4 p-4 sm:p-8">
+      <USkeleton class="h-8 w-full max-w-64 rounded" />
+      <USkeleton class="h-4 w-full max-w-80 rounded" />
       <USkeleton class="h-40 w-full rounded-lg" />
       <USkeleton class="h-32 w-full rounded-lg" />
       <USkeleton class="h-40 w-full rounded-lg" />

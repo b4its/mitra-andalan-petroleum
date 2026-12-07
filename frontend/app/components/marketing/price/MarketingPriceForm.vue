@@ -199,47 +199,49 @@ async function onDelete(price: Price) {
     </div>
   </UPageCard>
 
-  <UPageCard variant="subtle">
-    <UTable
-      :columns="columns"
-      :data="pagedData"
-      :loading="pending"
-      :empty-state="{
-        icon: 'i-lucide-circle-off',
-        label: 'Belum ada data harga',
-        description: `Belum ada harga ${props.category === 'fuel' ? 'solar' : 'pengiriman'} yang tersimpan.`
-      }"
-    >
-      <template #actions-header>
-        <span class="text-right">Aksi</span>
-      </template>
+  <UPageCard variant="subtle" class="min-w-0">
+    <div class="w-full overflow-x-auto min-w-0">
+      <UTable
+        :columns="columns"
+        :data="pagedData"
+        :loading="pending"
+        :empty-state="{
+          icon: 'i-lucide-circle-off',
+          label: 'Belum ada data harga',
+          description: `Belum ada harga ${props.category === 'fuel' ? 'solar' : 'pengiriman'} yang tersimpan.`
+        }"
+      >
+        <template #actions-header>
+          <span class="text-right">Aksi</span>
+        </template>
 
-      <template #actions-cell="{ row }">
-        <div class="flex justify-end gap-1">
-          <UTooltip text="Ubah">
-            <UButton
-              icon="i-lucide-pencil"
-              size="sm"
-              color="neutral"
-              variant="outline"
-              @click="openEdit(row.original)"
-            />
-          </UTooltip>
-          <UTooltip text="Hapus">
-            <UButton
-              icon="i-lucide-trash"
-              size="sm"
-              color="error"
-              variant="outline"
-              @click="onDelete(row.original)"
-            />
-          </UTooltip>
-        </div>
-      </template>
-    </UTable>
+        <template #actions-cell="{ row }">
+          <div class="flex justify-end gap-1">
+            <UTooltip text="Ubah">
+              <UButton
+                icon="i-lucide-pencil"
+                size="sm"
+                color="neutral"
+                variant="outline"
+                @click="openEdit(row.original)"
+              />
+            </UTooltip>
+            <UTooltip text="Hapus">
+              <UButton
+                icon="i-lucide-trash"
+                size="sm"
+                color="error"
+                variant="outline"
+                @click="onDelete(row.original)"
+              />
+            </UTooltip>
+          </div>
+        </template>
+      </UTable>
+    </div>
     <div
       v-if="filtered.length > PAGE_SIZE"
-      class="flex justify-end border-t border-default pt-4 px-4"
+      class="flex flex-wrap justify-end border-t border-default pt-4 px-2 sm:px-4"
     >
       <UPagination
         v-model="page"
@@ -261,6 +263,7 @@ async function onDelete(price: Price) {
         <UFormField name="name" label="Nama" required>
           <UInput
             v-model="formState.name"
+            class="w-full"
             :placeholder="props.category === 'fuel' ? 'Bio Diesel / Solar' : 'Ongkir per km'"
           />
         </UFormField>
@@ -270,22 +273,23 @@ async function onDelete(price: Price) {
             type="number"
             min="0"
             step="any"
+            class="w-full"
             :placeholder="props.category === 'fuel' ? '17950' : '1500'"
           />
         </UFormField>
         <UFormField name="unit" :label="unitLabel">
-          <UInput v-model="formState.unit" :placeholder="unitPlaceholder" />
+          <UInput v-model="formState.unit" class="w-full" :placeholder="unitPlaceholder" />
         </UFormField>
         <UFormField name="effective_date" label="Berlaku Mulai">
-          <UInput v-model="formState.effective_date" type="date" />
+          <UInput v-model="formState.effective_date" type="date" class="w-full" />
         </UFormField>
         <UFormField name="notes" label="Catatan">
-          <UTextarea v-model="formState.notes" :rows="3" />
+          <UTextarea v-model="formState.notes" :rows="3" class="w-full" />
         </UFormField>
       </UForm>
 
       <template #footer>
-        <div class="flex justify-end gap-2">
+        <div class="flex flex-wrap justify-end gap-2">
           <UButton
             label="Batal"
             color="neutral"

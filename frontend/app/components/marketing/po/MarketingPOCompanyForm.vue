@@ -62,7 +62,7 @@ function onSubmit(_event: FormSubmitEvent<MarketingPOCompanyState>) {
     id="letter-company"
     :schema="marketingPOCompanySchema"
     :state="state"
-    :ui="{ base: 'lg:w-full lg:max-w-2xl lg:mx-auto mt-8' }"
+    :ui="{ base: 'w-full max-w-2xl mx-auto mt-4 sm:mt-8' }"
     @submit="onSubmit"
   >
     <UPageCard variant="soft">
@@ -73,6 +73,7 @@ function onSubmit(_event: FormSubmitEvent<MarketingPOCompanyState>) {
           v-model="state.companyInformation.name"
           type="text"
           autocomplete="off"
+          class="w-full"
         />
       </UFormField>
 
@@ -95,29 +96,42 @@ function onSubmit(_event: FormSubmitEvent<MarketingPOCompanyState>) {
           v-model="state.companyInformation.npwp"
           type="text"
           autocomplete="off"
+          class="w-full"
         />
       </UFormField>
 
-      <div class="flex w-full gap-4">
-        <UFormField name="phoneNumber" label="Nomor Telepon" required>
+      <div class="grid grid-cols-1 sm:grid-cols-2 w-full gap-4">
+        <UFormField
+          name="phoneNumber"
+          label="Nomor Telepon"
+          class="w-full min-w-0"
+          required
+        >
           <UInput
             v-model="state.companyInformation.contactPerson"
             v-maska="'#### #### ####'"
             type="text"
             autocomplete="off"
+            class="w-full"
           />
         </UFormField>
 
-        <UFormField name="email" label="Alamat Email" required>
+        <UFormField
+          name="email"
+          label="Alamat Email"
+          class="w-full min-w-0"
+          required
+        >
           <UInput
             v-model="state.companyInformation.email"
             type="email"
             autocomplete="off"
+            class="w-full"
           />
         </UFormField>
       </div>
 
-      <div class="flex justify-between pt-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-4">
         <UButton
           variant="ghost"
           color="neutral"

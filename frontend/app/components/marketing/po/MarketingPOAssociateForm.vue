@@ -52,7 +52,7 @@ watch(
     id="letter-associate"
     :schema="marketingPOAssociateSchema"
     :state="state"
-    :ui="{ base: 'lg:w-full lg:max-w-2xl lg:mx-auto mt-8' }"
+    :ui="{ base: 'w-full max-w-2xl mx-auto mt-4 sm:mt-8' }"
     @submit="onSubmit"
   >
     <UPageCard variant="soft">
@@ -104,28 +104,39 @@ watch(
           inputmode="numeric"
           placeholder="00.000.000.0-000.000"
           autocomplete="off"
+          class="w-full"
         />
       </UFormField>
 
-      <div class="flex w-full gap-4">
-        <UFormField name="phoneNumber" label="Nomor Telepon">
+      <div class="grid grid-cols-1 sm:grid-cols-2 w-full gap-4">
+        <UFormField
+          name="phoneNumber"
+          label="Nomor Telepon"
+          class="w-full min-w-0"
+        >
           <UInput
             v-model="state.receiver.contactPerson"
             type="text"
             autocomplete="off"
+            class="w-full"
           />
         </UFormField>
 
-        <UFormField name="email" label="Alamat Email">
+        <UFormField
+          name="email"
+          label="Alamat Email"
+          class="w-full min-w-0"
+        >
           <UInput
             v-model="state.receiver.email"
             type="email"
             autocomplete="off"
+            class="w-full"
           />
         </UFormField>
       </div>
 
-      <div class="flex justify-between pt-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-4">
         <UButton
           variant="ghost"
           color="neutral"

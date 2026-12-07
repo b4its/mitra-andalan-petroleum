@@ -42,37 +42,39 @@ const pagedFormatted = computed(() => {
     </template>
 
     <template #body>
-      <UPageCard variant="subtle">
-        <UTable
-          :columns="[{
-            accessorKey: 'nama',
-            header: 'Nama Harga'
-          }, {
-            accessorKey: 'kategori',
-            header: 'Kategori'
-          }, {
-            accessorKey: 'harga',
-            header: 'Harga'
-          }, {
-            accessorKey: 'unit',
-            header: 'Satuan'
-          }, {
-            accessorKey: 'berlaku',
-            header: 'Berlaku Mulai'
-          }, {
-            accessorKey: 'catatan',
-            header: 'Catatan'
-          }]"
-          :data="pagedFormatted"
-          :loading="pending"
-          :empty-state="{
-            icon: 'i-lucide-circle-off',
-            label: 'Belum ada harga tersimpan.'
-          }"
-        />
+      <UPageCard variant="subtle" class="min-w-0">
+        <div class="w-full overflow-x-auto min-w-0">
+          <UTable
+            :columns="[{
+              accessorKey: 'nama',
+              header: 'Nama Harga'
+            }, {
+              accessorKey: 'kategori',
+              header: 'Kategori'
+            }, {
+              accessorKey: 'harga',
+              header: 'Harga'
+            }, {
+              accessorKey: 'unit',
+              header: 'Satuan'
+            }, {
+              accessorKey: 'berlaku',
+              header: 'Berlaku Mulai'
+            }, {
+              accessorKey: 'catatan',
+              header: 'Catatan'
+            }]"
+            :data="pagedFormatted"
+            :loading="pending"
+            :empty-state="{
+              icon: 'i-lucide-circle-off',
+              label: 'Belum ada harga tersimpan.'
+            }"
+          />
+        </div>
         <div
           v-if="formatted.length > PAGE_SIZE"
-          class="flex justify-end pt-4 px-4"
+          class="flex flex-wrap justify-end pt-4 px-2 sm:px-4"
         >
           <UPagination
             v-model="page"

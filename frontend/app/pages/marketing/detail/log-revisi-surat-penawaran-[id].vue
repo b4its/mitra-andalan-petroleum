@@ -498,7 +498,7 @@ definePageMeta({ layout: 'marketing' })
 </script>
 
 <template>
-  <UCard class="w-full max-w-4xl mx-auto">
+  <UCard class="w-full max-w-4xl mx-auto min-w-0">
     <template #header>
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2.5">

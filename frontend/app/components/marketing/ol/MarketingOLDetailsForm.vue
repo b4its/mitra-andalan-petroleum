@@ -112,7 +112,7 @@ function onSubmit(_event: FormSubmitEvent<MarketingOLDetailsState>) {
     v-slot="{ errors }"
     :schema="marketingOLDetailsSchema"
     :state="state"
-    :ui="{ base: 'lg:w-full lg:max-w-2xl lg:mx-auto mt-8' }"
+    :ui="{ base: 'w-full max-w-2xl mx-auto mt-4 sm:mt-8' }"
     @submit="onSubmit"
     @error="onFormError"
   >
@@ -123,6 +123,7 @@ function onSubmit(_event: FormSubmitEvent<MarketingOLDetailsState>) {
           type="text"
           autocomplete="off"
           placeholder="PT. XYZ"
+          class="w-full"
         />
       </UFormField>
 
@@ -132,6 +133,7 @@ function onSubmit(_event: FormSubmitEvent<MarketingOLDetailsState>) {
           type="text"
           autocomplete="off"
           placeholder="PT. XYZ"
+          class="w-full"
         />
       </UFormField>
 
@@ -142,6 +144,7 @@ function onSubmit(_event: FormSubmitEvent<MarketingOLDetailsState>) {
           v-model="state.custodyTransfer"
           type="text"
           autocomplete="off"
+          class="w-full"
         />
       </UFormField>
 
@@ -150,17 +153,33 @@ function onSubmit(_event: FormSubmitEvent<MarketingOLDetailsState>) {
           v-model="state.unloadingProcedure"
           type="text"
           autocomplete="off"
+          class="w-full"
         />
       </UFormField>
 
       <USeparator />
 
-      <div class="flex w-full gap-4">
-        <UFormField name="volumeUnit" label="Satuan Volume" required>
-          <UInput v-model="state.volumeUnit" type="text" autocomplete="off" />
+      <div class="grid grid-cols-1 sm:grid-cols-2 w-full gap-4">
+        <UFormField
+          name="volumeUnit"
+          label="Satuan Volume"
+          class="w-full min-w-0"
+          required
+        >
+          <UInput
+            v-model="state.volumeUnit"
+            type="text"
+            autocomplete="off"
+            class="w-full"
+          />
         </UFormField>
 
-        <UFormField name="volumeTolerance" label="Toleransi Volume" required>
+        <UFormField
+          name="volumeTolerance"
+          label="Toleransi Volume"
+          class="w-full min-w-0"
+          required
+        >
           <UInputNumber
             v-model="state.volumeTolerance"
             :ui="{
@@ -233,8 +252,13 @@ function onSubmit(_event: FormSubmitEvent<MarketingOLDetailsState>) {
         />
       </UFormField>
 
-      <div class="flex w-full gap-4">
-        <UFormField name="latePenalty" label="Penalty Keterlambatan" required>
+      <div class="grid grid-cols-1 sm:grid-cols-2 w-full gap-4">
+        <UFormField
+          name="latePenalty"
+          label="Penalty Keterlambatan"
+          class="w-full min-w-0"
+          required
+        >
           <UInputNumber
             v-model="state.latePenalty"
             :ui="{
@@ -248,11 +272,17 @@ function onSubmit(_event: FormSubmitEvent<MarketingOLDetailsState>) {
           />
         </UFormField>
 
-        <UFormField name="servicePattern" label="Pola Pelayanan" required>
+        <UFormField
+          name="servicePattern"
+          label="Pola Pelayanan"
+          class="w-full min-w-0"
+          required
+        >
           <UInput
             v-model="state.servicePattern"
             type="text"
             autocomplete="off"
+            class="w-full"
           />
         </UFormField>
       </div>
@@ -261,24 +291,32 @@ function onSubmit(_event: FormSubmitEvent<MarketingOLDetailsState>) {
 
       <p>Penanggung Jawab</p>
 
-      <div class="flex w-full gap-4">
-        <UFormField name="personInCharge.name" label="Nama" required>
+      <div class="grid grid-cols-1 sm:grid-cols-2 w-full gap-4">
+        <UFormField
+          name="personInCharge.name"
+          label="Nama"
+          class="w-full min-w-0"
+          required
+        >
           <UInput
             v-model="state.personInCharge.name"
             type="text"
             autocomplete="off"
+            class="w-full"
           />
         </UFormField>
 
         <UFormField
           name="personInCharge.phoneNumber"
           label="Nomor Telepon"
+          class="w-full min-w-0"
           required
         >
           <UInput
             v-model="state.personInCharge.phoneNumber"
             type="text"
             autocomplete="off"
+            class="w-full"
           />
         </UFormField>
       </div>
@@ -287,24 +325,32 @@ function onSubmit(_event: FormSubmitEvent<MarketingOLDetailsState>) {
 
       <p>Rekening Pembayaran</p>
 
-      <div class="flex w-full gap-4">
-        <UFormField name="paymentAddress.bankName" label="Nama Bank" required>
+      <div class="grid grid-cols-1 sm:grid-cols-2 w-full gap-4">
+        <UFormField
+          name="paymentAddress.bankName"
+          label="Nama Bank"
+          class="w-full min-w-0"
+          required
+        >
           <UInput
             v-model="state.paymentAddress.bankName"
             type="text"
             autocomplete="off"
+            class="w-full"
           />
         </UFormField>
 
         <UFormField
           name="paymentAddress.accountNumber"
           label="Nomor Rekening"
+          class="w-full min-w-0"
           required
         >
           <UInput
             v-model="state.paymentAddress.accountNumber"
             type="text"
             autocomplete="off"
+            class="w-full"
           />
         </UFormField>
       </div>
@@ -318,6 +364,7 @@ function onSubmit(_event: FormSubmitEvent<MarketingOLDetailsState>) {
           v-model="state.paymentAddress.accountName"
           type="text"
           autocomplete="off"
+          class="w-full"
         />
       </UFormField>
 
@@ -325,24 +372,32 @@ function onSubmit(_event: FormSubmitEvent<MarketingOLDetailsState>) {
 
       <p>Harga Bahan Bakar Minyak</p>
 
-      <div class="flex w-full gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 w-full gap-4">
         <UFormField
           name="fuelPrices.logisticInformation"
           label="Informasi Logistik"
+          class="w-full min-w-0"
           required
         >
           <UInput
             v-model="state.fuelPrices.logisticInformation"
             type="text"
             autocomplete="off"
+            class="w-full"
           />
         </UFormField>
 
-        <UFormField name="fuelPrices.productName" label="Produk" required>
+        <UFormField
+          name="fuelPrices.productName"
+          label="Produk"
+          class="w-full min-w-0"
+          required
+        >
           <UInput
             v-model="state.fuelPrices.productName"
             type="text"
             autocomplete="off"
+            class="w-full"
           />
         </UFormField>
       </div>
@@ -385,10 +440,11 @@ function onSubmit(_event: FormSubmitEvent<MarketingOLDetailsState>) {
         />
       </UFormField>
 
-      <div class="flex w-full gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 w-full gap-4">
         <UFormField
           name="fuelPrices.percentageNum.ppkb"
           label="Persentase PBBKB"
+          class="w-full min-w-0"
           required
         >
           <UInputNumber
@@ -408,6 +464,7 @@ function onSubmit(_event: FormSubmitEvent<MarketingOLDetailsState>) {
         <UFormField
           name="fuelPrices.percentageNum.oat"
           label="Persentase OAT"
+          class="w-full min-w-0"
           required
         >
           <UInputNumber
@@ -465,8 +522,13 @@ function onSubmit(_event: FormSubmitEvent<MarketingOLDetailsState>) {
 
       <USeparator />
 
-      <div class="flex w-full gap-4">
-        <UFormField name="ppkb" label="PBBKB" required>
+      <div class="grid grid-cols-1 sm:grid-cols-2 w-full gap-4">
+        <UFormField
+          name="ppkb"
+          label="PBBKB"
+          class="w-full min-w-0"
+          required
+        >
           <UInputNumber
             :ui="{
               root: 'w-full',
@@ -484,7 +546,12 @@ function onSubmit(_event: FormSubmitEvent<MarketingOLDetailsState>) {
           />
         </UFormField>
 
-        <UFormField name="oat" label="OAT" required>
+        <UFormField
+          name="oat"
+          label="OAT"
+          class="w-full min-w-0"
+          required
+        >
           <UInputNumber
             :ui="{
               root: 'w-full',
@@ -579,11 +646,12 @@ function onSubmit(_event: FormSubmitEvent<MarketingOLDetailsState>) {
           <UFormField
             :name="`informasiTambahan.${index}`"
             label="Keterangan"
-            class="w-full"
+            class="w-full min-w-0"
           >
             <UInput
               v-model="state.informasiTambahan![index]"
               placeholder="Informasi tambahan 1"
+              class="w-full"
             />
           </UFormField>
 
@@ -621,7 +689,7 @@ function onSubmit(_event: FormSubmitEvent<MarketingOLDetailsState>) {
         </template>
       </UAlert>
 
-      <div class="flex justify-between pt-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-4">
         <UButton
           type="button"
           variant="ghost"

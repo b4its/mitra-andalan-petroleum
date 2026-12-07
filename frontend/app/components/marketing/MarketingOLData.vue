@@ -177,7 +177,7 @@ async function openDeliveryOrders(id: string) {
 </script>
 
 <template>
-  <section class="flex flex-col lg:gap-4">
+  <section class="flex flex-col gap-4 min-w-0">
     <div class="flex flex-wrap items-center gap-2">
       <UInput
         v-model="search"
@@ -199,76 +199,77 @@ async function openDeliveryOrders(id: string) {
             'group-data-[state=open]:rotate-180 transition-transform duration-200'
         }"
         placeholder="Filter status"
-        class="min-w-28"
+        class="w-full sm:w-auto sm:min-w-48"
       />
     </div>
 
     <div v-if="pending" class="space-y-3">
       <USkeleton v-for="i in 5" :key="i" class="h-12 rounded-lg" />
     </div>
-    <UTable
-      v-else
-      ref="table"
-      v-model:pagination="pagination"
-      :data="OlData"
-      :columns="columns"
-      :column-pinning="columnPinning"
-      :ui="{
-        base: 'table-fixed border-separate border-spacing-0',
-        thead: '[&>tr]:bg-elevated/50 [&>tr]:after:content-none',
-        tbody: '[&>tr]:last:[&>td]:border-b-0',
-        th: 'first:rounded-l-lg last:rounded-r-lg border-y border-default first:border-l last:border-r',
-        td: 'border-b border-default'
-      }"
-      :pagination-options="{
-        getPaginationRowModel: getPaginationRowModel()
-      }"
-    >
-      <template #actions-cell="{ row }">
-        <div class="flex items-center gap-2">
-          <UButton
-            icon="i-lucide-eye"
-            size="sm"
-            color="neutral"
-            variant="ghost"
-            @click="openDetail(row.original.id)"
-          >
-            Selengkapnya
-          </UButton>
-          <UButton
-            icon="i-lucide-truck"
-            size="sm"
-            color="neutral"
-            variant="soft"
-            @click="openDeliveryOrders(row.original.id)"
-          >
-            Delivery Order
-          </UButton>
-          <UButton
-            :to="`/marketing/detail/surat-penawaran-${row.original.id}`"
-            variant="solid"
-            size="sm"
-            color="primary"
-          >
-            Lihat Surat
-          </UButton>
-          <UButton
-            v-if="
-              row.original.status === 'created'
-                || row.original.status === 'under_revision'
-            "
-            :to="`/marketing/detail/revisi-surat-penawaran-${row.original.id}`"
-            variant="soft"
-            size="sm"
-            color="neutral"
-          >
-            Revisi
-          </UButton>
-        </div>
-      </template>
-    </UTable>
+    <div v-else class="w-full overflow-x-auto min-w-0">
+      <UTable
+        ref="table"
+        v-model:pagination="pagination"
+        :data="OlData"
+        :columns="columns"
+        :column-pinning="columnPinning"
+        :ui="{
+          base: 'min-w-full border-separate border-spacing-0',
+          thead: '[&>tr]:bg-elevated/50 [&>tr]:after:content-none',
+          tbody: '[&>tr]:last:[&>td]:border-b-0',
+          th: 'first:rounded-l-lg last:rounded-r-lg border-y border-default first:border-l last:border-r whitespace-nowrap',
+          td: 'border-b border-default whitespace-nowrap'
+        }"
+        :pagination-options="{
+          getPaginationRowModel: getPaginationRowModel()
+        }"
+      >
+        <template #actions-cell="{ row }">
+          <div class="flex items-center gap-2">
+            <UButton
+              icon="i-lucide-eye"
+              size="sm"
+              color="neutral"
+              variant="ghost"
+              @click="openDetail(row.original.id)"
+            >
+              Selengkapnya
+            </UButton>
+            <UButton
+              icon="i-lucide-truck"
+              size="sm"
+              color="neutral"
+              variant="soft"
+              @click="openDeliveryOrders(row.original.id)"
+            >
+              Delivery Order
+            </UButton>
+            <UButton
+              :to="`/marketing/detail/surat-penawaran-${row.original.id}`"
+              variant="solid"
+              size="sm"
+              color="primary"
+            >
+              Lihat Surat
+            </UButton>
+            <UButton
+              v-if="
+                row.original.status === 'created'
+                  || row.original.status === 'under_revision'
+              "
+              :to="`/marketing/detail/revisi-surat-penawaran-${row.original.id}`"
+              variant="soft"
+              size="sm"
+              color="neutral"
+            >
+              Revisi
+            </UButton>
+          </div>
+        </template>
+      </UTable>
+    </div>
 
-    <div class="flex justify-end border-t border-default pt-4 px-4">
+    <div class="flex flex-wrap justify-end border-t border-default pt-4 px-2 sm:px-4">
       <UPagination
         :page="(table?.tableApi?.getState().pagination.pageIndex || 0) + 1"
         :items-per-page="table?.tableApi?.getState().pagination.pageSize"
@@ -280,7 +281,7 @@ async function openDeliveryOrders(id: string) {
 
   <RecordDetailModal :id="detailId" v-model:open="detailOpen" type="ol" />
 
-  <UModal v-model:open="doModalOpen" :ui="{ content: 'max-w-4xl' }">
+  <UModal v-model:open="doModalOpen" :ui="{ content: 'w-[calc(100vw-2rem)] sm:max-w-4xl' }">
     <template #title>
       <h3 class="font-semibold">
         Delivery Order Terkait Purchase Order
@@ -302,7 +303,7 @@ async function openDeliveryOrders(id: string) {
         <div
           v-for="po in relatedData.items"
           :key="po.id"
-          class="rounded-lg border border-default p-4"
+          class="rounded-lg border border-default p-4 min-w-0"
         >
           <div class="flex flex-wrap items-center gap-2 mb-3">
             <p class="text-sm font-semibold">
@@ -320,40 +321,42 @@ async function openDeliveryOrders(id: string) {
             </span>
           </div>
 
-          <UTable
-            :data="po.delivery_orders"
-            :columns="[
-              {
-                accessorKey: 'do_number',
-                header: 'Nomor Delivery Order',
-                cell: ({ row }) => `${row.getValue('do_number')}`
-              },
-              {
-                accessorKey: 'transport_name',
-                header: 'Transportir',
-                cell: ({ row }) => row.getValue('transport_name') || '-'
-              },
-              {
-                accessorKey: 'fuel_total',
-                header: 'Volume BBM',
-                cell: ({ row }) =>
-                  `${formatNumber(row.getValue('fuel_total'))} L`
-              },
-              {
-                accessorKey: 'status',
-                header: 'Status',
-                cell: ({ row }) =>
-                  doStatusBadge(row.getValue('status') as string)
-              }
-            ]"
-            :ui="{
-              base: 'table-fixed border-separate border-spacing-0',
-              thead: '[&>tr]:bg-elevated/50 [&>tr]:after:content-none',
-              tbody: '[&>tr]:last:[&>td]:border-b-0',
-              th: 'first:rounded-l-lg last:rounded-r-lg border-y border-default first:border-l last:border-r',
-              td: 'border-b border-default'
-            }"
-          />
+          <div class="w-full overflow-x-auto min-w-0">
+            <UTable
+              :data="po.delivery_orders"
+              :columns="[
+                {
+                  accessorKey: 'do_number',
+                  header: 'Nomor Delivery Order',
+                  cell: ({ row }) => `${row.getValue('do_number')}`
+                },
+                {
+                  accessorKey: 'transport_name',
+                  header: 'Transportir',
+                  cell: ({ row }) => row.getValue('transport_name') || '-'
+                },
+                {
+                  accessorKey: 'fuel_total',
+                  header: 'Volume BBM',
+                  cell: ({ row }) =>
+                    `${formatNumber(row.getValue('fuel_total'))} L`
+                },
+                {
+                  accessorKey: 'status',
+                  header: 'Status',
+                  cell: ({ row }) =>
+                    doStatusBadge(row.getValue('status') as string)
+                }
+              ]"
+              :ui="{
+                base: 'min-w-full border-separate border-spacing-0',
+                thead: '[&>tr]:bg-elevated/50 [&>tr]:after:content-none',
+                tbody: '[&>tr]:last:[&>td]:border-b-0',
+                th: 'first:rounded-l-lg last:rounded-r-lg border-y border-default first:border-l last:border-r whitespace-nowrap',
+                td: 'border-b border-default whitespace-nowrap'
+              }"
+            />
+          </div>
           <p
             v-if="po.delivery_orders.length === 0"
             class="py-3 text-center text-sm text-neutral-500"

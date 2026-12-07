@@ -255,7 +255,14 @@ definePageMeta({ layout: "marketing" });
       <USkeleton class="h-10 w-full rounded-lg" />
     </div>
   </div>
-  <UStepper v-else ref="stepper" disabled :items>
+  <UStepper
+    v-else
+    ref="stepper"
+    disabled
+    :items="items"
+    class="w-full min-w-0"
+    :ui="{ header: 'overflow-x-auto pb-2' }"
+  >
     <template #letterHeader>
       <MarketingOLHeaderForm
         v-model="letterHeader"

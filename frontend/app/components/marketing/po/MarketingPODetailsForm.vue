@@ -94,7 +94,7 @@ function onSubmit(_event: FormSubmitEvent<MarketingPODetailsState>) {
     id="letter-associate"
     :schema="marketingPODetailsSchema"
     :state="state"
-    :ui="{ base: 'lg:w-full lg:max-w-4xl lg:mx-auto mt-8' }"
+    :ui="{ base: 'w-full max-w-4xl mx-auto mt-4 sm:mt-8' }"
     @submit="onSubmit"
   >
     <UPageCard variant="soft">
@@ -128,12 +128,12 @@ function onSubmit(_event: FormSubmitEvent<MarketingPODetailsState>) {
         </USelectMenu>
       </UFormField>
 
-      <div class="flex w-full gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 w-full gap-4">
         <UFormField
           name="po.date"
           label="Tanggal Dibuat"
           required
-          class="flex-1"
+          class="w-full min-w-0"
         >
           <UInput
             v-model="state.po.date"
@@ -147,7 +147,7 @@ function onSubmit(_event: FormSubmitEvent<MarketingPODetailsState>) {
           name="po.number"
           label="Nomor Purchase Order"
           required
-          class="flex-1"
+          class="w-full min-w-0"
         >
           <UInput
             v-model="state.po.number"
@@ -163,37 +163,55 @@ function onSubmit(_event: FormSubmitEvent<MarketingPODetailsState>) {
 
       <p>Rekening Pembayaran</p>
 
-      <div class="flex w-full gap-4">
-        <UFormField name="bankName" label="Nama Bank" required>
+      <div class="grid grid-cols-1 sm:grid-cols-2 w-full gap-4">
+        <UFormField
+          name="bankName"
+          label="Nama Bank"
+          class="w-full min-w-0"
+          required
+        >
           <UInput
             v-model="state.paymentAddress.bankName"
             type="text"
             autocomplete="off"
+            class="w-full"
           />
         </UFormField>
 
-        <UFormField name="accountNumber" label="Nomor Rekening" required>
+        <UFormField
+          name="accountNumber"
+          label="Nomor Rekening"
+          class="w-full min-w-0"
+          required
+        >
           <UInput
             v-model="state.paymentAddress.accountNumber"
             type="text"
             autocomplete="off"
+            class="w-full"
           />
         </UFormField>
       </div>
 
-      <div class="flex w-full gap-4">
-        <UFormField name="accountName" label="Nama Rekening" required>
+      <div class="grid grid-cols-1 sm:grid-cols-2 w-full gap-4">
+        <UFormField
+          name="accountName"
+          label="Nama Rekening"
+          class="w-full min-w-0"
+          required
+        >
           <UInput
             v-model="state.paymentAddress.accountName"
             type="text"
             autocomplete="off"
+            class="w-full"
           />
         </UFormField>
 
         <UFormField
           label="VAT"
           name="vat"
-          class="w-full"
+          class="w-full min-w-0"
           required
         >
           <UInputNumber
@@ -223,38 +241,50 @@ function onSubmit(_event: FormSubmitEvent<MarketingPODetailsState>) {
           class="flex flex-col space-y-6"
         >
           <UCard :ui="{ body: 'flex flex-col gap-3' }" variant="subtle">
-            <div class="flex gap-2">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
               <UFormField
                 :name="`products.${index}.name`"
                 label="Produk"
-                class="w-full"
+                class="w-full min-w-0"
                 required
               >
-                <UInput v-model="product.name" placeholder="Nama produk" />
+                <UInput
+                  v-model="product.name"
+                  placeholder="Nama produk"
+                  class="w-full"
+                />
               </UFormField>
 
               <UFormField
                 :name="`products.${index}.qty`"
                 label="Jumlah"
-                class="w-full"
+                class="w-full min-w-0"
                 required
               >
-                <UInputNumber v-model="product.qty" :min="1" />
+                <UInputNumber
+                  v-model="product.qty"
+                  :min="1"
+                  class="w-full"
+                />
               </UFormField>
 
               <UFormField
                 :name="`products.${index}.unit`"
                 label="Satuan"
-                class="w-full"
+                class="w-full min-w-0"
                 required
               >
-                <UInput v-model="product.unit" placeholder="pcs" />
+                <UInput
+                  v-model="product.unit"
+                  placeholder="pcs"
+                  class="w-full"
+                />
               </UFormField>
 
               <UFormField
                 :name="`products.${index}.price`"
                 label="Harga Unit"
-                class="w-full"
+                class="w-full min-w-0"
                 required
               >
                 <UInputNumber
@@ -269,13 +299,14 @@ function onSubmit(_event: FormSubmitEvent<MarketingPODetailsState>) {
                   :min="0"
                   :increment="false"
                   :decrement="false"
+                  class="w-full"
                 />
               </UFormField>
 
               <UFormField
                 :name="`products.${index}.totalPrice`"
                 label="Total"
-                class="w-full"
+                class="w-full min-w-0 sm:col-span-2 lg:col-span-1"
                 required
               >
                 <UInputNumber
@@ -288,16 +319,17 @@ function onSubmit(_event: FormSubmitEvent<MarketingPODetailsState>) {
                   }"
                   :decrement="false"
                   :increment="false"
+                  class="w-full"
                   disabled
                 />
               </UFormField>
             </div>
 
-            <div v-if="isSupplier" class="flex items-end gap-2">
+            <div v-if="isSupplier" class="grid grid-cols-1 sm:grid-cols-[1fr_1fr_1fr_auto] items-end gap-3">
               <UFormField
                 :name="`products.${index}.ppkb`"
                 label="PBBKB"
-                class="w-full"
+                class="w-full min-w-0"
               >
                 <UInputNumber
                   v-model="product.ppkb"
@@ -309,13 +341,14 @@ function onSubmit(_event: FormSubmitEvent<MarketingPODetailsState>) {
                   }"
                   :step="1"
                   :min="0"
+                  class="w-full"
                 />
               </UFormField>
 
               <UFormField
                 :name="`products.${index}.pph`"
                 label="PPH (%)"
-                class="w-full"
+                class="w-full min-w-0"
               >
                 <UInputNumber
                   v-model="product.pph"
@@ -324,13 +357,14 @@ function onSubmit(_event: FormSubmitEvent<MarketingPODetailsState>) {
                   :format-options="{
                     style: 'percent'
                   }"
+                  class="w-full"
                 />
               </UFormField>
 
               <UFormField
                 :name="`products.${index}.ppn`"
                 label="PPN"
-                class="w-full"
+                class="w-full min-w-0"
               >
                 <UInputNumber
                   v-model="product.ppn"
@@ -342,6 +376,7 @@ function onSubmit(_event: FormSubmitEvent<MarketingPODetailsState>) {
                   }"
                   :step="1"
                   :min="0"
+                  class="w-full"
                 />
               </UFormField>
 
@@ -370,7 +405,7 @@ function onSubmit(_event: FormSubmitEvent<MarketingPODetailsState>) {
         </div>
       </div>
 
-      <div class="flex justify-between pt-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-4">
         <UButton
           variant="ghost"
           color="neutral"
