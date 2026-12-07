@@ -41,22 +41,46 @@ function onSubmit(_event: FormSubmitEvent<OperationsDOFooterState>) {
     <UPageCard variant="soft">
       <p>Tertanda Pengirim</p>
 
-      <div class="flex w-full gap-4">
-        <UFormField name="companyCoordinator" label="Koordinator MAP" required>
-          <UInput
-            v-model="state.companyCoordinator"
-            type="text"
-            autocomplete="off"
-          />
-        </UFormField>
+      <div class="grid grid-cols-1 sm:grid-cols-2 w-full gap-4">
+        <div class="flex flex-col gap-2">
+          <UFormField
+            name="companyCoordinator"
+            label="Koordinator MAP"
+            required
+          >
+            <UInput
+              v-model="state.companyCoordinator"
+              type="text"
+              autocomplete="off"
+              class="w-full"
+            />
+          </UFormField>
 
-        <UFormField name="distributionAdmin" label="Admin Distribusi" required>
-          <UInput
-            v-model="state.distributionAdmin"
-            type="text"
-            autocomplete="off"
+          <UCheckbox
+            v-model="state.companyCoordinatorDigitalSignature"
+            label="Gunakan TTD Digital"
           />
-        </UFormField>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <UFormField
+            name="distributionAdmin"
+            label="Admin Distribusi"
+            required
+          >
+            <UInput
+              v-model="state.distributionAdmin"
+              type="text"
+              autocomplete="off"
+              class="w-full"
+            />
+          </UFormField>
+
+          <UCheckbox
+            v-model="state.distributionAdminDigitalSignature"
+            label="Gunakan TTD Digital"
+          />
+        </div>
       </div>
 
       <USeparator />

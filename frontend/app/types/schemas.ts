@@ -195,7 +195,9 @@ export const marketingPOAdditionalSchema = z.object({
   }),
   signed: z.object({
     createdBy: z.string(),
-    approvedBy: z.string()
+    approvedBy: z.string(),
+    createdByDigitalSignature: z.boolean().optional(),
+    approvedByDigitalSignature: z.boolean().optional()
   })
 })
 
@@ -289,7 +291,9 @@ export const operationsDOAdditionalSchema = z.object({
 })
 export const operationsDOFooterSchema = z.object({
   companyCoordinator: z.string(),
+  companyCoordinatorDigitalSignature: z.boolean().optional(),
   distributionAdmin: z.string(),
+  distributionAdminDigitalSignature: z.boolean().optional(),
   receiver: z.string().optional(),
   driver: z.string().optional()
 })
@@ -369,7 +373,8 @@ export const financeInvoiceFooterSchema = z.object({
   }),
   signature: z.object({
     companyName: z.string(),
-    createdBy: z.string()
+    createdBy: z.string(),
+    digitalSignature: z.boolean().optional()
   })
 })
 

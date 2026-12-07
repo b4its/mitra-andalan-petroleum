@@ -128,9 +128,20 @@ const financeFooter = reactive<FinanceInvoiceFooterState>({
   },
   signature: {
     companyName: 'PT. Mitra Andalan Petroleum',
-    createdBy: `${user.value?.name || ''}`
+    createdBy: `${user.value?.name || ''}`,
+    digitalSignature: false
   }
 })
+
+watch(
+  user,
+  (u) => {
+    if (u?.name && !financeFooter.signature.createdBy) {
+      financeFooter.signature.createdBy = u.name
+    }
+  },
+  { immediate: true }
+)
 
 const purchaseOrders = ref(
   poCustomer.value.map((po) => {

@@ -178,9 +178,21 @@ const letterAdditional = reactive<MarketingPOAdditionalState>({
   },
   signed: {
     createdBy: user.value?.name || '',
-    approvedBy: 'Ahmad Fauzi'
+    approvedBy: 'Ahmad Fauzi',
+    createdByDigitalSignature: false,
+    approvedByDigitalSignature: false
   }
 })
+
+watch(
+  user,
+  (u) => {
+    if (u?.name && !letterAdditional.signed.createdBy) {
+      letterAdditional.signed.createdBy = u.name
+    }
+  },
+  { immediate: true }
+)
 
 const stepper = useTemplateRef('stepper')
 

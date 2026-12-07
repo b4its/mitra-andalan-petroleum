@@ -82,6 +82,7 @@ export interface InvoiceProduct {
 export interface Signature {
   companyName: string
   createdBy: string
+  digitalSignature?: boolean
 }
 
 export interface TermsAndCondition {

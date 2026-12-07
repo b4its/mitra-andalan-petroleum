@@ -96,6 +96,8 @@ export interface SelectedOfferingLetter {
 export interface Signed {
   createdBy: string
   approvedBy: string
+  createdByDigitalSignature?: boolean
+  approvedByDigitalSignature?: boolean
 }
 
 export interface OfferingLetterDetails {
