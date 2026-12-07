@@ -23,7 +23,7 @@ export function useAuth() {
     localStorage.setItem('auth', JSON.stringify(newUser))
     user.value = newUser
     const { syncFromLogin } = useRbac()
-    syncFromLogin(newUser.role, newUser.permissions)
+    syncFromLogin(newUser.role, newUser.permissions, newUser.id, newUser.allowed_roles)
   }
 
   function logout() {

@@ -64,12 +64,29 @@ export const FALLBACK_ROUTE_RULES: Array<{ prefix: string, exact?: boolean, feat
   { prefix: '/accounting/notifikasi', feature: 'accounting.notifications' },
 ]
 
+export function roleModules(role: string): string[] {
+  if (role === 'admin') return ['admin', 'master']
+  return [role]
+}
+
+export function normalizeAllowedRoles(role: string | null, allowedRoles?: string[]): string[] {
+  const set = new Set<string>()
+  if (role) set.add(role)
+  if (allowedRoles) {
+    for (const r of allowedRoles) {
+      if (r) set.add(r)
+    }
+  }
+  return Array.from(set)
+}
+
 export function evaluatePermission(
   role: string | null,
   permissions: Record<string, string[]>,
   loaded: boolean,
   featureKey: string,
   action: RbacActionKey = 'view',
+  allowedRoles?: string[],
 ): boolean {
   if (!role) return false
   if (role === 'admin') return true
@@ -77,8 +94,11 @@ export function evaluatePermission(
 
   const allowed = permissions[featureKey]
   if (!allowed) {
-    if (!loaded && featureKey.startsWith(`${role}.`)) {
-      return true
+    if (!loaded) {
+      const effectiveRoles = normalizeAllowedRoles(role, allowedRoles)
+      return effectiveRoles.some(r =>
+        roleModules(r).some(mod => featureKey.startsWith(`${mod}.`)),
+      )
     }
     return false
   }
@@ -132,6 +152,7 @@ export function evaluatePathAccess(
   permissions: Record<string, string[]>,
   loaded: boolean,
   catalog?: RbacCatalog | null,
+  allowedRoles?: string[],
 ): boolean {
   if (!role) return false
 
@@ -151,8 +172,81 @@ export function evaluatePathAccess(
 
   const features = matchFeaturesForPath(cleanPath, catalog)
   if (features.length === 0) {
-    return cleanPath.startsWith(`/${role}`)
+    const effectiveRoles = normalizeAllowedRoles(role, allowedRoles)
+    return effectiveRoles.some(r => cleanPath === `/${r}` || cleanPath.startsWith(`/${r}/`))
   }
 
-  return features.some(fk => evaluatePermission(role, permissions, loaded, fk, 'view'))
+  return features.some(fk => evaluatePermission(role, permissions, loaded, fk, 'view', allowedRoles))
+}
+
+export function firstAllowedPath(
+  role: string | null,
+  permissions: Record<string, string[]>,
+  loaded: boolean,
+  catalog?: RbacCatalog | null,
+  allowedRoles?: string[],
+): string {
+  if (!role) return '/login'
+  if (role === 'admin') return '/admin'
+
+  // 1. Cek dashboard role utama terlebih dahulu
+  if (evaluatePermission(role, permissions, loaded, `${role}.dashboard`, 'view', allowedRoles)) {
+    return `/${role}`
+  }
+
+  // 2. Cek dashboard untuk setiap role yang diizinkan (selain role utama)
+  if (allowedRoles?.length) {
+    for (const allowedRole of allowedRoles) {
+      if (!allowedRole || allowedRole === role) continue
+      if (evaluatePermission(role, permissions, loaded, `${allowedRole}.dashboard`, 'view', allowedRoles)) {
+        return `/${allowedRole}`
+      }
+    }
+  }
+
+  // 3. Cek nav_items pertama yang diizinkan di katalog
+  if (catalog?.features?.length) {
+    for (const feat of catalog.features) {
+      if (feat.admin_only) continue
+      if (
+        evaluatePermission(role, permissions, loaded, feat.key, 'view', allowedRoles)
+        && feat.nav_items.length > 0
+      ) {
+        return feat.nav_items[0]!.to
+      }
+    }
+  }
+
+  return `/${role}/profile`
+}
+
+export interface StoredRbacState {
+  userId?: string | null
+  role: string
+  allowedRoles?: string[]
+  permissions: Record<string, string[]>
+  catalog?: RbacCatalog | null
+}
+
+export function isSameRbacUser(
+  loadedUserId: string | null | undefined,
+  loadedRole: string | null | undefined,
+  currentUserId: string | null | undefined,
+  currentRole: string | null | undefined,
+): boolean {
+  if (!currentRole || loadedRole !== currentRole) return false
+  if (currentUserId) return loadedUserId === currentUserId
+  return !loadedUserId
+}
+
+export function selectStoredRbacState(
+  stored: StoredRbacState | null | undefined,
+  currentUserId: string | null | undefined,
+  currentRole: string | null | undefined,
+): StoredRbacState | null {
+  if (!stored || !stored.permissions || !currentRole) return null
+  if (!isSameRbacUser(stored.userId, stored.role, currentUserId, currentRole)) {
+    return null
+  }
+  return stored
 }

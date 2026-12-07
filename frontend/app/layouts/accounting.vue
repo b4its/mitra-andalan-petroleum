@@ -112,7 +112,7 @@ const links = computed<NavigationMenuItem[][]>(() => {
     ...item,
     onSelect: closeNav
   }))
-  if (extras.length && user.value?.role === 'accounting') {
+  if (extras.length) {
     items.push({
       label: 'Akses Lintas Role',
       icon: 'i-lucide-shield-check',

@@ -34,6 +34,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
   // Halaman RBAC khusus Administrator
   if (to.path === '/admin/rbac' || to.path.startsWith('/admin/rbac/')) {
     if (user.role !== 'admin') {
+      await fetchMyPermissions()
       return navigateTo(firstAllowedRoute())
     }
     return
@@ -43,6 +44,8 @@ export default defineNuxtRouteMiddleware(async (to) => {
   if (user.role === 'admin') return
 
   await fetchMyPermissions()
+
+  if (to.path === `/${user.role}/profile`) return
 
   if (!canAccessPath(to.path)) {
     const fallback = firstAllowedRoute()

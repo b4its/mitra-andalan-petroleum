@@ -40,6 +40,7 @@ export interface RbacFeatureMeta {
   description: string
   routes: string[]
   actions: RbacActionKey[]
+  default_roles?: Record<string, RbacActionKey[]>
   admin_only: boolean
   nav_items: RbacNavItem[]
 }
@@ -66,7 +67,40 @@ export interface RbacRolePermissionsResponse {
 }
 
 export interface RbacMeResponse {
+  user_id?: string | null
   role: string
+  allowed_roles: string[]
   permissions: Record<string, RbacActionKey[]>
   catalog: RbacCatalog
+}
+
+export interface RbacUserInfo {
+  id: string
+  name: string
+  email: string
+  role: string
+}
+
+export interface RbacUserSummary {
+  id: string
+  name: string
+  email: string
+  role: string
+  allowed_roles: string[]
+  locked: boolean
+  allowed_count: number
+  total_count: number
+}
+
+export interface RbacUsersListResponse {
+  catalog: RbacCatalog
+  items: RbacUserSummary[]
+  role_counts: Record<string, number>
+}
+
+export interface RbacUserPermissionsResponse {
+  user: RbacUserInfo
+  locked: boolean
+  allowed_roles: string[]
+  permissions: RbacRolePermissionMap
 }

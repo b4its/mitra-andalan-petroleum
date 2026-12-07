@@ -6,6 +6,7 @@ import type { Role } from '~/types'
 const toast = useToast()
 const router = useRouter()
 const { setUser } = useAuth()
+const { firstAllowedRoute, fetchMyPermissions } = useRbac()
 const { post, get } = useApi()
 
 interface Account {
@@ -69,6 +70,7 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
         role: string
         token: string
         logged_in_at: string
+        allowed_roles?: Role[]
         permissions?: Record<string, string[]>
       },
       {
@@ -88,8 +90,11 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
       role: result.role as Role,
       token: result.token,
       loggedInAt: result.logged_in_at,
+      allowed_roles: result.allowed_roles,
       permissions: result.permissions
     })
+
+    await fetchMyPermissions(true)
 
     toast.add({
       title: 'Berhasil Masuk',
@@ -98,7 +103,7 @@ async function onSubmit(event: FormSubmitEvent<Schema>) {
       color: 'success'
     })
 
-    router.push(`/${result.role}`)
+    router.push(firstAllowedRoute())
   } catch (err: unknown) {
     toast.add({
       title: 'Login Gagal',

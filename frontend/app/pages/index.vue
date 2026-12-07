@@ -1,11 +1,13 @@
 <script setup lang="ts">
 const { user, loadUser } = useAuth()
+const { fetchMyPermissions, firstAllowedRoute } = useRbac()
 
-onMounted(() => {
+onMounted(async () => {
   loadUser()
   // Cegah redirect ke `/undefined` bila role user tidak dikenal/korup.
   if (user.value?.role) {
-    navigateTo(`/${user.value.role}`)
+    await fetchMyPermissions()
+    navigateTo(firstAllowedRoute())
   } else {
     navigateTo('/login')
   }

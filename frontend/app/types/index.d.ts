@@ -15,6 +15,7 @@ export interface AuthUser {
   signature?: string;
   signatureCaption?: string;
   loggedInAt: string;
+  allowed_roles?: Role[];
   permissions?: Record<string, string[]>;
 }
 
