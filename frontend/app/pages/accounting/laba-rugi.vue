@@ -108,7 +108,7 @@ const revenueColumns = buildColumns("credit");
 const expenseColumns = buildColumns("debit");
 
 const tableUi = {
-  base: "table-fixed border-separate border-spacing-0",
+  base: "min-w-[640px] w-full border-separate border-spacing-0",
   thead: "[&>tr]:bg-elevated/50 [&>tr]:after:content-none",
   tbody: "[&>tr]:last:[&>td]:border-b-0",
   th: "first:rounded-l-lg last:rounded-r-lg border-y border-default first:border-l last:border-r",
@@ -157,9 +157,9 @@ definePageMeta({ layout: "accounting" });
           <UDashboardSidebarCollapse />
         </template>
         <template #title>
-          <div>
-            <p class="text-base font-semibold">Laporan Laba Rugi</p>
-            <p class="text-xs text-neutral-500 dark:text-neutral-400">
+          <div class="min-w-0">
+            <p class="text-base font-semibold truncate">Laporan Laba Rugi</p>
+            <p class="hidden sm:block text-xs text-neutral-500 dark:text-neutral-400 truncate">
               Pendapatan, beban, dan laba bersih periode terpilih
             </p>
           </div>
@@ -168,8 +168,8 @@ definePageMeta({ layout: "accounting" });
     </template>
 
     <template #body>
-      <div class="p-4 lg:p-6">
-        <section class="flex flex-col lg:gap-4">
+      <div class="p-4 lg:p-6 min-w-0">
+        <section class="flex flex-col gap-4 min-w-0">
           <UCard>
             <div class="flex flex-wrap items-end gap-3">
               <UInput
@@ -217,26 +217,26 @@ definePageMeta({ layout: "accounting" });
 
           <template v-else-if="report">
             <!-- Highlight Cards -->
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              <UCard color="success" variant="subtle">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <UCard color="success" variant="subtle" class="min-w-0">
                 <p class="text-sm text-neutral-500 dark:text-neutral-400">Total Pendapatan</p>
                 <p class="text-2xl font-bold">
                   <CurrencyText :value="report.total_revenue" size="lg" />
                 </p>
               </UCard>
-              <UCard color="error" variant="subtle">
+              <UCard color="error" variant="subtle" class="min-w-0">
                 <p class="text-sm text-neutral-500 dark:text-neutral-400">Total Beban</p>
                 <p class="text-2xl font-bold">
                   <CurrencyText :value="report.total_expenses" size="lg" />
                 </p>
               </UCard>
-              <UCard :color="isProfitable ? 'primary' : 'error'" variant="subtle">
+              <UCard :color="isProfitable ? 'primary' : 'error'" variant="subtle" class="min-w-0">
                 <p class="text-sm text-neutral-500 dark:text-neutral-400">Laba Bersih</p>
                 <p class="text-2xl font-bold">
                   <CurrencyText :value="report.net_income" size="lg" />
                 </p>
               </UCard>
-              <UCard color="info" variant="subtle">
+              <UCard color="info" variant="subtle" class="min-w-0">
                 <p class="text-sm text-neutral-500 dark:text-neutral-400">Margin Laba</p>
                 <p class="text-2xl font-bold">{{ report.profit_margin.toFixed(2) }}%</p>
               </UCard>
@@ -273,14 +273,16 @@ definePageMeta({ layout: "accounting" });
             <!-- Pendapatan -->
             <UCard>
               <template #header>
-                <div class="flex items-center justify-between">
+                <div class="flex flex-wrap items-center justify-between gap-2">
                   <span class="font-semibold text-success">Pendapatan</span>
                   <span class="font-bold text-lg">
                     <CurrencyText :value="report.revenue.total" size="md" />
                   </span>
                 </div>
               </template>
-              <UTable :data="filterAccounts(report.revenue.accounts)" :columns="revenueColumns" :ui="tableUi" />
+              <div class="overflow-x-auto">
+                <UTable :data="filterAccounts(report.revenue.accounts)" :columns="revenueColumns" :ui="tableUi" />
+              </div>
               <p
                 v-if="!report.revenue.accounts.length"
                 class="py-6 text-center text-sm text-neutral-500"
@@ -292,14 +294,16 @@ definePageMeta({ layout: "accounting" });
             <!-- Beban -->
             <UCard>
               <template #header>
-                <div class="flex items-center justify-between">
+                <div class="flex flex-wrap items-center justify-between gap-2">
                   <span class="font-semibold text-error">Beban</span>
                   <span class="font-bold text-lg">
                     <CurrencyText :value="report.expenses.total" size="md" />
                   </span>
                 </div>
               </template>
-              <UTable :data="filterAccounts(report.expenses.accounts)" :columns="expenseColumns" :ui="tableUi" />
+              <div class="overflow-x-auto">
+                <UTable :data="filterAccounts(report.expenses.accounts)" :columns="expenseColumns" :ui="tableUi" />
+              </div>
               <p
                 v-if="!report.expenses.accounts.length"
                 class="py-6 text-center text-sm text-neutral-500"
@@ -314,34 +318,34 @@ definePageMeta({ layout: "accounting" });
                 <span class="font-semibold">Ringkasan Laba Rugi</span>
               </template>
               <div class="flex flex-col divide-y divide-default text-sm">
-                <div class="flex items-center justify-between py-3">
+                <div class="flex items-center justify-between gap-2 py-3">
                   <span class="text-muted">Total Pendapatan</span>
-                  <span class="font-semibold text-success">
+                  <span class="font-semibold text-success shrink-0">
                     <CurrencyText :value="report.total_revenue" size="sm" />
                   </span>
                 </div>
-                <div class="flex items-center justify-between py-3">
+                <div class="flex items-center justify-between gap-2 py-3">
                   <span class="text-muted">Total Beban</span>
-                  <span class="font-semibold text-error">
+                  <span class="font-semibold text-error shrink-0">
                     (<CurrencyText :value="report.total_expenses" size="sm" />)
                   </span>
                 </div>
-                <div class="flex items-center justify-between py-3">
+                <div class="flex items-center justify-between gap-2 py-3">
                   <span class="font-semibold">Laba Kotor</span>
-                  <span class="font-bold">
+                  <span class="font-bold shrink-0">
                     <CurrencyText :value="report.gross_profit" size="sm" />
                   </span>
                 </div>
-                <div class="flex items-center justify-between py-3">
+                <div class="flex items-center justify-between gap-2 py-3">
                   <span class="font-semibold">Laba Operasi</span>
-                  <span class="font-bold">
+                  <span class="font-bold shrink-0">
                     <CurrencyText :value="report.operating_profit" size="sm" />
                   </span>
                 </div>
-                <div class="flex items-center justify-between py-3">
+                <div class="flex items-center justify-between gap-2 py-3">
                   <span class="text-base font-bold">Laba Bersih</span>
                   <span
-                    class="text-base font-bold"
+                    class="text-base font-bold shrink-0"
                     :class="isProfitable ? 'text-success' : 'text-error'"
                   >
                     <CurrencyText :value="report.net_income" size="md" />

@@ -167,7 +167,7 @@ async function onSubmit() {
 </script>
 
 <template>
-  <UModal v-model:open="modalOpen">
+  <UModal v-model:open="modalOpen" :ui="{ content: 'w-[calc(100vw-2rem)] sm:max-w-lg' }">
     <template #title>
       <h3 class="font-semibold">
         {{ isIncome ? 'Tambah Pemasukan' : 'Tambah Pengeluaran' }}
@@ -230,7 +230,7 @@ async function onSubmit() {
     </template>
 
     <template #footer>
-      <div class="flex justify-between items-center gap-2">
+      <div class="flex flex-wrap justify-between items-center gap-2 w-full">
         <UButton :loading="loading" icon="i-lucide-save" @click="onSubmit">
           Simpan
         </UButton>

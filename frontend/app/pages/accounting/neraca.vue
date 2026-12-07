@@ -66,9 +66,9 @@ definePageMeta({ layout: "accounting" });
           <UDashboardSidebarCollapse />
         </template>
         <template #title>
-          <div>
-            <p class="text-base font-semibold">Neraca (Balance Sheet)</p>
-            <p class="text-xs text-neutral-500 dark:text-neutral-400">
+          <div class="min-w-0">
+            <p class="text-base font-semibold truncate">Neraca (Balance Sheet)</p>
+            <p class="hidden sm:block text-xs text-neutral-500 dark:text-neutral-400 truncate">
               Laporan posisi keuangan: Aset, Kewajiban, dan Ekuitas
             </p>
           </div>
@@ -77,8 +77,8 @@ definePageMeta({ layout: "accounting" });
     </template>
 
     <template #body>
-      <div class="p-4 lg:p-6">
-        <section class="flex flex-col lg:gap-4">
+      <div class="p-4 lg:p-6 min-w-0">
+        <section class="flex flex-col gap-4 min-w-0">
           <UCard>
             <div class="flex flex-wrap items-end gap-3">
               <UInput
@@ -126,9 +126,9 @@ definePageMeta({ layout: "accounting" });
 
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
               <!-- Aset -->
-              <UCard>
+              <UCard class="min-w-0">
                 <template #header>
-                  <div class="flex items-center justify-between">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
                     <span class="font-semibold text-info">Aset</span>
                     <span class="font-bold text-lg">{{
                       formatCurrency(neraca.assets.total)
@@ -139,12 +139,12 @@ definePageMeta({ layout: "accounting" });
                   <div
                     v-for="acc in filterAccounts(neraca.assets.accounts)"
                     :key="acc.account_id"
-                    class="flex items-center justify-between py-2 text-sm"
+                    class="flex items-center justify-between gap-2 py-2 text-sm"
                   >
-                    <span class="text-neutral-500 dark:text-neutral-400"
+                    <span class="text-neutral-500 dark:text-neutral-400 min-w-0 truncate"
                       >{{ acc.account_code }} - {{ acc.account_name }}</span
                     >
-                    <span class="font-medium">{{
+                    <span class="font-medium shrink-0">{{
                       formatCurrency(acc.balance)
                     }}</span>
                   </div>
@@ -158,9 +158,9 @@ definePageMeta({ layout: "accounting" });
               </UCard>
 
               <!-- Kewajiban -->
-              <UCard>
+              <UCard class="min-w-0">
                 <template #header>
-                  <div class="flex items-center justify-between">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
                     <span class="font-semibold text-warning">Kewajiban</span>
                     <span class="font-bold text-lg">{{
                       formatCurrency(neraca.liabilities.total)
@@ -171,12 +171,12 @@ definePageMeta({ layout: "accounting" });
                   <div
                     v-for="acc in filterAccounts(neraca.liabilities.accounts)"
                     :key="acc.account_id"
-                    class="flex items-center justify-between py-2 text-sm"
+                    class="flex items-center justify-between gap-2 py-2 text-sm"
                   >
-                    <span class="text-neutral-500 dark:text-neutral-400"
+                    <span class="text-neutral-500 dark:text-neutral-400 min-w-0 truncate"
                       >{{ acc.account_code }} - {{ acc.account_name }}</span
                     >
-                    <span class="font-medium">{{
+                    <span class="font-medium shrink-0">{{
                       formatCurrency(acc.balance)
                     }}</span>
                   </div>
@@ -190,9 +190,9 @@ definePageMeta({ layout: "accounting" });
               </UCard>
 
               <!-- Ekuitas -->
-              <UCard>
+              <UCard class="min-w-0">
                 <template #header>
-                  <div class="flex items-center justify-between">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
                     <span class="font-semibold text-primary">Ekuitas</span>
                     <span class="font-bold text-lg">{{
                       formatCurrency(neraca.equity.total)
@@ -203,12 +203,12 @@ definePageMeta({ layout: "accounting" });
                   <div
                     v-for="acc in filterAccounts(neraca.equity.accounts)"
                     :key="acc.account_id"
-                    class="flex items-center justify-between py-2 text-sm"
+                    class="flex items-center justify-between gap-2 py-2 text-sm"
                   >
-                    <span class="text-neutral-500 dark:text-neutral-400"
+                    <span class="text-neutral-500 dark:text-neutral-400 min-w-0 truncate"
                       >{{ acc.account_code }} - {{ acc.account_name }}</span
                     >
-                    <span class="font-medium">{{
+                    <span class="font-medium shrink-0">{{
                       formatCurrency(acc.balance)
                     }}</span>
                   </div>
@@ -224,7 +224,7 @@ definePageMeta({ layout: "accounting" });
 
             <!-- Summary -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <UCard color="info" variant="subtle">
+              <UCard color="info" variant="subtle" class="min-w-0">
                 <p class="text-sm text-neutral-500 dark:text-neutral-400">
                   Total Aset
                 </p>
@@ -232,7 +232,7 @@ definePageMeta({ layout: "accounting" });
                   <CurrencyText :value="neraca.total_assets" size="lg" />
                 </p>
               </UCard>
-              <UCard color="warning" variant="subtle">
+              <UCard color="warning" variant="subtle" class="min-w-0">
                 <p class="text-sm text-neutral-500 dark:text-neutral-400">
                   Total Kewajiban
                 </p>
@@ -240,7 +240,7 @@ definePageMeta({ layout: "accounting" });
                   <CurrencyText :value="neraca.total_liabilities" size="lg" />
                 </p>
               </UCard>
-              <UCard color="primary" variant="subtle">
+              <UCard color="primary" variant="subtle" class="min-w-0">
                 <p class="text-sm text-neutral-500 dark:text-neutral-400">
                   Total Ekuitas
                 </p>

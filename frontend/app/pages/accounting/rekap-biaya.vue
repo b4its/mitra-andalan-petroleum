@@ -96,9 +96,9 @@ definePageMeta({ layout: "accounting" });
           <UDashboardSidebarCollapse />
         </template>
         <template #title>
-          <div>
-            <p class="text-base font-semibold">Rekap Biaya</p>
-            <p class="text-xs text-neutral-500 dark:text-neutral-400">
+          <div class="min-w-0">
+            <p class="text-base font-semibold truncate">Rekap Biaya</p>
+            <p class="hidden sm:block text-xs text-neutral-500 dark:text-neutral-400 truncate">
               Seluruh biaya (expense) yang dikelompokkan per akun
             </p>
           </div>
@@ -107,8 +107,8 @@ definePageMeta({ layout: "accounting" });
     </template>
 
     <template #body>
-      <div class="p-4 lg:p-6">
-        <section class="flex flex-col lg:gap-4">
+      <div class="p-4 lg:p-6 min-w-0">
+        <section class="flex flex-col gap-4 min-w-0">
           <UCard>
             <div class="flex flex-col gap-3">
               <div class="flex flex-wrap items-end gap-3">
@@ -164,7 +164,7 @@ definePageMeta({ layout: "accounting" });
           </div>
           <template v-else-if="data">
             <UCard color="error" variant="subtle">
-              <div class="flex items-center justify-between">
+              <div class="flex flex-wrap items-center justify-between gap-2">
                 <span class="text-sm text-neutral-500 dark:text-neutral-400"
                   >Total Biaya</span
                 >
@@ -175,27 +175,27 @@ definePageMeta({ layout: "accounting" });
             </UCard>
 
             <div class="flex flex-col gap-3">
-              <UCard v-for="group in filteredGroups" :key="group.account_code">
+              <UCard v-for="group in filteredGroups" :key="group.account_code" class="min-w-0">
                 <template #header>
                   <button
-                    class="flex items-center justify-between w-full text-left"
+                    class="flex items-center justify-between gap-2 w-full text-left"
                     @click="toggleGroup(group.account_code)"
                   >
-                    <div class="flex items-center gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
                       <UIcon
                         :name="
                           expandedGroups.has(group.account_code)
                             ? 'i-lucide-chevron-down'
                             : 'i-lucide-chevron-right'
                         "
-                        class="size-4 text-muted"
+                        class="size-4 shrink-0 text-muted"
                       />
-                      <span class="font-medium"
+                      <span class="font-medium truncate"
                         >{{ group.account_code }} ·
                         {{ group.account_name }}</span
                       >
                     </div>
-                    <span class="font-bold text-error">{{
+                    <span class="font-bold text-error shrink-0">{{
                       formatCurrency(group.total)
                     }}</span>
                   </button>
@@ -206,10 +206,10 @@ definePageMeta({ layout: "accounting" });
                     <div
                       v-for="item in group.items"
                       :key="item.id"
-                      class="flex items-center justify-between py-2 text-sm"
+                      class="flex items-center justify-between gap-2 py-2 text-sm"
                     >
                       <div class="min-w-0">
-                        <p class="truncate max-w-96">
+                        <p class="truncate">
                           {{ item.description }}
                         </p>
                         <p

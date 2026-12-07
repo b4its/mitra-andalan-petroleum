@@ -298,9 +298,9 @@ definePageMeta({ layout: "accounting" });
           <UDashboardSidebarCollapse />
         </template>
         <template #title>
-          <div>
-            <p class="text-base font-semibold">Jurnal Umum</p>
-            <p class="text-xs text-neutral-500 dark:text-neutral-400">
+          <div class="min-w-0">
+            <p class="text-base font-semibold truncate">Jurnal Umum</p>
+            <p class="hidden sm:block text-xs text-neutral-500 dark:text-neutral-400 truncate">
               Catatan transaksi keuangan (debit & kredit)
             </p>
           </div>
@@ -309,8 +309,8 @@ definePageMeta({ layout: "accounting" });
     </template>
 
     <template #body>
-      <div class="p-4 lg:p-6">
-        <section class="flex flex-col lg:gap-4">
+      <div class="p-4 lg:p-6 min-w-0">
+        <section class="flex flex-col gap-4 min-w-0">
           <div class="flex flex-col gap-3">
             <div class="flex flex-wrap items-end gap-3">
               <UInput
@@ -377,33 +377,34 @@ definePageMeta({ layout: "accounting" });
             <div v-if="pendingJournals" class="divide-y divide-default">
               <USkeleton v-for="i in 5" :key="i" class="my-3 h-12 rounded-lg" />
             </div>
-            <UTable
-              v-else
-              :data="pagedJournals"
-              :columns="columns"
-              :ui="{
-                base: 'table-fixed border-separate border-spacing-0',
-                thead: '[&>tr]:bg-elevated/50 [&>tr]:after:content-none',
-                tbody: '[&>tr]:last:[&>td]:border-b-0',
-                th: 'first:rounded-l-lg last:rounded-r-lg border-y border-default first:border-l last:border-r',
-                td: 'border-b border-default',
-              }"
-            >
-              <template #actions-cell="{ row }">
-                <UButton
-                  icon="i-lucide-eye"
-                  size="sm"
-                  color="neutral"
-                  variant="ghost"
-                  @click="openDetail(row.original.id)"
-                >
-                  Detail
-                </UButton>
-              </template>
-            </UTable>
+            <div v-else class="overflow-x-auto">
+              <UTable
+                :data="pagedJournals"
+                :columns="columns"
+                :ui="{
+                  base: 'min-w-[640px] w-full border-separate border-spacing-0',
+                  thead: '[&>tr]:bg-elevated/50 [&>tr]:after:content-none',
+                  tbody: '[&>tr]:last:[&>td]:border-b-0',
+                  th: 'first:rounded-l-lg last:rounded-r-lg border-y border-default first:border-l last:border-r',
+                  td: 'border-b border-default',
+                }"
+              >
+                <template #actions-cell="{ row }">
+                  <UButton
+                    icon="i-lucide-eye"
+                    size="sm"
+                    color="neutral"
+                    variant="ghost"
+                    @click="openDetail(row.original.id)"
+                  >
+                    Detail
+                  </UButton>
+                </template>
+              </UTable>
+            </div>
             <div
               v-if="journals.length > PAGE_SIZE"
-              class="flex justify-end border-t border-default pt-4 px-4"
+              class="flex flex-wrap justify-end border-t border-default pt-4 px-4"
             >
               <UPagination
                 v-model="page"
@@ -413,7 +414,7 @@ definePageMeta({ layout: "accounting" });
             </div>
           </UCard>
 
-          <UModal v-model:open="modalOpen" :ui="{ content: 'max-w-3xl' }">
+          <UModal v-model:open="modalOpen" :ui="{ content: 'w-[calc(100vw-2rem)] sm:max-w-3xl' }">
             <template #title>
               <h3 class="font-semibold">Buat Jurnal Umum</h3>
             </template>
@@ -452,11 +453,11 @@ definePageMeta({ layout: "accounting" });
                     </UButton>
                   </div>
 
-                  <div class="flex flex-col gap-2">
+                  <div class="flex flex-col gap-3">
                     <div
                       v-for="(line, index) in form.lines"
                       :key="index"
-                      class="flex flex-wrap items-center gap-2"
+                      class="flex flex-wrap items-center gap-2 rounded-lg border border-default p-2 sm:border-0 sm:p-0"
                     >
                       <USelect
                         v-if="!pendingAccounts"
@@ -466,7 +467,7 @@ definePageMeta({ layout: "accounting" });
                         placeholder="Pilih akun"
                         class="w-full sm:w-56"
                       />
-                      <USkeleton v-else class="h-10 w-56 rounded-lg" />
+                      <USkeleton v-else class="h-10 w-full sm:w-56 rounded-lg" />
                       <UInput
                         v-model="line.description"
                         placeholder="Keterangan"
@@ -476,13 +477,13 @@ definePageMeta({ layout: "accounting" });
                         v-model.number="line.debit"
                         type="number"
                         placeholder="Debit"
-                        class="w-28"
+                        class="flex-1 min-w-[100px] sm:flex-none sm:w-28"
                       />
                       <UInput
                         v-model.number="line.credit"
                         type="number"
                         placeholder="Kredit"
-                        class="w-28"
+                        class="flex-1 min-w-[100px] sm:flex-none sm:w-28"
                       />
                       <UButton
                         icon="i-lucide-trash"
@@ -536,6 +537,7 @@ definePageMeta({ layout: "accounting" });
 
           <UModal
             :open="detailId !== null"
+            :ui="{ content: 'w-[calc(100vw-2rem)] sm:max-w-2xl' }"
             @update:open="
               (value: boolean) => {
                 if (!value) detailId = null;
@@ -568,25 +570,35 @@ definePageMeta({ layout: "accounting" });
                   </p>
                 </div>
 
-                <UTable
-                  :data="journals.find((j) => j.id === detailId)?.lines ?? []"
-                  :columns="[
-                    { accessorKey: 'account_code', header: 'Akun' },
-                    { accessorKey: 'description', header: 'Keterangan' },
-                    {
-                      accessorKey: 'debit',
-                      header: 'Debit',
-                      cell: ({ row }) =>
-                        formatCurrency(row.getValue('debit') || 0),
-                    },
-                    {
-                      accessorKey: 'credit',
-                      header: 'Kredit',
-                      cell: ({ row }) =>
-                        formatCurrency(row.getValue('credit') || 0),
-                    },
-                  ]"
-                />
+                <div class="overflow-x-auto">
+                  <UTable
+                    :data="journals.find((j) => j.id === detailId)?.lines ?? []"
+                    :columns="[
+                      { accessorKey: 'account_code', header: 'Akun' },
+                      { accessorKey: 'description', header: 'Keterangan' },
+                      {
+                        accessorKey: 'debit',
+                        header: 'Debit',
+                        cell: ({ row }) =>
+                          formatCurrency(row.getValue('debit') || 0),
+                      },
+                      {
+                        accessorKey: 'credit',
+                        header: 'Kredit',
+                        cell: ({ row }) =>
+                          formatCurrency(row.getValue('credit') || 0),
+                      },
+                    ]"
+                  />
+                </div>
+              </div>
+            </template>
+
+            <template #footer>
+              <div class="flex justify-end w-full">
+                <UButton color="neutral" variant="ghost" @click="closeDetail">
+                  Tutup
+                </UButton>
               </div>
             </template>
           </UModal>

@@ -110,9 +110,9 @@ definePageMeta({ layout: "accounting" });
           <UDashboardSidebarCollapse />
         </template>
         <template #title>
-          <div>
-            <p class="text-base font-semibold">Rekap Arus Kas (Cashflow)</p>
-            <p class="text-xs text-neutral-500 dark:text-neutral-400">
+          <div class="min-w-0">
+            <p class="text-base font-semibold truncate">Rekap Arus Kas (Cashflow)</p>
+            <p class="hidden sm:block text-xs text-neutral-500 dark:text-neutral-400 truncate">
               Laporan arus kas: operasi, investasi, dan pendanaan
             </p>
           </div>
@@ -121,8 +121,8 @@ definePageMeta({ layout: "accounting" });
     </template>
 
     <template #body>
-      <div class="p-4 lg:p-6">
-        <section class="flex flex-col lg:gap-4">
+      <div class="p-4 lg:p-6 min-w-0">
+        <section class="flex flex-col gap-4 min-w-0">
           <UCard>
             <div class="flex flex-wrap items-end gap-3">
               <UInput
@@ -152,7 +152,7 @@ definePageMeta({ layout: "accounting" });
           <template v-else-if="cashflow">
             <!-- Summary Cards -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <UCard color="neutral" variant="subtle">
+              <UCard color="neutral" variant="subtle" class="min-w-0">
                 <p class="text-sm text-neutral-500 dark:text-neutral-400">
                   Saldo Awal
                 </p>
@@ -160,7 +160,7 @@ definePageMeta({ layout: "accounting" });
                   <CurrencyText :value="cashflow.opening_balance" size="lg" />
                 </p>
               </UCard>
-              <UCard color="success" variant="subtle">
+              <UCard color="success" variant="subtle" class="min-w-0">
                 <p class="text-sm text-neutral-500 dark:text-neutral-400">
                   Arus Kas Bersih
                 </p>
@@ -173,7 +173,7 @@ definePageMeta({ layout: "accounting" });
                   <CurrencyText :value="cashflow.net_cashflow" size="lg" />
                 </p>
               </UCard>
-              <UCard color="primary" variant="subtle">
+              <UCard color="primary" variant="subtle" class="min-w-0">
                 <p class="text-sm text-neutral-500 dark:text-neutral-400">
                   Saldo Akhir
                 </p>
@@ -181,7 +181,7 @@ definePageMeta({ layout: "accounting" });
                   <CurrencyText :value="cashflow.closing_balance" size="lg" />
                 </p>
               </UCard>
-              <UCard color="info" variant="subtle">
+              <UCard color="info" variant="subtle" class="min-w-0">
                 <p class="text-sm text-neutral-500 dark:text-neutral-400">
                   Arus Kas Operasi
                 </p>
@@ -201,7 +201,7 @@ definePageMeta({ layout: "accounting" });
             <!-- Operating Cashflow -->
             <UCard>
               <template #header>
-                <div class="flex items-center justify-between">
+                <div class="flex flex-wrap items-center justify-between gap-2">
                   <span class="font-semibold">Arus Kas Operasi</span>
                   <span
                     class="font-bold text-lg"
@@ -215,20 +215,22 @@ definePageMeta({ layout: "accounting" });
                   </span>
                 </div>
               </template>
-              <UTable
-                :data="pagedData"
-                :columns="columns"
-                :ui="{
-                  base: 'table-fixed border-separate border-spacing-0',
-                  thead: '[&>tr]:bg-elevated/50 [&>tr]:after:content-none',
-                  tbody: '[&>tr]:last:[&>td]:border-b-0',
-                  th: 'first:rounded-l-lg last:rounded-r-lg border-y border-default first:border-l last:border-r',
-                  td: 'border-b border-default',
-                }"
-              />
+              <div class="overflow-x-auto">
+                <UTable
+                  :data="pagedData"
+                  :columns="columns"
+                  :ui="{
+                    base: 'min-w-[640px] w-full border-separate border-spacing-0',
+                    thead: '[&>tr]:bg-elevated/50 [&>tr]:after:content-none',
+                    tbody: '[&>tr]:last:[&>td]:border-b-0',
+                    th: 'first:rounded-l-lg last:rounded-r-lg border-y border-default first:border-l last:border-r',
+                    td: 'border-b border-default',
+                  }"
+                />
+              </div>
               <div
                 v-if="filteredOperating.length > PAGE_SIZE"
-                class="flex justify-end border-t border-default pt-4 px-4"
+                class="flex flex-wrap justify-end border-t border-default pt-4 px-4"
               >
                 <UPagination
                   v-model="page"
@@ -246,9 +248,9 @@ definePageMeta({ layout: "accounting" });
 
             <!-- Investing & Financing -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              <UCard>
+              <UCard class="min-w-0">
                 <template #header>
-                  <div class="flex items-center justify-between">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
                     <span class="font-semibold">Arus Kas Investasi</span>
                     <span class="font-bold text-lg">
                       <CurrencyText :value="cashflow.investing.total" size="md" />
@@ -259,9 +261,9 @@ definePageMeta({ layout: "accounting" });
                   Belum ada data arus kas investasi
                 </p>
               </UCard>
-              <UCard>
+              <UCard class="min-w-0">
                 <template #header>
-                  <div class="flex items-center justify-between">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
                     <span class="font-semibold">Arus Kas Pendanaan</span>
                     <span class="font-bold text-lg">
                       <CurrencyText :value="cashflow.financing.total" size="md" />

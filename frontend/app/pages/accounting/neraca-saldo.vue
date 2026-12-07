@@ -93,7 +93,7 @@ const columns: TableColumn<AccountingTrialBalanceRow>[] = [
 ];
 
 const tableUi = {
-  base: "table-fixed border-separate border-spacing-0",
+  base: "min-w-[640px] w-full border-separate border-spacing-0",
   thead: "[&>tr]:bg-elevated/50 [&>tr]:after:content-none",
   tbody: "[&>tr]:last:[&>td]:border-b-0",
   th: "first:rounded-l-lg last:rounded-r-lg border-y border-default first:border-l last:border-r",
@@ -132,9 +132,9 @@ definePageMeta({ layout: "accounting" });
           <UDashboardSidebarCollapse />
         </template>
         <template #title>
-          <div>
-            <p class="text-base font-semibold">Neraca Saldo (Trial Balance)</p>
-            <p class="text-xs text-neutral-500 dark:text-neutral-400">
+          <div class="min-w-0">
+            <p class="text-base font-semibold truncate">Neraca Saldo (Trial Balance)</p>
+            <p class="hidden sm:block text-xs text-neutral-500 dark:text-neutral-400 truncate">
               Saldo debit/kredit seluruh akun aktif
             </p>
           </div>
@@ -143,8 +143,8 @@ definePageMeta({ layout: "accounting" });
     </template>
 
     <template #body>
-      <div class="p-4 lg:p-6">
-        <section class="flex flex-col lg:gap-4">
+      <div class="p-4 lg:p-6 min-w-0">
+        <section class="flex flex-col gap-4 min-w-0">
           <UCard>
             <div class="flex flex-wrap items-end gap-3">
               <UInput
@@ -206,19 +206,19 @@ definePageMeta({ layout: "accounting" });
             </UCard>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <UCard color="info" variant="subtle">
+              <UCard color="info" variant="subtle" class="min-w-0">
                 <p class="text-sm text-neutral-500 dark:text-neutral-400">Total Debit</p>
                 <p class="text-2xl font-bold">
                   <CurrencyText :value="trial.total_debit" size="lg" />
                 </p>
               </UCard>
-              <UCard color="warning" variant="subtle">
+              <UCard color="warning" variant="subtle" class="min-w-0">
                 <p class="text-sm text-neutral-500 dark:text-neutral-400">Total Kredit</p>
                 <p class="text-2xl font-bold">
                   <CurrencyText :value="trial.total_credit" size="lg" />
                 </p>
               </UCard>
-              <UCard color="primary" variant="subtle">
+              <UCard color="primary" variant="subtle" class="min-w-0">
                 <p class="text-sm text-neutral-500 dark:text-neutral-400">Jumlah Akun</p>
                 <p class="text-2xl font-bold">{{ trial.rows.length }}</p>
               </UCard>
@@ -228,7 +228,9 @@ definePageMeta({ layout: "accounting" });
               <template #header>
                 <span class="font-semibold">Rincian Saldo per Akun</span>
               </template>
-              <UTable :data="filtered" :columns="columns" :ui="tableUi" />
+              <div class="overflow-x-auto">
+                <UTable :data="filtered" :columns="columns" :ui="tableUi" />
+              </div>
               <p
                 v-if="!filtered.length"
                 class="py-6 text-center text-sm text-neutral-500"

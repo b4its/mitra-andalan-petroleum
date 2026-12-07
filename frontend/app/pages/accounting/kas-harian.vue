@@ -159,19 +159,27 @@ definePageMeta({ layout: "accounting" });
           <UDashboardSidebarCollapse />
         </template>
         <template #title>
-          <div>
-            <p class="text-base font-semibold">Kas Harian</p>
-            <p class="text-xs text-neutral-500 dark:text-neutral-400">
+          <div class="min-w-0">
+            <p class="text-base font-semibold truncate">Kas Harian</p>
+            <p class="hidden sm:block text-xs text-neutral-500 dark:text-neutral-400 truncate">
               Mutasi kas/bank harian dengan saldo berjalan
             </p>
           </div>
+        </template>
+        <template #right>
+          <UButton
+            icon="i-lucide-refresh-cw"
+            color="neutral"
+            variant="ghost"
+            @click="refresh()"
+          />
         </template>
       </UDashboardNavbar>
     </template>
 
     <template #body>
-      <div class="p-4 lg:p-6">
-        <section class="flex flex-col lg:gap-4">
+      <div class="p-4 lg:p-6 min-w-0">
+        <section class="flex flex-col gap-4 min-w-0">
           <UCard>
             <div class="flex flex-col gap-3">
               <div class="flex flex-wrap items-end gap-3">
@@ -240,7 +248,7 @@ definePageMeta({ layout: "accounting" });
           <template v-else-if="data">
             <!-- Summary Cards -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <UCard color="neutral" variant="subtle">
+              <UCard color="neutral" variant="subtle" class="min-w-0">
                 <p class="text-sm text-neutral-500 dark:text-neutral-400">
                   Saldo Awal
                 </p>
@@ -248,7 +256,7 @@ definePageMeta({ layout: "accounting" });
                   <CurrencyText :value="data.opening_balance" size="lg" />
                 </p>
               </UCard>
-              <UCard color="success" variant="subtle">
+              <UCard color="success" variant="subtle" class="min-w-0">
                 <p class="text-sm text-neutral-500 dark:text-neutral-400">
                   Total Masuk
                 </p>
@@ -256,7 +264,7 @@ definePageMeta({ layout: "accounting" });
                   <CurrencyText :value="data.total_debit" size="lg" />
                 </p>
               </UCard>
-              <UCard color="error" variant="subtle">
+              <UCard color="error" variant="subtle" class="min-w-0">
                 <p class="text-sm text-neutral-500 dark:text-neutral-400">
                   Total Keluar
                 </p>
@@ -264,7 +272,7 @@ definePageMeta({ layout: "accounting" });
                   <CurrencyText :value="data.total_credit" size="lg" />
                 </p>
               </UCard>
-              <UCard color="primary" variant="subtle">
+              <UCard color="primary" variant="subtle" class="min-w-0">
                 <p class="text-sm text-neutral-500 dark:text-neutral-400">
                   Saldo Akhir
                 </p>
@@ -275,20 +283,22 @@ definePageMeta({ layout: "accounting" });
             </div>
 
             <UCard>
-              <UTable
-                :data="pagedData"
-                :columns="columns"
-                :ui="{
-                  base: 'table-fixed border-separate border-spacing-0',
-                  thead: '[&>tr]:bg-elevated/50 [&>tr]:after:content-none',
-                  tbody: '[&>tr]:last:[&>td]:border-b-0',
-                  th: 'first:rounded-l-lg last:rounded-r-lg border-y border-default first:border-l last:border-r',
-                  td: 'border-b border-default',
-                }"
-              />
+              <div class="overflow-x-auto">
+                <UTable
+                  :data="pagedData"
+                  :columns="columns"
+                  :ui="{
+                    base: 'min-w-[680px] w-full border-separate border-spacing-0',
+                    thead: '[&>tr]:bg-elevated/50 [&>tr]:after:content-none',
+                    tbody: '[&>tr]:last:[&>td]:border-b-0',
+                    th: 'first:rounded-l-lg last:rounded-r-lg border-y border-default first:border-l last:border-r',
+                    td: 'border-b border-default',
+                  }"
+                />
+              </div>
               <div
                 v-if="filteredData.length > PAGE_SIZE"
-                class="flex justify-end border-t border-default pt-4 px-4"
+                class="flex flex-wrap justify-end border-t border-default pt-4 px-4"
               >
                 <UPagination
                   v-model="page"

@@ -173,9 +173,9 @@ definePageMeta({ layout: "accounting" });
           <UDashboardSidebarCollapse />
         </template>
         <template #title>
-          <div>
-            <p class="text-base font-semibold">Rekap Monitoring</p>
-            <p class="text-xs text-neutral-500 dark:text-neutral-400">
+          <div class="min-w-0">
+            <p class="text-base font-semibold truncate">Rekap Monitoring</p>
+            <p class="hidden sm:block text-xs text-neutral-500 dark:text-neutral-400 truncate">
               Monitoring pendapatan, biaya, dan margin per bulan
             </p>
           </div>
@@ -184,8 +184,8 @@ definePageMeta({ layout: "accounting" });
     </template>
 
     <template #body>
-      <div class="p-4 lg:p-6">
-        <section class="flex flex-col lg:gap-4">
+      <div class="p-4 lg:p-6 min-w-0">
+        <section class="flex flex-col gap-4 min-w-0">
           <UCard>
             <div class="flex flex-col gap-3">
               <div class="flex flex-wrap items-end gap-3">
@@ -244,7 +244,7 @@ definePageMeta({ layout: "accounting" });
           <template v-else-if="data && data.rows.length">
             <!-- Summary Cards -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <UCard color="success" variant="subtle">
+              <UCard color="success" variant="subtle" class="min-w-0">
                 <p class="text-sm text-neutral-500 dark:text-neutral-400">
                   Total Penghasilan
                 </p>
@@ -252,7 +252,7 @@ definePageMeta({ layout: "accounting" });
                   <CurrencyText :value="data.total_penghasilan" size="lg" />
                 </p>
               </UCard>
-              <UCard color="error" variant="subtle">
+              <UCard color="error" variant="subtle" class="min-w-0">
                 <p class="text-sm text-neutral-500 dark:text-neutral-400">
                   Total Operasional
                 </p>
@@ -260,7 +260,7 @@ definePageMeta({ layout: "accounting" });
                   <CurrencyText :value="data.total_operasional" size="lg" />
                 </p>
               </UCard>
-              <UCard color="primary" variant="subtle">
+              <UCard color="primary" variant="subtle" class="min-w-0">
                 <p class="text-sm text-neutral-500 dark:text-neutral-400">
                   Total Margin Kotor
                 </p>
@@ -268,7 +268,7 @@ definePageMeta({ layout: "accounting" });
                   <CurrencyText :value="data.total_gross_margin" size="lg" />
                 </p>
               </UCard>
-              <UCard color="info" variant="subtle">
+              <UCard color="info" variant="subtle" class="min-w-0">
                 <p class="text-sm text-neutral-500 dark:text-neutral-400">
                   Total OAT
                 </p>
@@ -278,21 +278,23 @@ definePageMeta({ layout: "accounting" });
               </UCard>
             </div>
 
-            <UCard class="overflow-x-auto">
-              <UTable
-                :data="pagedRows"
-                :columns="columns"
-                :ui="{
-                  base: 'table-fixed border-separate border-spacing-0 min-w-[800px]',
-                  thead: '[&>tr]:bg-elevated/50 [&>tr]:after:content-none',
-                  tbody: '[&>tr]:last:[&>td]:border-b-0',
-                  th: 'first:rounded-l-lg last:rounded-r-lg border-y border-default first:border-l last:border-r',
-                  td: 'border-b border-default',
-                }"
-              />
+            <UCard>
+              <div class="overflow-x-auto">
+                <UTable
+                  :data="pagedRows"
+                  :columns="columns"
+                  :ui="{
+                    base: 'min-w-[800px] w-full border-separate border-spacing-0',
+                    thead: '[&>tr]:bg-elevated/50 [&>tr]:after:content-none',
+                    tbody: '[&>tr]:last:[&>td]:border-b-0',
+                    th: 'first:rounded-l-lg last:rounded-r-lg border-y border-default first:border-l last:border-r',
+                    td: 'border-b border-default',
+                  }"
+                />
+              </div>
               <div
                 v-if="filteredRows.length > PAGE_SIZE"
-                class="flex justify-end border-t border-default pt-4 px-4"
+                class="flex flex-wrap justify-end border-t border-default pt-4 px-4"
               >
                 <UPagination
                   v-model="page"
@@ -305,45 +307,45 @@ definePageMeta({ layout: "accounting" });
             <!-- Total Row -->
             <UCard color="neutral" variant="subtle">
               <div
-                class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-4 text-center"
+                class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-4 text-center"
               >
-                <div>
+                <div class="min-w-0">
                   <p class="text-xs text-muted">Invoice</p>
                   <p class="font-bold">
                     {{ data.total_invoice }}
                   </p>
                 </div>
-                <div>
+                <div class="min-w-0">
                   <p class="text-xs text-muted">Modal Elnusa</p>
                   <p class="font-bold">
                     <CurrencyText :value="data.total_modal" size="sm" />
                   </p>
                 </div>
-                <div>
+                <div class="min-w-0">
                   <p class="text-xs text-muted">OAT</p>
                   <p class="font-bold">
                     <CurrencyText :value="data.total_oat" size="sm" />
                   </p>
                 </div>
-                <div>
+                <div class="min-w-0">
                   <p class="text-xs text-muted">Margin Kotor</p>
                   <p class="font-bold">
                     <CurrencyText :value="data.total_gross_margin" size="sm" />
                   </p>
                 </div>
-                <div>
+                <div class="min-w-0">
                   <p class="text-xs text-muted">Penghasilan</p>
                   <p class="font-bold">
                     <CurrencyText :value="data.total_penghasilan" size="sm" />
                   </p>
                 </div>
-                <div>
+                <div class="min-w-0">
                   <p class="text-xs text-muted">Operasional</p>
                   <p class="font-bold">
                     <CurrencyText :value="data.total_operasional" size="sm" />
                   </p>
                 </div>
-                <div>
+                <div class="min-w-0">
                   <p class="text-xs text-muted">Fee Manajemen</p>
                   <p class="font-bold">
                     <CurrencyText :value="data.total_fee_manajemen" size="sm" />
@@ -355,7 +357,7 @@ definePageMeta({ layout: "accounting" });
             <!-- Akun Terkait -->
             <UCard color="info" variant="subtle">
               <div class="flex items-start gap-2">
-                <UIcon name="i-lucide-book-open" class="mt-0.5 text-info" />
+                <UIcon name="i-lucide-book-open" class="mt-0.5 shrink-0 text-info" />
                 <div class="text-sm space-y-1">
                   <p class="font-medium">Akun Terkait Laporan Ini</p>
                   <ul

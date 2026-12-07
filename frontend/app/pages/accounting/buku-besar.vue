@@ -15,7 +15,6 @@ const debouncedSearch = refDebounced(search, 300);
 
 const {
   data: ledgers,
-  refresh,
   pending,
 } = await useAsyncData(
   "accounting-ledger-all",
@@ -33,10 +32,6 @@ const {
   },
   { default: () => [], server: false, watch: [range] },
 );
-
-async function onSearch() {
-  await refresh();
-}
 
 const filteredData = computed(() => {
   if (!ledgers.value) return [];
@@ -208,9 +203,9 @@ definePageMeta({ layout: "accounting" });
           <UDashboardSidebarCollapse />
         </template>
         <template #title>
-          <div>
-            <p class="text-base font-semibold">Buku Besar</p>
-            <p class="text-xs text-neutral-500 dark:text-neutral-400">
+          <div class="min-w-0">
+            <p class="text-base font-semibold truncate">Buku Besar</p>
+            <p class="hidden sm:block text-xs text-neutral-500 dark:text-neutral-400 truncate">
               Seluruh akun beserta mutasi dan saldonya (mirip neraca)
             </p>
           </div>
@@ -219,8 +214,8 @@ definePageMeta({ layout: "accounting" });
     </template>
 
     <template #body>
-      <div class="p-4 lg:p-6">
-        <section class="flex flex-col lg:gap-4">
+      <div class="p-4 lg:p-6 min-w-0">
+        <section class="flex flex-col gap-4 min-w-0">
           <UCard>
             <div class="flex flex-wrap items-end gap-3">
               <UInput
@@ -257,36 +252,38 @@ definePageMeta({ layout: "accounting" });
               <USkeleton v-for="i in 5" :key="i" class="h-12 rounded-lg" />
             </div>
             <template v-else>
-              <UTable
-                :data="pagedData"
-                :columns="columns"
-                :ui="{
-                  base: 'table-fixed border-separate border-spacing-0',
-                  thead: '[&>tr]:bg-elevated/50 [&>tr]:after:content-none',
-                  tbody: '[&>tr]:last:[&>td]:border-b-0',
-                  th: 'first:rounded-l-lg last:rounded-r-lg border-y border-default first:border-l last:border-r',
-                  td: 'border-b border-default',
-                }"
-              >
-                <template #actions-cell="{ row }">
-                  <UButton
-                    size="sm"
-                    color="neutral"
-                    variant="ghost"
-                    :icon="
-                      expandedAccount === row.original.account_id
-                        ? 'i-lucide-chevron-up'
-                        : 'i-lucide-chevron-down'
-                    "
-                    @click="toggleExpand(row.original.account_id)"
-                  >
-                    Detail
-                  </UButton>
-                </template>
-              </UTable>
+              <div class="overflow-x-auto">
+                <UTable
+                  :data="pagedData"
+                  :columns="columns"
+                  :ui="{
+                    base: 'min-w-[680px] w-full border-separate border-spacing-0',
+                    thead: '[&>tr]:bg-elevated/50 [&>tr]:after:content-none',
+                    tbody: '[&>tr]:last:[&>td]:border-b-0',
+                    th: 'first:rounded-l-lg last:rounded-r-lg border-y border-default first:border-l last:border-r',
+                    td: 'border-b border-default',
+                  }"
+                >
+                  <template #actions-cell="{ row }">
+                    <UButton
+                      size="sm"
+                      color="neutral"
+                      variant="ghost"
+                      :icon="
+                        expandedAccount === row.original.account_id
+                          ? 'i-lucide-chevron-up'
+                          : 'i-lucide-chevron-down'
+                      "
+                      @click="toggleExpand(row.original.account_id)"
+                    >
+                      Detail
+                    </UButton>
+                  </template>
+                </UTable>
+              </div>
               <div
                 v-if="filteredData.length > PAGE_SIZE"
-                class="flex justify-end border-t border-default pt-4 px-4"
+                class="flex flex-wrap justify-end border-t border-default pt-4 px-4"
               >
                 <UPagination
                   v-model="page"
@@ -315,17 +312,19 @@ definePageMeta({ layout: "accounting" });
                     Saldo Akhir: {{ formatCurrency(item.closing_balance) }})
                   </span>
                 </p>
-                <UTable
-                  :data="item.rows"
-                  :columns="detailColumns"
-                  :ui="{
-                    base: 'table-fixed border-separate border-spacing-0',
-                    thead: '[&>tr]:bg-elevated/50 [&>tr]:after:content-none',
-                    tbody: '[&>tr]:last:[&>td]:border-b-0',
-                    th: 'first:rounded-l-lg last:rounded-r-lg border-y border-default first:border-l last:border-r',
-                    td: 'border-b border-default',
-                  }"
-                />
+                <div class="overflow-x-auto">
+                  <UTable
+                    :data="item.rows"
+                    :columns="detailColumns"
+                    :ui="{
+                      base: 'min-w-[680px] w-full border-separate border-spacing-0',
+                      thead: '[&>tr]:bg-elevated/50 [&>tr]:after:content-none',
+                      tbody: '[&>tr]:last:[&>td]:border-b-0',
+                      th: 'first:rounded-l-lg last:rounded-r-lg border-y border-default first:border-l last:border-r',
+                      td: 'border-b border-default',
+                    }"
+                  />
+                </div>
                 <p
                   v-if="item.rows.length === 0"
                   class="py-3 text-center text-sm text-neutral-500"

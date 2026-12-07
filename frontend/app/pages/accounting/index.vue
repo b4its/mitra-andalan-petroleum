@@ -415,9 +415,9 @@ definePageMeta({ layout: "accounting" });
           <UDashboardSidebarCollapse />
         </template>
         <template #title>
-          <div>
-            <p class="text-base font-semibold">Akuntansi</p>
-            <p class="text-xs text-neutral-500 dark:text-neutral-400">
+          <div class="min-w-0">
+            <p class="text-base font-semibold truncate">Akuntansi</p>
+            <p class="hidden sm:block text-xs text-neutral-500 dark:text-neutral-400 truncate">
               Rekap pemasukan, pengeluaran, dan jurnal umum
             </p>
           </div>
@@ -429,7 +429,7 @@ definePageMeta({ layout: "accounting" });
             variant="ghost"
             @click="refresh().catch(onError)"
           >
-            Muat Ulang
+            <span class="hidden sm:inline">Muat Ulang</span>
           </UButton>
         </template>
       </UDashboardNavbar>
@@ -448,8 +448,8 @@ definePageMeta({ layout: "accounting" });
           <USkeleton class="h-64 rounded-lg" />
         </div>
       </div>
-      <div v-else class="p-4 lg:p-6">
-        <section class="flex flex-col gap-4">
+      <div v-else class="p-4 lg:p-6 min-w-0">
+        <section class="flex flex-col gap-4 min-w-0">
           <!-- Filter -->
           <UCard>
             <div class="flex flex-col gap-3">
@@ -473,10 +473,10 @@ definePageMeta({ layout: "accounting" });
 
           <!-- Bento: data utama -->
           <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-            <UCard v-for="card in cards" :key="card.title">
+            <UCard v-for="card in cards" :key="card.title" class="min-w-0">
               <div class="flex items-center justify-between gap-2">
-                <div>
-                  <p class="text-sm text-neutral-500 dark:text-neutral-400">
+                <div class="min-w-0">
+                  <p class="text-sm text-neutral-500 dark:text-neutral-400 truncate">
                     {{ card.title }}
                   </p>
                   <p class="mt-1 text-2xl font-bold">
@@ -486,6 +486,7 @@ definePageMeta({ layout: "accounting" });
                 <UBadge
                   :color="card.color"
                   variant="soft"
+                  class="shrink-0"
                   :ui="{ base: 'size-10 rounded-full' }"
                 >
                   <UIcon :name="card.icon" class="size-5" />
@@ -494,15 +495,15 @@ definePageMeta({ layout: "accounting" });
             </UCard>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-            <UCard v-for="card in countCards" :key="card.title">
-              <div class="flex items-center gap-3">
-                <UIcon :name="card.icon" class="size-6 text-primary" />
-                <div>
+          <div class="grid grid-cols-2 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <UCard v-for="card in countCards" :key="card.title" class="min-w-0">
+              <div class="flex items-center gap-3 min-w-0">
+                <UIcon :name="card.icon" class="size-6 shrink-0 text-primary" />
+                <div class="min-w-0">
                   <p class="text-2xl font-bold">
                     {{ card.value }}
                   </p>
-                  <p class="text-sm text-neutral-500 dark:text-neutral-400">
+                  <p class="text-sm text-neutral-500 dark:text-neutral-400 truncate">
                     {{ card.title }}
                   </p>
                 </div>
@@ -514,7 +515,7 @@ definePageMeta({ layout: "accounting" });
           <UCard>
             <template #header>
               <div class="flex flex-col gap-3">
-                <div class="flex items-center justify-between">
+                <div class="flex flex-wrap items-center justify-between gap-2">
                   <span class="font-semibold">Jurnal Terbaru</span>
                   <UButton
                     to="/accounting/jurnal-umum"
@@ -528,20 +529,22 @@ definePageMeta({ layout: "accounting" });
               </div>
             </template>
 
-            <UTable
-              :data="pagedJournals"
-              :columns="journalColumns"
-              :ui="{
-                base: 'table-fixed border-separate border-spacing-0',
-                thead: '[&>tr]:bg-elevated/50 [&>tr]:after:content-none',
-                tbody: '[&>tr]:last:[&>td]:border-b-0',
-                th: 'first:rounded-l-lg last:rounded-r-lg border-y border-default first:border-l last:border-r',
-                td: 'border-b border-default',
-              }"
-            />
+            <div class="overflow-x-auto">
+              <UTable
+                :data="pagedJournals"
+                :columns="journalColumns"
+                :ui="{
+                  base: 'min-w-[600px] w-full border-separate border-spacing-0',
+                  thead: '[&>tr]:bg-elevated/50 [&>tr]:after:content-none',
+                  tbody: '[&>tr]:last:[&>td]:border-b-0',
+                  th: 'first:rounded-l-lg last:rounded-r-lg border-y border-default first:border-l last:border-r',
+                  td: 'border-b border-default',
+                }"
+              />
+            </div>
             <div
               v-if="journals.length > JOURNAL_PAGE_SIZE"
-              class="flex justify-end border-t border-default pt-4 px-4"
+              class="flex flex-wrap justify-end border-t border-default pt-4 px-4"
             >
               <UPagination
                 v-model="journalPage"
@@ -592,7 +595,7 @@ definePageMeta({ layout: "accounting" });
 
           <!-- Grafik -->
           <div>
-            <div class="mb-3 flex items-center justify-between">
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
               <p
                 class="text-sm font-semibold uppercase tracking-wide text-muted"
               >
@@ -603,9 +606,9 @@ definePageMeta({ layout: "accounting" });
               </p>
             </div>
             <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
-              <UCard>
+              <UCard class="min-w-0">
                 <template #header>
-                  <div class="flex items-center justify-between">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
                     <span class="font-semibold">Pemasukan vs Pengeluaran</span>
                   </div>
                 </template>
@@ -630,7 +633,7 @@ definePageMeta({ layout: "accounting" });
                 />
               </UCard>
 
-              <UCard>
+              <UCard class="min-w-0">
                 <template #header>
                   <span class="font-semibold">Distribusi Akun per Tipe</span>
                 </template>
@@ -647,7 +650,7 @@ definePageMeta({ layout: "accounting" });
                 />
               </UCard>
 
-              <UCard v-if="cashflowChart">
+              <UCard v-if="cashflowChart" class="min-w-0">
                 <template #header>
                   <span class="font-semibold">Grafik Arus Kas</span>
                 </template>
@@ -658,7 +661,7 @@ definePageMeta({ layout: "accounting" });
                 />
               </UCard>
 
-              <UCard v-if="dailyCashChart">
+              <UCard v-if="dailyCashChart" class="min-w-0">
                 <template #header>
                   <span class="font-semibold">Grafik Kas Harian</span>
                 </template>
@@ -669,7 +672,7 @@ definePageMeta({ layout: "accounting" });
                 />
               </UCard>
 
-              <UCard v-if="costRecapChart">
+              <UCard v-if="costRecapChart" class="min-w-0">
                 <template #header>
                   <span class="font-semibold">Grafik Rekap Biaya</span>
                 </template>
@@ -680,7 +683,7 @@ definePageMeta({ layout: "accounting" });
                 />
               </UCard>
 
-              <UCard v-if="monitoringChart">
+              <UCard v-if="monitoringChart" class="min-w-0">
                 <template #header>
                   <span class="font-semibold">Grafik Monitoring per Bulan</span>
                 </template>
@@ -691,7 +694,7 @@ definePageMeta({ layout: "accounting" });
                 />
               </UCard>
 
-              <UCard v-if="bankInterestChart">
+              <UCard v-if="bankInterestChart" class="min-w-0">
                 <template #header>
                   <span class="font-semibold">Grafik Rekap Bunga Bank</span>
                 </template>

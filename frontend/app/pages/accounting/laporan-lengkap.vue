@@ -157,9 +157,9 @@ definePageMeta({ layout: "accounting" });
           <UDashboardSidebarCollapse />
         </template>
         <template #title>
-          <div>
-            <p class="text-base font-semibold">Laporan Keuangan Lengkap</p>
-            <p class="text-xs text-neutral-500 dark:text-neutral-400">
+          <div class="min-w-0">
+            <p class="text-base font-semibold truncate">Laporan Keuangan Lengkap</p>
+            <p class="hidden sm:block text-xs text-neutral-500 dark:text-neutral-400 truncate">
               Laba rugi, neraca, arus kas, neraca saldo & perbandingan periode
             </p>
           </div>
@@ -168,8 +168,8 @@ definePageMeta({ layout: "accounting" });
     </template>
 
     <template #body>
-      <div class="p-4 lg:p-6">
-        <section class="flex flex-col lg:gap-4">
+      <div class="p-4 lg:p-6 min-w-0">
+        <section class="flex flex-col gap-4 min-w-0">
           <UCard>
             <div class="flex flex-wrap items-end gap-3">
               <HomeDateRangePicker v-model="range" />
@@ -209,26 +209,26 @@ definePageMeta({ layout: "accounting" });
 
           <template v-else-if="data">
             <!-- Highlight Cards -->
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              <UCard color="success" variant="subtle">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <UCard color="success" variant="subtle" class="min-w-0">
                 <p class="text-sm text-neutral-500 dark:text-neutral-400">Pendapatan</p>
                 <p class="text-2xl font-bold">
                   <CurrencyText :value="data.income.total_revenue" size="lg" />
                 </p>
               </UCard>
-              <UCard color="error" variant="subtle">
+              <UCard color="error" variant="subtle" class="min-w-0">
                 <p class="text-sm text-neutral-500 dark:text-neutral-400">Beban</p>
                 <p class="text-2xl font-bold">
                   <CurrencyText :value="data.income.total_expenses" size="lg" />
                 </p>
               </UCard>
-              <UCard :color="data.income.net_income >= 0 ? 'primary' : 'error'" variant="subtle">
+              <UCard :color="data.income.net_income >= 0 ? 'primary' : 'error'" variant="subtle" class="min-w-0">
                 <p class="text-sm text-neutral-500 dark:text-neutral-400">Laba Bersih</p>
                 <p class="text-2xl font-bold">
                   <CurrencyText :value="data.income.net_income" size="lg" />
                 </p>
               </UCard>
-              <UCard color="info" variant="subtle">
+              <UCard color="info" variant="subtle" class="min-w-0">
                 <p class="text-sm text-neutral-500 dark:text-neutral-400">Saldo Kas Akhir</p>
                 <p class="text-2xl font-bold">
                   <CurrencyText :value="data.cashflow.closing_balance" size="lg" />
@@ -248,7 +248,7 @@ definePageMeta({ layout: "accounting" });
 
             <!-- Ringkasan per bagian -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              <UCard v-for="sec in sections" :key="sec.title">
+              <UCard v-for="sec in sections" :key="sec.title" class="min-w-0">
                 <template #header>
                   <span class="font-semibold">{{ sec.title }}</span>
                 </template>
@@ -256,10 +256,10 @@ definePageMeta({ layout: "accounting" });
                   <div
                     v-for="line in sec.lines"
                     :key="line.label"
-                    class="flex items-center justify-between py-2"
+                    class="flex items-center justify-between gap-2 py-2"
                   >
-                    <span class="text-muted">{{ line.label }}</span>
-                    <span class="font-medium">{{ line.value }}</span>
+                    <span class="text-muted min-w-0 truncate">{{ line.label }}</span>
+                    <span class="font-medium shrink-0">{{ line.value }}</span>
                   </div>
                   <p v-if="!sec.lines.length" class="py-4 text-center text-sm text-neutral-500">
                     Tidak ada data
@@ -269,37 +269,37 @@ definePageMeta({ layout: "accounting" });
             </div>
 
             <!-- Rincian Laba Rugi per akun -->
-            <UCard>
+            <UCard class="min-w-0">
               <template #header>
                 <span class="font-semibold">Rincian Pendapatan & Beban per Akun</span>
               </template>
               <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div>
+                <div class="min-w-0">
                   <p class="mb-2 text-sm font-semibold text-success">Pendapatan</p>
                   <div class="flex flex-col divide-y divide-default text-sm">
                     <div
                       v-for="a in data.income.revenue.accounts"
                       :key="a.account_id"
-                      class="flex items-center justify-between py-2"
+                      class="flex items-center justify-between gap-2 py-2"
                     >
-                      <span class="text-muted">{{ a.account_code }} - {{ a.account_name }}</span>
-                      <span class="font-medium">{{ formatCurrency(a.amount) }}</span>
+                      <span class="text-muted min-w-0 truncate">{{ a.account_code }} - {{ a.account_name }}</span>
+                      <span class="font-medium shrink-0">{{ formatCurrency(a.amount) }}</span>
                     </div>
                     <p v-if="!data.income.revenue.accounts.length" class="py-3 text-neutral-500">
                       Belum ada
                     </p>
                   </div>
                 </div>
-                <div>
+                <div class="min-w-0">
                   <p class="mb-2 text-sm font-semibold text-error">Beban</p>
                   <div class="flex flex-col divide-y divide-default text-sm">
                     <div
                       v-for="a in data.income.expenses.accounts"
                       :key="a.account_id"
-                      class="flex items-center justify-between py-2"
+                      class="flex items-center justify-between gap-2 py-2"
                     >
-                      <span class="text-muted">{{ a.account_code }} - {{ a.account_name }}</span>
-                      <span class="font-medium">{{ formatCurrency(a.amount) }}</span>
+                      <span class="text-muted min-w-0 truncate">{{ a.account_code }} - {{ a.account_name }}</span>
+                      <span class="font-medium shrink-0">{{ formatCurrency(a.amount) }}</span>
                     </div>
                     <p v-if="!data.income.expenses.accounts.length" class="py-3 text-neutral-500">
                       Belum ada
@@ -309,9 +309,9 @@ definePageMeta({ layout: "accounting" });
               </div>
             </UCard>
 
-            <UCard>
+            <UCard class="min-w-0">
               <template #header>
-                <div class="flex items-center justify-between">
+                <div class="flex flex-wrap items-center justify-between gap-2">
                   <span class="font-semibold">Neraca Saldo</span>
                   <span
                     class="text-xs font-medium"
@@ -333,10 +333,10 @@ definePageMeta({ layout: "accounting" });
                 <div
                   v-for="r in data.trial.rows"
                   :key="r.account_id"
-                  class="flex items-center justify-between py-2"
+                  class="flex items-center justify-between gap-2 py-2"
                 >
-                  <span class="text-muted">{{ r.account_code }} - {{ r.account_name }}</span>
-                  <span class="font-medium">
+                  <span class="text-muted min-w-0 truncate">{{ r.account_code }} - {{ r.account_name }}</span>
+                  <span class="font-medium shrink-0">
                     {{ r.debit ? `D ${formatCurrency(r.debit)}` : `K ${formatCurrency(r.credit)}` }}
                   </span>
                 </div>
