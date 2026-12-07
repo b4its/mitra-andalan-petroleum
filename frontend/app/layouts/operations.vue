@@ -32,6 +32,27 @@ const links = computed<NavigationMenuItem[][]>(() => {
       }
     },
     {
+      label: 'Manajemen PO Transportir',
+      icon: 'i-lucide-warehouse',
+      defaultOpen: true,
+      children: [
+        {
+          label: 'Pembuatan PO Transportir',
+          to: '/operations/po-transportir',
+          onSelect: () => {
+            open.value = false
+          }
+        },
+        {
+          label: 'Data PO Transportir',
+          to: '/operations/rekap-po-transportir',
+          onSelect: () => {
+            open.value = false
+          }
+        }
+      ]
+    },
+    {
       label: 'Manajemen Delivery Order',
       icon: 'i-lucide-truck',
       defaultOpen: true,
@@ -53,27 +74,6 @@ const links = computed<NavigationMenuItem[][]>(() => {
         {
           label: 'Data Delivery Order',
           to: '/operations/rekap',
-          onSelect: () => {
-            open.value = false
-          }
-        }
-      ]
-    },
-    {
-      label: 'Manajemen PO Transportir',
-      icon: 'i-lucide-warehouse',
-      defaultOpen: true,
-      children: [
-        {
-          label: 'Pembuatan PO Transportir',
-          to: '/operations/po-transportir',
-          onSelect: () => {
-            open.value = false
-          }
-        },
-        {
-          label: 'Data PO Transportir',
-          to: '/operations/rekap-po-transportir',
           onSelect: () => {
             open.value = false
           }
