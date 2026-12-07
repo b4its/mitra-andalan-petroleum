@@ -405,10 +405,10 @@ const showPassword = ref(false)
     </template>
 
     <template #body>
-      <div class="space-y-5 p-4 lg:p-6">
+      <div class="space-y-5 p-4 lg:p-6 min-w-0">
         <!-- Toolbar: filter + aksi -->
-        <div class="flex flex-col gap-3">
-          <div class="flex flex-wrap items-end gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-end gap-3 w-full sm:w-auto">
             <USelect
               v-model="roleFilter"
               :items="[
@@ -431,16 +431,15 @@ const showPassword = ref(false)
               class="w-full sm:w-72"
             />
           </div>
-          <div class="flex flex-wrap justify-end gap-2">
-            <UButton
-              v-if="can('admin.users', 'create')"
-              icon="i-lucide-user-plus"
-              color="primary"
-              @click="openAdd"
-            >
-              Tambah Pengguna
-            </UButton>
-          </div>
+          <UButton
+            v-if="can('admin.users', 'create')"
+            icon="i-lucide-user-plus"
+            color="primary"
+            class="w-full sm:w-auto justify-center"
+            @click="openAdd"
+          >
+            Tambah Pengguna
+          </UButton>
         </div>
 
         <!-- Skeleton -->
@@ -450,38 +449,40 @@ const showPassword = ref(false)
 
         <!-- Tabel -->
         <UCard v-else>
-          <UTable :data="paged" :columns="columns">
-            <template #actions-cell="{ row }">
-              <div class="flex items-center gap-2">
-                <UButton
-                  icon="i-lucide-eye"
-                  size="xs"
-                  color="neutral"
-                  variant="ghost"
-                  aria-label="Lihat detail"
-                  @click="openView(row.original)"
-                />
-                <UButton
-                  v-if="can('admin.users', 'update')"
-                  icon="i-lucide-pencil"
-                  size="xs"
-                  color="primary"
-                  variant="ghost"
-                  aria-label="Ubah pengguna"
-                  @click="openEdit(row.original)"
-                />
-                <UButton
-                  v-if="can('admin.users', 'delete')"
-                  icon="i-lucide-trash-2"
-                  size="xs"
-                  color="error"
-                  variant="ghost"
-                  aria-label="Hapus pengguna"
-                  @click="openDelete(row.original)"
-                />
-              </div>
-            </template>
-          </UTable>
+          <div class="overflow-x-auto">
+            <UTable :data="paged" :columns="columns">
+              <template #actions-cell="{ row }">
+                <div class="flex items-center gap-2">
+                  <UButton
+                    icon="i-lucide-eye"
+                    size="xs"
+                    color="neutral"
+                    variant="ghost"
+                    aria-label="Lihat detail"
+                    @click="openView(row.original)"
+                  />
+                  <UButton
+                    v-if="can('admin.users', 'update')"
+                    icon="i-lucide-pencil"
+                    size="xs"
+                    color="primary"
+                    variant="ghost"
+                    aria-label="Ubah pengguna"
+                    @click="openEdit(row.original)"
+                  />
+                  <UButton
+                    v-if="can('admin.users', 'delete')"
+                    icon="i-lucide-trash-2"
+                    size="xs"
+                    color="error"
+                    variant="ghost"
+                    aria-label="Hapus pengguna"
+                    @click="openDelete(row.original)"
+                  />
+                </div>
+              </template>
+            </UTable>
+          </div>
           <UEmpty
             v-if="!paged.length && !pending"
             icon="i-lucide-users"
@@ -489,7 +490,7 @@ const showPassword = ref(false)
             description="Belum ada pengguna yang cocok dengan pencarian."
           />
           <div
-            class="flex items-center justify-between border-t border-default px-2 pt-3 mt-2"
+            class="flex flex-wrap items-center justify-between gap-2 border-t border-default px-2 pt-3 mt-2"
           >
             <span class="text-xs text-muted">
               {{ filtered.length }} pengguna{{ search ? " ditemukan" : "" }}
@@ -507,7 +508,7 @@ const showPassword = ref(false)
   </UDashboardPanel>
 
   <!-- ── Modal Add / Edit / View ── -->
-  <UModal v-model:open="modalOpen" :ui="{ content: 'max-w-lg' }">
+  <UModal v-model:open="modalOpen" :ui="{ content: 'w-[calc(100vw-2rem)] sm:max-w-lg' }">
     <template #title>
       {{ modalTitle }}
     </template>
@@ -552,7 +553,7 @@ const showPassword = ref(false)
               {{ selectedUser.id }}
             </p>
           </div>
-          <div v-if="selectedUser.signature" class="col-span-2">
+          <div v-if="selectedUser.signature" class="sm:col-span-2">
             <p class="text-xs text-muted uppercase tracking-wide mb-1">
               Tanda Tangan
             </p>
@@ -570,7 +571,7 @@ const showPassword = ref(false)
           </div>
 
           <!-- Activity Monitoring Section -->
-          <div class="col-span-2 mt-4 pt-4 border-t">
+          <div class="sm:col-span-2 mt-4 pt-4 border-t">
             <div class="flex items-center justify-between mb-3">
               <h4 class="text-sm font-semibold">
                 Aktivitas Pengguna
@@ -824,7 +825,7 @@ const showPassword = ref(false)
     </template>
 
     <template #footer>
-      <div class="flex justify-end gap-2">
+      <div class="flex flex-wrap justify-end gap-2 w-full">
         <UButton
           v-if="modalMode === 'edit'"
           color="primary"
@@ -853,7 +854,7 @@ const showPassword = ref(false)
   </UModal>
 
   <!-- ── Modal Konfirmasi Delete ── -->
-  <UModal v-model:open="deleteOpen" :ui="{ content: 'max-w-md' }">
+  <UModal v-model:open="deleteOpen" :ui="{ content: 'w-[calc(100vw-2rem)] sm:max-w-md' }">
     <template #title>
       <div class="flex items-center gap-2 text-error">
         <UIcon name="i-lucide-triangle-alert" class="size-5" />
@@ -869,7 +870,7 @@ const showPassword = ref(false)
       </p>
     </template>
     <template #footer>
-      <div class="flex justify-end gap-2">
+      <div class="flex flex-wrap justify-end gap-2 w-full">
         <UButton color="error" :loading="deleting" @click="confirmDelete">
           Konfirmasi Hapus
         </UButton>

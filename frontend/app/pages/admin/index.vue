@@ -637,20 +637,20 @@ const links = [
           />
         </template>
       </UDashboardNavbar>
-      <UDashboardToolbar>
+      <UDashboardToolbar :ui="{ left: 'flex-wrap gap-2 w-full min-w-0' }">
         <template #left>
           <HomeDateRangePicker v-model="range" />
-          <UNavigationMenu :items="links" highlight class="-mx-1 flex-1" />
+          <UNavigationMenu :items="links" highlight class="-mx-1 max-w-full overflow-x-auto flex-1 min-w-0" />
         </template>
       </UDashboardToolbar>
     </template>
 
     <template #body>
-      <div class="space-y-6 p-4 lg:p-6">
+      <div class="space-y-6 p-4 lg:p-6 min-w-0">
         <!-- Header -->
-        <div id="overallSystemSection" class="flex justify-between">
-          <div>
-            <h1 class="text-2xl font-semibold">
+        <div id="overallSystemSection" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h1 class="text-xl sm:text-2xl font-semibold">
               Monitoring Keseluruhan Sistem
             </h1>
             <p class="mt-1 text-sm text-muted">
@@ -659,7 +659,7 @@ const links = [
             </p>
           </div>
 
-          <div class="space-x-2">
+          <div class="flex items-center gap-2 shrink-0 self-end sm:self-auto">
             <UButton
               variant="subtle"
               color="neutral"
@@ -737,17 +737,18 @@ const links = [
 
           <!-- Akuntansi -->
           <!-- Header -->
-          <div id="accountingSection" class="flex justify-between">
+          <div id="accountingSection" class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h1 class="text-2xl font-semibold">Rekap Data Accounting</h1>
+              <h1 class="text-xl sm:text-2xl font-semibold">Rekap Data Accounting</h1>
             </div>
           </div>
           <div v-if="accounting" class="space-y-6">
-            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <UCard
                 v-for="card in accountingCards"
                 :key="card.title"
                 variant="subtle"
+                class="min-w-0"
               >
                 <template #leading>
                   <UIcon :name="card.icon" class="size-5" :class="card.color" />
@@ -761,7 +762,7 @@ const links = [
               </UCard>
             </div>
 
-            <div class="grid gap-3 sm:grid-cols-4">
+            <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <UCard
                 v-for="c in accountingCountCards"
                 :key="c.title"
@@ -783,7 +784,7 @@ const links = [
 
             <UCard>
               <template #header>
-                <div class="flex items-center justify-between">
+                <div class="flex flex-wrap items-center justify-between gap-2">
                   <p class="font-medium">Jurnal Terbaru</p>
                   <UButton
                     to="/accounting/jurnal-umum"
@@ -833,7 +834,7 @@ const links = [
 
           <!-- Tabel Notifikasi + Search + Pagination -->
           <div class="grid gap-6 xl:grid-cols-2">
-            <UCard>
+            <UCard class="min-w-0">
               <template #header>
                 <div class="flex items-center justify-between gap-3 flex-wrap">
                   <p class="font-medium">Notifikasi Sistem</p>
@@ -846,10 +847,12 @@ const links = [
                   />
                 </div>
               </template>
-              <UTable
-                :data="pagedNotifications"
-                :columns="notificationColumns"
-              />
+              <div class="overflow-x-auto">
+                <UTable
+                  :data="pagedNotifications"
+                  :columns="notificationColumns"
+                />
+              </div>
               <UEmpty
                 v-if="!pagedNotifications.length"
                 icon="i-lucide-bell-off"
@@ -857,7 +860,7 @@ const links = [
               />
               <div
                 v-if="filteredNotifications.length > NOTIF_PAGE_SIZE"
-                class="flex justify-end border-t border-default pt-3 mt-2"
+                class="flex flex-wrap justify-end border-t border-default pt-3 mt-2"
               >
                 <UPagination
                   v-model:page="notifPage"
@@ -868,7 +871,7 @@ const links = [
             </UCard>
 
             <!-- Tabel Aktivitas + Search + Pagination -->
-            <UCard>
+            <UCard class="min-w-0">
               <template #header>
                 <div class="flex items-center justify-between gap-3 flex-wrap">
                   <p class="font-medium">Aktivitas Dokumen Terbaru</p>
@@ -881,7 +884,9 @@ const links = [
                   />
                 </div>
               </template>
-              <UTable :data="pagedActivities" :columns="activityColumns" />
+              <div class="overflow-x-auto">
+                <UTable :data="pagedActivities" :columns="activityColumns" />
+              </div>
               <UEmpty
                 v-if="!pagedActivities.length"
                 icon="i-lucide-history"
@@ -889,7 +894,7 @@ const links = [
               />
               <div
                 v-if="filteredActivities.length > ACT_PAGE_SIZE"
-                class="flex justify-end border-t border-default pt-3 mt-2"
+                class="flex flex-wrap justify-end border-t border-default pt-3 mt-2"
               >
                 <UPagination
                   v-model:page="actPage"
@@ -901,8 +906,8 @@ const links = [
           </div>
 
           <!-- Grafik (penutup halaman) -->
-          <div id="chartsSection">
-            <div class="mb-3 flex items-center justify-between">
+          <div id="chartsSection" class="space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-2">
               <p
                 class="text-sm font-semibold uppercase tracking-wide text-muted"
               >
@@ -914,9 +919,9 @@ const links = [
             </div>
 
             <div class="grid gap-6 xl:grid-cols-3">
-              <UCard class="xl:col-span-2">
+              <UCard class="xl:col-span-2 min-w-0">
                 <template #header>
-                  <div class="flex items-center justify-between">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
                     <p class="font-medium">Tren Dokumen per Periode</p>
                     <p class="text-xs text-muted">Klik bar untuk detail</p>
                   </div>
@@ -933,9 +938,9 @@ const links = [
                   title="Belum ada tren"
                 />
               </UCard>
-              <UCard>
+              <UCard class="min-w-0">
                 <template #header>
-                  <div class="flex items-center justify-between">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
                     <p class="font-medium">Distribusi Status Invoice</p>
                     <p class="text-xs text-muted">Klik segment untuk detail</p>
                   </div>
@@ -956,17 +961,17 @@ const links = [
 
             <!-- Distribusi Keseluruhan Data Sistem -->
             <div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-              <UCard v-for="key in distributionKeys" :key="key">
+              <UCard v-for="key in distributionKeys" :key="key" class="min-w-0">
                 <template #header>
-                  <div class="flex items-center justify-between">
-                    <p class="font-medium flex items-center gap-2">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <p class="font-medium flex items-center gap-2 min-w-0">
                       <UIcon
                         :name="distributionIcons[key] ?? 'i-lucide-chart-pie'"
-                        class="size-4 text-primary"
+                        class="size-4 shrink-0 text-primary"
                       />
-                      {{ distributionLabels[key] ?? key }}
+                      <span class="truncate">{{ distributionLabels[key] ?? key }}</span>
                     </p>
-                    <p class="text-xs text-muted">
+                    <p class="text-xs text-muted shrink-0">
                       {{ ((data?.distributions || {})[key] || []).length }}
                       kategori
                     </p>
@@ -989,8 +994,8 @@ const links = [
             </div>
 
             <!-- Grafik Accounting -->
-            <div class="mt-6 grid gap-4 lg:grid-cols-2">
-              <UCard v-if="balanceSheetChart">
+            <div class="grid gap-4 lg:grid-cols-2">
+              <UCard v-if="balanceSheetChart" class="min-w-0">
                 <template #header>
                   <p class="font-medium">Neraca (Balance Sheet)</p>
                 </template>
@@ -1001,7 +1006,7 @@ const links = [
                 />
               </UCard>
 
-              <UCard v-if="cashflowChart">
+              <UCard v-if="cashflowChart" class="min-w-0">
                 <template #header>
                   <p class="font-medium">Rekap Arus Kas</p>
                 </template>
@@ -1012,7 +1017,7 @@ const links = [
                 />
               </UCard>
 
-              <UCard v-if="dailyCashChart">
+              <UCard v-if="dailyCashChart" class="min-w-0">
                 <template #header>
                   <p class="font-medium">Kas Harian</p>
                 </template>
@@ -1023,7 +1028,7 @@ const links = [
                 />
               </UCard>
 
-              <UCard v-if="costRecapChart">
+              <UCard v-if="costRecapChart" class="min-w-0">
                 <template #header>
                   <p class="font-medium">Rekap Biaya per Akun</p>
                 </template>
@@ -1034,7 +1039,7 @@ const links = [
                 />
               </UCard>
 
-              <UCard v-if="monitoringChart" class="lg:col-span-2">
+              <UCard v-if="monitoringChart" class="lg:col-span-2 min-w-0">
                 <template #header>
                   <p class="font-medium">
                     Monitoring per Bulan ({{ new Date().getFullYear() }})
@@ -1047,7 +1052,7 @@ const links = [
                 />
               </UCard>
 
-              <UCard v-if="bankInterestChart">
+              <UCard v-if="bankInterestChart" class="min-w-0">
                 <template #header>
                   <p class="font-medium">Rekap Bunga Bank</p>
                 </template>

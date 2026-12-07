@@ -288,7 +288,7 @@ const columns: TableColumn<DeliveryOrderRow>[] = [
     </template>
 
     <template #body>
-      <section class="flex flex-col gap-4 p-4 lg:p-6">
+      <section class="flex flex-col gap-4 p-4 lg:p-6 min-w-0">
         <div class="flex items-center gap-2">
           <UInput
             v-model="search"
@@ -302,82 +302,83 @@ const columns: TableColumn<DeliveryOrderRow>[] = [
           <div v-if="pending" class="divide-y divide-default">
             <USkeleton v-for="i in 5" :key="i" class="my-3 h-12 rounded-lg" />
           </div>
-          <UTable
-            v-else
-            ref="table"
-            v-model:pagination="pagination"
-            :data="dos"
-            :columns="columns"
-            :column-pinning="columnPinning"
-            :ui="{
-              base: 'table-fixed border-separate border-spacing-0',
-              thead: '[&>tr]:bg-elevated/50 [&>tr]:after:content-none',
-              tbody: '[&>tr]:last:[&>td]:border-b-0',
-              th: 'first:rounded-l-lg last:rounded-r-lg border-y border-default first:border-l last:border-r',
-              td: 'border-b border-default'
-            }"
-            :pagination-options="{
-              getPaginationRowModel: getPaginationRowModel()
-            }"
-          >
-            <template #actions-cell="{ row }">
-              <div class="flex flex-col items-center gap-3">
-                <div class="space-x-2">
-                  <!-- Lunasi Ongkir: muncul setelah DO ditandai selesai dikirim (dari Operations) dan belum lunas -->
-                  <UButton
-                    v-if="
-                      row.original.status_selesai_dikirim
-                        && !row.original.status_lunas_ongkir
-                        && can('admin.data_do', 'approve')
-                    "
-                    size="xs"
-                    color="warning"
-                    variant="solid"
-                    icon="i-lucide-truck"
-                    @click="openLunasOngkir(row.original)"
-                  >
-                    Lunasi Ongkir
-                  </UButton>
+          <div v-else class="overflow-x-auto">
+            <UTable
+              ref="table"
+              v-model:pagination="pagination"
+              :data="dos"
+              :columns="columns"
+              :column-pinning="columnPinning"
+              :ui="{
+                base: 'min-w-[820px] w-full border-separate border-spacing-0',
+                thead: '[&>tr]:bg-elevated/50 [&>tr]:after:content-none',
+                tbody: '[&>tr]:last:[&>td]:border-b-0',
+                th: 'first:rounded-l-lg last:rounded-r-lg border-y border-default first:border-l last:border-r',
+                td: 'border-b border-default'
+              }"
+              :pagination-options="{
+                getPaginationRowModel: getPaginationRowModel()
+              }"
+            >
+              <template #actions-cell="{ row }">
+                <div class="flex flex-col items-center gap-3">
+                  <div class="space-x-2">
+                    <!-- Lunasi Ongkir: muncul setelah DO ditandai selesai dikirim (dari Operations) dan belum lunas -->
+                    <UButton
+                      v-if="
+                        row.original.status_selesai_dikirim
+                          && !row.original.status_lunas_ongkir
+                          && can('admin.data_do', 'approve')
+                      "
+                      size="xs"
+                      color="warning"
+                      variant="solid"
+                      icon="i-lucide-truck"
+                      @click="openLunasOngkir(row.original)"
+                    >
+                      Lunasi Ongkir
+                    </UButton>
+                  </div>
+
+                  <USeparator />
+
+                  <div class="flex gap-2 w-full">
+                    <UButton
+                      class="flex w-full"
+                      icon="i-lucide-eye"
+                      size="sm"
+                      color="neutral"
+                      variant="soft"
+                      @click="openDetail(row.original.id)"
+                    >
+                      Lihat
+                    </UButton>
+
+                    <UButton
+                      v-if="can('admin.data_do', 'update')"
+                      class="flex w-full"
+                      icon="i-lucide-pencil"
+                      size="sm"
+                      color="info"
+                      variant="soft"
+                      @click="openEdit(row.original)"
+                    >
+                      Edit
+                    </UButton>
+
+                    <UButton
+                      v-if="can('admin.data_do', 'delete')"
+                      icon="i-lucide-trash-2"
+                      size="sm"
+                      color="error"
+                      variant="soft"
+                      @click="openDelete(row.original)"
+                    />
+                  </div>
                 </div>
-
-                <USeparator />
-
-                <div class="flex gap-2 w-full">
-                  <UButton
-                    class="flex w-full"
-                    icon="i-lucide-eye"
-                    size="sm"
-                    color="neutral"
-                    variant="soft"
-                    @click="openDetail(row.original.id)"
-                  >
-                    Lihat
-                  </UButton>
-
-                  <UButton
-                    v-if="can('admin.data_do', 'update')"
-                    class="flex w-full"
-                    icon="i-lucide-pencil"
-                    size="sm"
-                    color="info"
-                    variant="soft"
-                    @click="openEdit(row.original)"
-                  >
-                    Edit
-                  </UButton>
-
-                  <UButton
-                    v-if="can('admin.data_do', 'delete')"
-                    icon="i-lucide-trash-2"
-                    size="sm"
-                    color="error"
-                    variant="soft"
-                    @click="openDelete(row.original)"
-                  />
-                </div>
-              </div>
-            </template>
-          </UTable>
+              </template>
+            </UTable>
+          </div>
 
           <UEmpty
             v-if="!dos.length"
@@ -386,7 +387,7 @@ const columns: TableColumn<DeliveryOrderRow>[] = [
             description="Belum ada delivery order"
           />
 
-          <div class="flex justify-end border-t border-default pt-4 px-4">
+          <div class="flex flex-wrap justify-end border-t border-default pt-4 px-4">
             <UPagination
               :page="
                 (table?.tableApi?.getState().pagination.pageIndex || 0) + 1
@@ -402,7 +403,7 @@ const columns: TableColumn<DeliveryOrderRow>[] = [
   </UDashboardPanel>
 
   <!-- ── Modal Edit ── -->
-  <UModal v-model:open="editOpen" :ui="{ content: 'max-w-lg' }">
+  <UModal v-model:open="editOpen" :ui="{ content: 'w-[calc(100vw-2rem)] sm:max-w-lg' }">
     <template #title>
       <div class="flex items-center gap-2 text-info">
         <UIcon name="i-lucide-pencil" class="size-5" />
@@ -452,7 +453,7 @@ const columns: TableColumn<DeliveryOrderRow>[] = [
       </div>
     </template>
     <template #footer>
-      <div class="flex justify-end gap-2">
+      <div class="flex flex-wrap justify-end gap-2 w-full">
         <UButton color="info" :loading="editLoading" @click="submitEdit">
           Simpan Perubahan
         </UButton>
@@ -465,7 +466,7 @@ const columns: TableColumn<DeliveryOrderRow>[] = [
   </UModal>
 
   <!-- ── Modal Konfirmasi Hapus ── -->
-  <UModal v-model:open="deleteOpen" :ui="{ content: 'max-w-md' }">
+  <UModal v-model:open="deleteOpen" :ui="{ content: 'w-[calc(100vw-2rem)] sm:max-w-md' }">
     <template #title>
       <div class="flex items-center gap-2 text-error">
         <UIcon name="i-lucide-triangle-alert" class="size-5" />
@@ -484,7 +485,7 @@ const columns: TableColumn<DeliveryOrderRow>[] = [
       </p>
     </template>
     <template #footer>
-      <div class="flex justify-end gap-2">
+      <div class="flex flex-wrap justify-end gap-2 w-full">
         <UButton color="error" :loading="deleteLoading" @click="confirmDelete">
           Konfirmasi
         </UButton>
@@ -499,7 +500,7 @@ const columns: TableColumn<DeliveryOrderRow>[] = [
   <RecordDetailModal :id="detailId" v-model:open="detailOpen" type="do" />
 
   <!-- ── Modal Konfirmasi Lunas Ongkir ── -->
-  <UModal v-model:open="lunasOngkirOpen" :ui="{ content: 'max-w-md' }">
+  <UModal v-model:open="lunasOngkirOpen" :ui="{ content: 'w-[calc(100vw-2rem)] sm:max-w-md' }">
     <template #title>
       <div class="flex items-center gap-2 text-warning">
         <UIcon name="i-lucide-truck" class="size-5" />
@@ -521,7 +522,7 @@ const columns: TableColumn<DeliveryOrderRow>[] = [
       </p>
     </template>
     <template #footer>
-      <div class="flex justify-end gap-2">
+      <div class="flex flex-wrap justify-end gap-2 w-full">
         <UButton
           color="warning"
           :loading="lunasOngkirLoading"

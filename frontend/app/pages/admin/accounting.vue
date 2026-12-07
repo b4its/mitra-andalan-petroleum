@@ -866,7 +866,7 @@ const exportItems = (
     </template>
 
     <template #body>
-      <div class="space-y-6 p-4 lg:p-6">
+      <div class="space-y-6 p-4 lg:p-6 min-w-0">
         <!-- Filter Global -->
         <UCard>
           <div class="flex flex-col gap-3">
@@ -887,6 +887,7 @@ const exportItems = (
                 icon="i-lucide-rotate-ccw"
                 color="neutral"
                 variant="soft"
+                class="w-full sm:w-auto justify-center"
                 @click="
                   range = {
                     start: new Date(Date.now() - 30 * 86400000),
@@ -919,11 +920,12 @@ const exportItems = (
 
         <template v-else>
           <!-- Stat cards -->
-          <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <UCard
               v-for="card in valueCards"
               :key="card.title"
               variant="subtle"
+              class="min-w-0"
             >
               <template #leading>
                 <UIcon :name="card.icon" class="size-5 text-primary" />
@@ -939,7 +941,7 @@ const exportItems = (
           </div>
 
           <!-- Count cards -->
-          <div class="grid gap-3 sm:grid-cols-4">
+          <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <UCard
               v-for="c in countCards"
               :key="c.title"
@@ -959,16 +961,16 @@ const exportItems = (
           <!-- Tabel Jurnal -->
           <UCard>
             <template #header>
-              <div class="flex flex-col gap-3 flex-wrap">
+              <div class="flex flex-col gap-3">
                 <p class="font-medium">Data Jurnal Umum</p>
                 <div class="flex flex-wrap items-end justify-between gap-3">
-                  <div class="flex flex-wrap items-end gap-2">
+                  <div class="flex flex-wrap items-end gap-2 w-full sm:w-auto">
                     <USelect
                       v-model="journalStatusFilter"
                       :items="journalStatusOptions"
                       value-key="value"
                       size="sm"
-                      class="w-36"
+                      class="w-full sm:w-36"
                     />
                     <UInput
                       v-model="journalSearch"
@@ -978,7 +980,7 @@ const exportItems = (
                       class="w-full sm:w-64"
                     />
                   </div>
-                  <div class="flex flex-wrap justify-end gap-2">
+                  <div class="flex flex-wrap justify-end gap-2 w-full sm:w-auto">
                     <UDropdownMenu :items="exportItems(onJournalExport)">
                       <UButton
                         icon="i-lucide-download"
@@ -993,7 +995,9 @@ const exportItems = (
                 </div>
               </div>
             </template>
-            <UTable :data="journalPaged" :columns="journalColumns" />
+            <div class="overflow-x-auto">
+              <UTable :data="journalPaged" :columns="journalColumns" />
+            </div>
             <UEmpty
               v-if="!journalPaged.length"
               icon="i-lucide-file-search"
@@ -1001,7 +1005,7 @@ const exportItems = (
             />
             <div
               v-if="journalFiltered.length > PAGE_SIZE"
-              class="flex items-center justify-between border-t border-default pt-3 px-2 mt-2"
+              class="flex flex-wrap items-center justify-between gap-2 border-t border-default pt-3 px-2 mt-2"
             >
               <p class="text-xs text-muted">
                 {{ journalFiltered.length }} total
@@ -1017,10 +1021,10 @@ const exportItems = (
           <!-- Tabel Neraca Saldo -->
           <UCard>
             <template #header>
-              <div class="flex flex-col gap-3 flex-wrap">
+              <div class="flex flex-col gap-3">
                 <p class="font-medium">Neraca Saldo</p>
                 <div class="flex flex-wrap items-end justify-between gap-3">
-                  <div class="flex flex-wrap items-end gap-2">
+                  <div class="flex flex-wrap items-end gap-2 w-full sm:w-auto">
                     <UInput
                       v-model="trialSearch"
                       icon="i-lucide-search"
@@ -1029,7 +1033,7 @@ const exportItems = (
                       class="w-full sm:w-64"
                     />
                   </div>
-                  <div class="flex flex-wrap justify-end gap-2">
+                  <div class="flex flex-wrap justify-end gap-2 w-full sm:w-auto">
                     <UDropdownMenu :items="exportItems(onTrialExport)">
                       <UButton
                         icon="i-lucide-download"
@@ -1044,7 +1048,9 @@ const exportItems = (
                 </div>
               </div>
             </template>
-            <UTable :data="trialFiltered" :columns="trialColumns" />
+            <div class="overflow-x-auto">
+              <UTable :data="trialFiltered" :columns="trialColumns" />
+            </div>
             <UEmpty
               v-if="!trialFiltered.length"
               icon="i-lucide-file-search"
@@ -1054,7 +1060,7 @@ const exportItems = (
             <!-- Total debit/credit -->
             <div
               v-if="data?.trial"
-              class="flex items-center justify-end gap-6 border-t border-default pt-3 px-2 mt-2 tabular-nums"
+              class="flex flex-wrap items-center justify-end gap-4 sm:gap-6 border-t border-default pt-3 px-2 mt-2 tabular-nums"
             >
               <div class="flex items-center gap-2 text-sm">
                 <span class="text-muted">Total Debit</span>
@@ -1088,8 +1094,8 @@ const exportItems = (
 
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
               <!-- Aset -->
-              <div class="rounded-lg border border-default p-4">
-                <div class="flex items-center justify-between mb-3">
+              <div class="rounded-lg border border-default p-4 min-w-0">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                   <span class="font-semibold text-info">Aset</span>
                   <span class="font-bold text-lg">{{
                     formatCurrency(data.balanceSheet.assets.total)
@@ -1099,12 +1105,12 @@ const exportItems = (
                   <div
                     v-for="acc in data.balanceSheet.assets.accounts"
                     :key="acc.account_id"
-                    class="flex items-center justify-between py-2 text-sm"
+                    class="flex items-center justify-between gap-2 py-2 text-sm"
                   >
-                    <span class="text-muted"
+                    <span class="text-muted min-w-0 truncate"
                       >{{ acc.account_code }} - {{ acc.account_name }}</span
                     >
-                    <span class="font-medium">{{
+                    <span class="font-medium shrink-0">{{
                       formatCurrency(acc.balance)
                     }}</span>
                   </div>
@@ -1118,8 +1124,8 @@ const exportItems = (
               </div>
 
               <!-- Kewajiban -->
-              <div class="rounded-lg border border-default p-4">
-                <div class="flex items-center justify-between mb-3">
+              <div class="rounded-lg border border-default p-4 min-w-0">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                   <span class="font-semibold text-warning">Kewajiban</span>
                   <span class="font-bold text-lg">{{
                     formatCurrency(data.balanceSheet.liabilities.total)
@@ -1129,12 +1135,12 @@ const exportItems = (
                   <div
                     v-for="acc in data.balanceSheet.liabilities.accounts"
                     :key="acc.account_id"
-                    class="flex items-center justify-between py-2 text-sm"
+                    class="flex items-center justify-between gap-2 py-2 text-sm"
                   >
-                    <span class="text-muted"
+                    <span class="text-muted min-w-0 truncate"
                       >{{ acc.account_code }} - {{ acc.account_name }}</span
                     >
-                    <span class="font-medium">{{
+                    <span class="font-medium shrink-0">{{
                       formatCurrency(acc.balance)
                     }}</span>
                   </div>
@@ -1148,8 +1154,8 @@ const exportItems = (
               </div>
 
               <!-- Ekuitas -->
-              <div class="rounded-lg border border-default p-4">
-                <div class="flex items-center justify-between mb-3">
+              <div class="rounded-lg border border-default p-4 min-w-0">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                   <span class="font-semibold text-primary">Ekuitas</span>
                   <span class="font-bold text-lg">{{
                     formatCurrency(data.balanceSheet.equity.total)
@@ -1159,12 +1165,12 @@ const exportItems = (
                   <div
                     v-for="acc in data.balanceSheet.equity.accounts"
                     :key="acc.account_id"
-                    class="flex items-center justify-between py-2 text-sm"
+                    class="flex items-center justify-between gap-2 py-2 text-sm"
                   >
-                    <span class="text-muted"
+                    <span class="text-muted min-w-0 truncate"
                       >{{ acc.account_code }} - {{ acc.account_name }}</span
                     >
-                    <span class="font-medium">{{
+                    <span class="font-medium shrink-0">{{
                       formatCurrency(acc.balance)
                     }}</span>
                   </div>
@@ -1219,10 +1225,12 @@ const exportItems = (
               </div>
             </div>
 
-            <UTable
-              :data="data.dailyCash.rows.slice(0, 10)"
-              :columns="dailyCashColumns"
-            />
+            <div class="overflow-x-auto">
+              <UTable
+                :data="data.dailyCash.rows.slice(0, 10)"
+                :columns="dailyCashColumns"
+              />
+            </div>
             <p
               v-if="!data.dailyCash.rows.length"
               class="py-4 text-center text-sm text-muted"
@@ -1290,10 +1298,12 @@ const exportItems = (
             >
               Arus Kas Operasi
             </p>
-            <UTable
-              :data="data.cashflow.operating.items"
-              :columns="cashflowColumns"
-            />
+            <div class="overflow-x-auto">
+              <UTable
+                :data="data.cashflow.operating.items"
+                :columns="cashflowColumns"
+              />
+            </div>
             <p
               v-if="!data.cashflow.operating.items.length"
               class="py-4 text-center text-sm text-muted"
@@ -1320,23 +1330,23 @@ const exportItems = (
                 class="rounded-lg border border-default"
               >
                 <button
-                  class="flex items-center justify-between w-full text-left px-4 py-3"
+                  class="flex items-center justify-between gap-2 w-full text-left px-4 py-3"
                   @click="toggleGroup(group.account_code)"
                 >
-                  <div class="flex items-center gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
                     <UIcon
                       :name="
                         expandedGroups.has(group.account_code)
                           ? 'i-lucide-chevron-down'
                           : 'i-lucide-chevron-right'
                       "
-                      class="size-4 text-muted"
+                      class="size-4 shrink-0 text-muted"
                     />
-                    <span class="font-medium"
+                    <span class="font-medium truncate"
                       >{{ group.account_code }} · {{ group.account_name }}</span
                     >
                   </div>
-                  <span class="font-bold text-error">{{
+                  <span class="font-bold text-error shrink-0">{{
                     formatCurrency(group.total)
                   }}</span>
                 </button>
@@ -1348,10 +1358,10 @@ const exportItems = (
                   <div
                     v-for="item in group.items"
                     :key="item.id"
-                    class="flex items-center justify-between py-2 px-4 text-sm"
+                    class="flex items-center justify-between gap-2 py-2 px-4 text-sm"
                   >
                     <div class="min-w-0">
-                      <p class="truncate max-w-96">
+                      <p class="truncate">
                         {{ item.description }}
                       </p>
                       <p class="text-xs text-muted">
@@ -1425,7 +1435,9 @@ const exportItems = (
               </div>
             </div>
 
-            <UTable :data="data.monitoring.rows" :columns="monitoringColumns" />
+            <div class="overflow-x-auto">
+              <UTable :data="data.monitoring.rows" :columns="monitoringColumns" />
+            </div>
             <p
               v-if="!data.monitoring.rows.length"
               class="py-4 text-center text-sm text-muted"
@@ -1464,10 +1476,12 @@ const exportItems = (
               </div>
             </div>
 
-            <UTable
-              :data="data.bankInterest.rows.slice(0, 10)"
-              :columns="bankInterestColumns"
-            />
+            <div class="overflow-x-auto">
+              <UTable
+                :data="data.bankInterest.rows.slice(0, 10)"
+                :columns="bankInterestColumns"
+              />
+            </div>
             <p
               v-if="!data.bankInterest.rows.length"
               class="py-4 text-center text-sm text-muted"
@@ -1486,12 +1500,14 @@ const exportItems = (
                 </p>
               </div>
             </template>
-            <UTable :data="data.accounts" :columns="accountColumns" />
+            <div class="overflow-x-auto">
+              <UTable :data="data.accounts" :columns="accountColumns" />
+            </div>
           </UCard>
 
           <!-- Grafik (penutup halaman) -->
           <div>
-            <div class="mb-3 flex items-center justify-between">
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
               <p
                 class="text-sm font-semibold uppercase tracking-wide text-muted"
               >
@@ -1503,9 +1519,9 @@ const exportItems = (
             </div>
 
             <div class="grid gap-6 lg:grid-cols-2">
-              <UCard>
+              <UCard class="min-w-0">
                 <template #header>
-                  <div class="flex items-center justify-between">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
                     <p class="font-medium">Pemasukan vs Pengeluaran</p>
                     <p class="text-xs text-muted">Total nominal</p>
                   </div>
@@ -1531,9 +1547,9 @@ const exportItems = (
                 />
               </UCard>
 
-              <UCard>
+              <UCard class="min-w-0">
                 <template #header>
-                  <div class="flex items-center justify-between">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
                     <p class="font-medium">Distribusi Akun per Tipe</p>
                     <p class="text-xs text-muted">
                       {{ (data?.accounts || []).length }} akun
@@ -1553,7 +1569,7 @@ const exportItems = (
                 />
               </UCard>
 
-              <UCard v-if="balanceSheetChart">
+              <UCard v-if="balanceSheetChart" class="min-w-0">
                 <template #header>
                   <p class="font-medium">Grafik Neraca</p>
                 </template>
@@ -1564,7 +1580,7 @@ const exportItems = (
                 />
               </UCard>
 
-              <UCard v-if="dailyCashChart">
+              <UCard v-if="dailyCashChart" class="min-w-0">
                 <template #header>
                   <p class="font-medium">Grafik Kas Harian</p>
                 </template>
@@ -1575,7 +1591,7 @@ const exportItems = (
                 />
               </UCard>
 
-              <UCard v-if="cashflowChart">
+              <UCard v-if="cashflowChart" class="min-w-0">
                 <template #header>
                   <p class="font-medium">Grafik Arus Kas</p>
                 </template>
@@ -1586,7 +1602,7 @@ const exportItems = (
                 />
               </UCard>
 
-              <UCard v-if="costRecapChart">
+              <UCard v-if="costRecapChart" class="min-w-0">
                 <template #header>
                   <p class="font-medium">Grafik Rekap Biaya per Akun</p>
                 </template>
@@ -1597,7 +1613,7 @@ const exportItems = (
                 />
               </UCard>
 
-              <UCard v-if="monitoringChart">
+              <UCard v-if="monitoringChart" class="min-w-0">
                 <template #header>
                   <p class="font-medium">Grafik Monitoring per Bulan</p>
                 </template>
@@ -1608,7 +1624,7 @@ const exportItems = (
                 />
               </UCard>
 
-              <UCard v-if="bankInterestChart">
+              <UCard v-if="bankInterestChart" class="min-w-0">
                 <template #header>
                   <p class="font-medium">Grafik Rekap Bunga Bank</p>
                 </template>

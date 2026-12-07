@@ -18,16 +18,16 @@ function displayValue(stat: { title: string, value: number | string }): string {
 </script>
 
 <template>
-  <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+  <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 sm:gap-4">
     <UCard
       v-for="(stat, index) in stats"
       :key="index"
       variant="subtle"
-      class="hover:z-1"
+      class="min-w-0 hover:z-1"
     >
       <template #header>
-        <div class="flex items-center gap-2">
-          <div class="p-2.5 rounded-full bg-primary/10 ring ring-inset ring-primary/25">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="p-2.5 shrink-0 rounded-full bg-primary/10 ring ring-inset ring-primary/25">
             <UIcon :name="stat.icon" class="size-5 text-primary" />
           </div>
           <p class="truncate font-normal text-muted text-xs uppercase">

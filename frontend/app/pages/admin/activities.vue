@@ -247,12 +247,12 @@ const actions = ['all', 'create', 'update', 'delete'] as const
     </template>
 
     <template #body>
-      <div class="space-y-5 p-4 lg:p-6">
+      <div class="space-y-5 p-4 lg:p-6 min-w-0">
         <!-- Toolbar: filters -->
         <div class="flex flex-col gap-3">
           <!-- First row: main filters -->
           <div class="flex flex-wrap items-end gap-3">
-            <div class="flex flex-col gap-1">
+            <div class="flex flex-col gap-1 w-full sm:w-auto">
               <label class="text-xs text-muted uppercase tracking-wide">Tipe Aksi</label>
               <USelect
                 v-model="actionFilter"
@@ -267,7 +267,7 @@ const actions = ['all', 'create', 'update', 'delete'] as const
               />
             </div>
 
-            <div class="flex flex-col gap-1">
+            <div class="flex flex-col gap-1 w-full sm:w-auto">
               <label class="text-xs text-muted uppercase tracking-wide">Resource Type</label>
               <USelect
                 v-model="resourceTypeFilter"
@@ -280,7 +280,7 @@ const actions = ['all', 'create', 'update', 'delete'] as const
               />
             </div>
 
-            <div class="flex flex-col gap-1 flex-1 min-w-[200px]">
+            <div class="flex flex-col gap-1 flex-1 min-w-0 w-full sm:min-w-[200px]">
               <label class="text-xs text-muted uppercase tracking-wide">Pencarian Actor</label>
               <UInput
                 v-model="actorFilter"
@@ -293,11 +293,11 @@ const actions = ['all', 'create', 'update', 'delete'] as const
 
           <!-- Second row: date range & search -->
           <div class="flex flex-wrap items-end gap-3">
-            <div class="flex flex-col gap-1">
+            <div class="flex flex-col gap-1 w-full sm:w-auto">
               <HomeDateRangePicker v-model="range" />
             </div>
 
-            <div class="flex gap-2 ml-auto">
+            <div class="flex flex-wrap gap-2 w-full sm:w-auto sm:ml-auto justify-end">
               <UButton color="primary" @click="applyFilters">
                 Terapkan Filter
               </UButton>
@@ -331,51 +331,53 @@ const actions = ['all', 'create', 'update', 'delete'] as const
 
         <!-- Table -->
         <UCard v-else>
-          <UTable :data="activitiesData?.items ?? []" :columns="columns">
-            <template #no-cell="{ row }">
-              <span class="text-muted">
-                {{
-                  (activitiesData?.page - 1)
-                    * (activitiesData?.page_size ?? pageSize)
-                    + row.index
-                    + 1
-                }}
-              </span>
-            </template>
+          <div class="overflow-x-auto">
+            <UTable :data="activitiesData?.items ?? []" :columns="columns">
+              <template #no-cell="{ row }">
+                <span class="text-muted">
+                  {{
+                    (activitiesData?.page - 1)
+                      * (activitiesData?.page_size ?? pageSize)
+                      + row.index
+                      + 1
+                  }}
+                </span>
+              </template>
 
-            <template #actor-name-cell="{ row }">
-              <span class="font-medium">{{ row.original.actor_name }}</span>
-            </template>
+              <template #actor-name-cell="{ row }">
+                <span class="font-medium">{{ row.original.actor_name }}</span>
+              </template>
 
-            <template #actor-role-cell="{ row }">
-              <UBadge
-                :color="row.original.actor_role === 'admin' ? 'error' : 'info'"
-                variant="soft"
-                class="capitalize"
-              >
-                {{ row.original.actor_role }}
-              </UBadge>
-            </template>
+              <template #actor-role-cell="{ row }">
+                <UBadge
+                  :color="row.original.actor_role === 'admin' ? 'error' : 'info'"
+                  variant="soft"
+                  class="capitalize"
+                >
+                  {{ row.original.actor_role }}
+                </UBadge>
+              </template>
 
-            <template #resource-type-cell="{ row }">
-              <span class="font-mono text-sm">{{
-                row.original.resource_type
-              }}</span>
-            </template>
+              <template #resource-type-cell="{ row }">
+                <span class="font-mono text-sm">{{
+                  row.original.resource_type
+                }}</span>
+              </template>
 
-            <template #actions-cell="{ row }">
-              <UButton
-                icon="i-lucide-eye"
-                size="xs"
-                color="primary"
-                variant="ghost"
-                aria-label="Lihat detail"
-                @click="openViewDetail(row.original)"
-              >
-                Detail
-              </UButton>
-            </template>
-          </UTable>
+              <template #actions-cell="{ row }">
+                <UButton
+                  icon="i-lucide-eye"
+                  size="xs"
+                  color="primary"
+                  variant="ghost"
+                  aria-label="Lihat detail"
+                  @click="openViewDetail(row.original)"
+                >
+                  Detail
+                </UButton>
+              </template>
+            </UTable>
+          </div>
 
           <UEmpty
             v-if="!activitiesData?.items?.length && !pending"
@@ -389,7 +391,7 @@ const actions = ['all', 'create', 'update', 'delete'] as const
             v-if="activitiesData?.pages"
             class="flex flex-wrap items-center justify-between gap-3 border-t border-default px-2 pt-3 mt-2"
           >
-            <div class="flex items-center gap-3">
+            <div class="flex flex-wrap items-center gap-3">
               <span class="text-xs text-muted">
                 Menampilkan
                 <span class="font-medium text-foreground">
@@ -424,7 +426,7 @@ const actions = ['all', 'create', 'update', 'delete'] as const
   </UDashboardPanel>
 
   <!-- Modal View Detail -->
-  <UModal v-model:open="viewModalOpen" :ui="{ content: 'max-w-4xl' }">
+  <UModal v-model:open="viewModalOpen" :ui="{ content: 'w-[calc(100vw-2rem)] sm:max-w-4xl' }">
     <template #title>
       <div class="flex items-center gap-2">
         <UIcon
@@ -522,7 +524,7 @@ const actions = ['all', 'create', 'update', 'delete'] as const
           v-if="selectedActivity.old_values"
           class="p-4 bg-elevated rounded-lg"
         >
-          <div class="flex items-center justify-between mb-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
             <p class="text-xs text-muted uppercase tracking-wide">
               Nilai Sebelum (Old)
             </p>
@@ -545,7 +547,7 @@ const actions = ['all', 'create', 'update', 'delete'] as const
           v-if="selectedActivity.new_values"
           class="p-4 bg-elevated rounded-lg"
         >
-          <div class="flex items-center justify-between mb-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
             <p class="text-xs text-muted uppercase tracking-wide">
               Nilai Setelah (New)
             </p>
@@ -572,13 +574,13 @@ const actions = ['all', 'create', 'update', 'delete'] as const
             Informasi Jaringan
           </p>
           <div class="space-y-1 text-sm">
-            <div class="flex justify-between">
+            <div class="flex flex-wrap justify-between gap-2">
               <span class="text-muted">IP Address:</span>
               <span class="font-mono">{{ selectedActivity.ip_address }}</span>
             </div>
-            <div class="flex justify-between">
-              <span class="text-muted">User Agent:</span>
-              <span class="text-sm truncate">{{
+            <div class="flex flex-wrap justify-between gap-2 min-w-0">
+              <span class="text-muted shrink-0">User Agent:</span>
+              <span class="text-sm truncate min-w-0">{{
                 selectedActivity.user_agent || "-"
               }}</span>
             </div>

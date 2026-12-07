@@ -176,7 +176,7 @@ const columns: TableColumn<Notifications>[] = [
   <UModal
     :open="open"
     title="Notifikasi Sistem"
-    :ui="{ content: 'max-w-5xl' }"
+    :ui="{ content: 'w-[calc(100vw-2rem)] sm:max-w-5xl' }"
     @update:open="emit('update:open', $event)"
   >
     <template #body>
@@ -200,7 +200,7 @@ const columns: TableColumn<Notifications>[] = [
             placeholder="Cari judul, pesan, pengguna, atau tipe..."
             class="w-full sm:w-72"
           />
-          <div class="flex items-center gap-2">
+          <div class="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto">
             <span class="text-xs text-muted">
               {{ filtered.length }} notifikasi
             </span>
@@ -213,11 +213,13 @@ const columns: TableColumn<Notifications>[] = [
           </div>
         </div>
 
-        <UTable
-          :data="paged"
-          :column-pinning="columnPinning"
-          :columns="columns"
-        />
+        <div class="overflow-x-auto">
+          <UTable
+            :data="paged"
+            :column-pinning="columnPinning"
+            :columns="columns"
+          />
+        </div>
 
         <UEmpty
           v-if="!paged.length"
@@ -228,7 +230,7 @@ const columns: TableColumn<Notifications>[] = [
 
         <div
           v-if="filtered.length > PAGE_SIZE"
-          class="flex items-center justify-end border-t border-default pt-3 mt-3"
+          class="flex flex-wrap items-center justify-end border-t border-default pt-3 mt-3"
         >
           <UPagination
             v-model:page="page"
@@ -243,7 +245,7 @@ const columns: TableColumn<Notifications>[] = [
   <!-- ── Modal Detail Notifikasi ── -->
   <UModal
     :open="detailOpen"
-    :ui="{ content: 'max-w-lg' }"
+    :ui="{ content: 'w-[calc(100vw-2rem)] sm:max-w-lg' }"
     @update:open="
       (val) => {
         if (!val) closeDetail();
@@ -260,7 +262,7 @@ const columns: TableColumn<Notifications>[] = [
     <template #body>
       <div v-if="selectedNotif" class="space-y-4">
         <!-- Badge tipe + status -->
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <UBadge
             :color="typeColor[selectedNotif.type] ?? 'neutral'"
             variant="subtle"
@@ -333,7 +335,7 @@ const columns: TableColumn<Notifications>[] = [
     </template>
 
     <template #footer>
-      <div class="flex justify-end gap-2">
+      <div class="flex flex-wrap justify-end gap-2 w-full">
         <UButton color="neutral" variant="ghost" @click="closeDetail">
           Kembali ke Notifikasi
         </UButton>

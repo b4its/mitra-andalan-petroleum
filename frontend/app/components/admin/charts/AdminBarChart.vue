@@ -87,7 +87,7 @@ const chartOptions = computed(() => ({
 </script>
 
 <template>
-  <div :style="{ height: (height || 280) + 'px' }" class="w-full cursor-pointer">
+  <div :style="{ height: (height || 280) + 'px' }" class="relative w-full min-w-0 cursor-pointer">
     <Bar :data="chartData" :options="chartOptions" />
   </div>
 </template>

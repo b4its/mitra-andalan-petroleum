@@ -88,7 +88,7 @@ const chartOptions = computed(() => ({
 </script>
 
 <template>
-  <div :style="{ height: (height || 260) + 'px' }" class="w-full cursor-pointer">
+  <div :style="{ height: (height || 260) + 'px' }" class="relative w-full min-w-0 cursor-pointer">
     <Doughnut :data="chartData" :options="chartOptions" />
   </div>
 </template>

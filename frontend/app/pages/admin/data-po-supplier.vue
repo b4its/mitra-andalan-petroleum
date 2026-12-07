@@ -137,81 +137,83 @@ async function onRilisDana(id: string) {
           <UDashboardSidebarCollapse />
         </template>
         <template #right>
-          <div class="flex items-center gap-2">
-            <UInput
-              v-model="search"
-              icon="i-lucide-search"
-              placeholder="Cari nomor PO atau status..."
-              class="w-full sm:w-64"
-            />
-            <UButton
-              icon="i-lucide-refresh-cw"
-              color="neutral"
-              variant="ghost"
-              @click="refresh()"
-            />
-          </div>
+          <UButton
+            icon="i-lucide-refresh-cw"
+            color="neutral"
+            variant="ghost"
+            @click="refresh()"
+          />
         </template>
       </UDashboardNavbar>
     </template>
 
     <template #body>
-      <div class="p-4 lg:p-6">
+      <div class="flex flex-col gap-4 p-4 lg:p-6 min-w-0">
+        <div class="flex items-center gap-2">
+          <UInput
+            v-model="search"
+            icon="i-lucide-search"
+            placeholder="Cari nomor PO atau status..."
+            class="w-full sm:w-72"
+          />
+        </div>
+
         <UCard>
           <div v-if="pending" class="space-y-3">
             <USkeleton v-for="i in 5" :key="i" class="h-12 rounded-lg" />
           </div>
-          <UTable
-            v-else
-            ref="table"
-            v-model:pagination="pagination"
-            :data="pos"
-            :columns="columns"
-            :column-pinning="columnPinning"
-            :ui="{
-              base: 'table-fixed border-separate border-spacing-0',
-              thead: '[&>tr]:bg-elevated/50 [&>tr]:after:content-none',
-              tbody: '[&>tr]:last:[&>td]:border-b-0',
-              th: 'first:rounded-l-lg last:rounded-r-lg border-y border-default first:border-l last:border-r',
-              td: 'border-b border-default'
-            }"
-            :pagination-options="{
-              getPaginationRowModel: getPaginationRowModel()
-            }"
-          >
-            <template #actions-cell="{ row }">
-              <div class="flex items-center gap-2">
-                <UButton
-                  v-if="!row.original.status_rilis_dana && can('admin.po_supplier_release', 'approve')"
-                  icon="i-lucide-hand-coins"
-                  size="sm"
-                  color="warning"
-                  variant="soft"
-                  :loading="rilisLoading"
-                  @click="onRilisDana(row.original.id)"
-                >
-                  Rilis Dana
-                </UButton>
-                <UButton
-                  v-else
-                  :to="`/marketing/detail-supplier/po-supplier-${row.original.id}`"
-                  variant="solid"
-                  size="sm"
-                  color="primary"
-                  icon="i-lucide-file-text"
-                >
-                  Lihat Surat
-                </UButton>
-              </div>
-            </template>
-          </UTable>
+          <div v-else class="overflow-x-auto">
+            <UTable
+              ref="table"
+              v-model:pagination="pagination"
+              :data="pos"
+              :columns="columns"
+              :column-pinning="columnPinning"
+              :ui="{
+                base: 'min-w-[740px] w-full border-separate border-spacing-0',
+                thead: '[&>tr]:bg-elevated/50 [&>tr]:after:content-none',
+                tbody: '[&>tr]:last:[&>td]:border-b-0',
+                th: 'first:rounded-l-lg last:rounded-r-lg border-y border-default first:border-l last:border-r',
+                td: 'border-b border-default'
+              }"
+              :pagination-options="{
+                getPaginationRowModel: getPaginationRowModel()
+              }"
+            >
+              <template #actions-cell="{ row }">
+                <div class="flex items-center gap-2">
+                  <UButton
+                    v-if="!row.original.status_rilis_dana && can('admin.po_supplier_release', 'approve')"
+                    icon="i-lucide-hand-coins"
+                    size="sm"
+                    color="warning"
+                    variant="soft"
+                    :loading="rilisLoading"
+                    @click="onRilisDana(row.original.id)"
+                  >
+                    Rilis Dana
+                  </UButton>
+                  <UButton
+                    v-else
+                    :to="`/marketing/detail-supplier/po-supplier-${row.original.id}`"
+                    variant="solid"
+                    size="sm"
+                    color="primary"
+                    icon="i-lucide-file-text"
+                  >
+                    Lihat Surat
+                  </UButton>
+                </div>
+              </template>
+            </UTable>
+          </div>
           <p
             v-if="!pending && pos.length === 0"
             class="py-6 text-center text-sm text-neutral-500"
           >
             Belum ada data Purchase Order Supplier
           </p>
-          <div class="flex justify-end border-t border-default pt-4 px-4">
+          <div class="flex flex-wrap justify-end border-t border-default pt-4 px-4">
             <UPagination
               :page="
                 (table?.tableApi?.getState().pagination.pageIndex || 0) + 1

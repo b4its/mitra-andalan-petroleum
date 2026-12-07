@@ -436,17 +436,17 @@ const searchPlaceholder = computed(() => {
 <template>
   <UModal
     :open="open"
-    :ui="{ content: 'max-w-3xl' }"
+    :ui="{ content: 'w-[calc(100vw-2rem)] sm:max-w-3xl' }"
     @update:open="emit('update:open', $event)"
   >
     <template #title>
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2 min-w-0">
         <UIcon
           v-if="metric?.key"
           name="i-lucide-table-2"
-          class="size-4 text-primary"
+          class="size-4 shrink-0 text-primary"
         />
-        {{ metric?.title ?? "Rincian Data" }}
+        <span class="truncate">{{ metric?.title ?? "Rincian Data" }}</span>
       </div>
     </template>
 
@@ -454,7 +454,7 @@ const searchPlaceholder = computed(() => {
       <div v-if="metric" class="space-y-4">
         <!-- Summary metric -->
         <div class="rounded-lg bg-muted/50 p-4 space-y-1">
-          <div class="flex items-center justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <p class="text-sm font-medium text-highlighted">
               {{ metric.title }}
             </p>
@@ -510,12 +510,14 @@ const searchPlaceholder = computed(() => {
           </div>
 
           <!-- Tabel kolom dinamis -->
-          <UTable :data="filteredItems" :columns="columns" />
+          <div class="overflow-x-auto">
+            <UTable :data="filteredItems" :columns="columns" />
+          </div>
 
           <!-- Subtotal nilai dari item yang tampil -->
           <div
             v-if="hasValueColumn && filteredItems.length > 0"
-            class="flex items-center justify-between rounded-lg bg-muted/40 px-4 py-2 text-sm"
+            class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted/40 px-4 py-2 text-sm"
           >
             <span class="text-muted">
               Subtotal
@@ -540,7 +542,7 @@ const searchPlaceholder = computed(() => {
           <!-- Pagination (server-side untuk load lebih banyak) -->
           <div
             v-if="(data?.total || 0) > 50"
-            class="flex items-center justify-between border-t border-default pt-3"
+            class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-default pt-3"
           >
             <p class="text-xs text-muted">
               {{ data?.total }} total record

@@ -368,27 +368,24 @@ const modalTitle = computed(() => {
     </template>
 
     <template #body>
-      <div class="space-y-5 p-4 lg:p-6">
+      <div class="space-y-5 p-4 lg:p-6 min-w-0">
         <!-- Toolbar: filter + aksi -->
-        <div class="flex flex-col gap-3">
-          <div class="flex flex-wrap items-end gap-3">
-            <UInput
-              v-model="search"
-              icon="i-lucide-search"
-              placeholder="Cari nama, email, telepon, alamat..."
-              class="w-full sm:w-72"
-            />
-          </div>
-          <div class="flex flex-wrap justify-end gap-2">
-            <UButton
-              v-if="can('master.suppliers', 'create')"
-              icon="i-lucide-circle-plus"
-              color="primary"
-              @click="openAdd"
-            >
-              Tambah Supplier
-            </UButton>
-          </div>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <UInput
+            v-model="search"
+            icon="i-lucide-search"
+            placeholder="Cari nama, email, telepon, alamat..."
+            class="w-full sm:w-72"
+          />
+          <UButton
+            v-if="can('master.suppliers', 'create')"
+            icon="i-lucide-circle-plus"
+            color="primary"
+            class="w-full sm:w-auto justify-center"
+            @click="openAdd"
+          >
+            Tambah Supplier
+          </UButton>
         </div>
 
         <!-- Skeleton -->
@@ -398,38 +395,40 @@ const modalTitle = computed(() => {
 
         <!-- Tabel -->
         <UCard v-else>
-          <UTable :data="paged" :columns="columns">
-            <template #actions-cell="{ row }">
-              <div class="flex items-center gap-2">
-                <UButton
-                  icon="i-lucide-eye"
-                  size="xs"
-                  color="neutral"
-                  variant="ghost"
-                  aria-label="Lihat detail"
-                  @click="openView(row.original)"
-                />
-                <UButton
-                  v-if="can('master.suppliers', 'update')"
-                  icon="i-lucide-pencil"
-                  size="xs"
-                  color="primary"
-                  variant="ghost"
-                  aria-label="Ubah supplier"
-                  @click="openEdit(row.original)"
-                />
-                <UButton
-                  v-if="can('master.suppliers', 'delete')"
-                  icon="i-lucide-trash-2"
-                  size="xs"
-                  color="error"
-                  variant="ghost"
-                  aria-label="Hapus supplier"
-                  @click="openDelete(row.original)"
-                />
-              </div>
-            </template>
-          </UTable>
+          <div class="overflow-x-auto">
+            <UTable :data="paged" :columns="columns">
+              <template #actions-cell="{ row }">
+                <div class="flex items-center gap-2">
+                  <UButton
+                    icon="i-lucide-eye"
+                    size="xs"
+                    color="neutral"
+                    variant="ghost"
+                    aria-label="Lihat detail"
+                    @click="openView(row.original)"
+                  />
+                  <UButton
+                    v-if="can('master.suppliers', 'update')"
+                    icon="i-lucide-pencil"
+                    size="xs"
+                    color="primary"
+                    variant="ghost"
+                    aria-label="Ubah supplier"
+                    @click="openEdit(row.original)"
+                  />
+                  <UButton
+                    v-if="can('master.suppliers', 'delete')"
+                    icon="i-lucide-trash-2"
+                    size="xs"
+                    color="error"
+                    variant="ghost"
+                    aria-label="Hapus supplier"
+                    @click="openDelete(row.original)"
+                  />
+                </div>
+              </template>
+            </UTable>
+          </div>
           <UEmpty
             v-if="!paged.length && !pending"
             icon="i-lucide-building-2"
@@ -437,7 +436,7 @@ const modalTitle = computed(() => {
             description="Belum ada supplier yang cocok dengan pencarian."
           />
           <div
-            class="flex items-center justify-between border-t border-default px-2 pt-3 mt-2"
+            class="flex flex-wrap items-center justify-between gap-2 border-t border-default px-2 pt-3 mt-2"
           >
             <span class="text-xs text-muted">
               {{ filtered.length }} supplier{{ search ? " ditemukan" : "" }}
@@ -455,7 +454,7 @@ const modalTitle = computed(() => {
   </UDashboardPanel>
 
   <!-- ── Modal Add / Edit / View ── -->
-  <UModal v-model:open="modalOpen" :ui="{ content: 'max-w-xl' }">
+  <UModal v-model:open="modalOpen" :ui="{ content: 'w-[calc(100vw-2rem)] sm:max-w-xl' }">
     <template #title>
       {{ modalTitle }}
     </template>
@@ -544,7 +543,7 @@ const modalTitle = computed(() => {
               {{ selectedSupplier.id }}
             </p>
           </div>
-          <div class="col-span-2">
+          <div class="sm:col-span-2">
             <p class="text-xs text-muted uppercase tracking-wide mb-1">
               Alamat
             </p>
@@ -646,7 +645,7 @@ const modalTitle = computed(() => {
     </template>
 
     <template #footer>
-      <div class="flex justify-end gap-2">
+      <div class="flex flex-wrap justify-end gap-2 w-full">
         <UButton
           v-if="modalMode !== 'view'"
           color="primary"
@@ -667,7 +666,7 @@ const modalTitle = computed(() => {
   </UModal>
 
   <!-- ── Modal Konfirmasi Delete ── -->
-  <UModal v-model:open="deleteOpen" :ui="{ content: 'max-w-md' }">
+  <UModal v-model:open="deleteOpen" :ui="{ content: 'w-[calc(100vw-2rem)] sm:max-w-md' }">
     <template #title>
       <div class="flex items-center gap-2 text-error">
         <UIcon name="i-lucide-triangle-alert" class="size-5" />
@@ -683,7 +682,7 @@ const modalTitle = computed(() => {
       </p>
     </template>
     <template #footer>
-      <div class="flex justify-end gap-2">
+      <div class="flex flex-wrap justify-end gap-2 w-full">
         <UButton
           color="neutral"
           variant="ghost"

@@ -119,20 +119,20 @@ function handleViewRecords() {
 <template>
   <UModal
     :open="open"
-    :ui="{ content: 'max-w-lg' }"
+    :ui="{ content: 'w-[calc(100vw-2rem)] sm:max-w-lg' }"
     @update:open="emit('update:open', $event)"
   >
     <template #title>
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2 min-w-0">
         <UIcon
           :name="
             payload?.chartType === 'bar'
               ? 'i-lucide-chart-bar'
               : 'i-lucide-chart-pie'
           "
-          class="size-4 text-primary"
+          class="size-4 shrink-0 text-primary"
         />
-        {{ title }}
+        <span class="truncate">{{ title }}</span>
       </div>
     </template>
 
@@ -140,7 +140,7 @@ function handleViewRecords() {
       <div v-if="summary" class="space-y-4">
         <!-- Ringkasan klik -->
         <div class="rounded-lg bg-muted/50 p-4 space-y-2">
-          <div class="flex items-center justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <p class="text-xs text-muted uppercase tracking-wide">
                 {{ payload?.chartType === "bar" ? "Dataset" : "Status" }}
@@ -202,15 +202,15 @@ function handleViewRecords() {
     </template>
 
     <template #footer>
-      <UButton
-        color="primary"
-        icon="i-lucide-table-2"
-        @click="handleViewRecords"
-      >
-        Lihat Record
-      </UButton>
+      <div class="flex flex-wrap items-center justify-between gap-2 w-full">
+        <UButton
+          color="primary"
+          icon="i-lucide-table-2"
+          @click="handleViewRecords"
+        >
+          Lihat Record
+        </UButton>
 
-      <div class="flex items-center justify-end gap-2">
         <UButton
           color="neutral"
           variant="ghost"

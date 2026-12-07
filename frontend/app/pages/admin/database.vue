@@ -190,7 +190,7 @@ async function clearDatabase() {
     </template>
 
     <template #body>
-      <div class="space-y-6 p-4 lg:p-6">
+      <div class="space-y-6 p-4 lg:p-6 min-w-0">
         <UAlert
           icon="i-lucide-triangle-alert"
           color="warning"
@@ -200,11 +200,11 @@ async function clearDatabase() {
         />
 
         <div class="grid gap-6 lg:grid-cols-2">
-          <UCard>
+          <UCard class="min-w-0">
             <template #header>
               <div class="flex items-center gap-3">
-                <UIcon name="i-lucide-download" class="size-5 text-success" />
-                <div>
+                <UIcon name="i-lucide-download" class="size-5 shrink-0 text-success" />
+                <div class="min-w-0">
                   <h2 class="font-semibold">
                     Ekspor Data SQL
                   </h2>
@@ -225,6 +225,7 @@ async function clearDatabase() {
                 color="success"
                 icon="i-lucide-database-backup"
                 :loading="exporting"
+                class="w-full sm:w-auto justify-center"
                 @click="openConfirm('export')"
               >
                 Export SQL
@@ -232,11 +233,11 @@ async function clearDatabase() {
             </div>
           </UCard>
 
-          <UCard>
+          <UCard class="min-w-0">
             <template #header>
               <div class="flex items-center gap-3">
-                <UIcon name="i-lucide-upload" class="size-5 text-warning" />
-                <div>
+                <UIcon name="i-lucide-upload" class="size-5 shrink-0 text-warning" />
+                <div class="min-w-0">
                   <h2 class="font-semibold">
                     Import Data SQL
                   </h2>
@@ -271,6 +272,7 @@ async function clearDatabase() {
                 color="warning"
                 :disabled="!canImport"
                 :loading="importing"
+                class="w-full sm:w-auto justify-center"
                 @click="openConfirm('import')"
               >
                 Import SQL
@@ -279,11 +281,11 @@ async function clearDatabase() {
           </UCard>
         </div>
 
-        <UCard>
+        <UCard class="min-w-0">
           <template #header>
             <div class="flex items-center gap-3">
-              <UIcon name="i-lucide-trash-2" class="size-5 text-error" />
-              <div>
+              <UIcon name="i-lucide-trash-2" class="size-5 shrink-0 text-error" />
+              <div class="min-w-0">
                 <h2 class="font-semibold">
                   Bersihkan Database
                 </h2>
@@ -295,7 +297,7 @@ async function clearDatabase() {
           </template>
 
           <div class="grid gap-4 lg:grid-cols-[1fr_auto] lg:items-end">
-            <div class="space-y-4">
+            <div class="space-y-4 min-w-0">
               <UAlert
                 icon="i-lucide-triangle-alert"
                 color="error"
@@ -320,6 +322,7 @@ async function clearDatabase() {
               color="error"
               :disabled="!canClear"
               :loading="clearing"
+              class="w-full lg:w-auto justify-center"
               @click="openConfirm('clear')"
             >
               Bersihkan Database
@@ -330,7 +333,7 @@ async function clearDatabase() {
     </template>
   </UDashboardPanel>
 
-  <UModal v-model:open="confirmOpen" :ui="{ content: 'max-w-md' }">
+  <UModal v-model:open="confirmOpen" :ui="{ content: 'w-[calc(100vw-2rem)] sm:max-w-md' }">
     <template #title>
       <div class="flex items-center gap-2">
         <UIcon
@@ -350,7 +353,7 @@ async function clearDatabase() {
     </template>
 
     <template #footer>
-      <div class="flex w-full justify-end gap-2">
+      <div class="flex flex-wrap w-full justify-end gap-2">
         <UButton
           :color="confirmContent.color"
           :icon="confirmContent.icon"

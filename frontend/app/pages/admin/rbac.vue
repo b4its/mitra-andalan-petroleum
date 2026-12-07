@@ -556,7 +556,8 @@ async function refreshAll() {
         </template>
         <template #right>
           <UBadge v-if="pendingChangeCount > 0" color="warning" variant="subtle">
-            {{ pendingChangeCount }} perubahan belum disimpan
+            <span class="sm:hidden">{{ pendingChangeCount }} ubah</span>
+            <span class="hidden sm:inline">{{ pendingChangeCount }} perubahan belum disimpan</span>
           </UBadge>
           <UButton
             icon="i-lucide-refresh-cw"
@@ -565,14 +566,14 @@ async function refreshAll() {
             :loading="pendingUsers || loadingUserDetail"
             @click="refreshAll()"
           >
-            Muat Ulang
+            <span class="hidden sm:inline">Muat Ulang</span>
           </UButton>
         </template>
       </UDashboardNavbar>
     </template>
 
     <template #body>
-      <div class="space-y-6 p-4 lg:p-6">
+      <div class="space-y-6 p-4 lg:p-6 min-w-0">
         <!-- Guard ketat jika bukan Admin -->
         <UAlert
           v-if="!isAdmin"
@@ -596,9 +597,9 @@ async function refreshAll() {
 
           <!-- Ringkasan Atas -->
           <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <UCard>
-              <div class="flex items-center justify-between">
-                <div>
+            <UCard class="min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
                   <p class="text-xs font-medium text-muted uppercase tracking-wide">
                     Total Pengguna
                   </p>
@@ -606,15 +607,15 @@ async function refreshAll() {
                     {{ roleCounts.all ?? allUsers.length }}
                   </p>
                 </div>
-                <div class="rounded-lg bg-primary/10 p-2.5 text-primary">
+                <div class="rounded-lg bg-primary/10 p-2.5 shrink-0 text-primary">
                   <UIcon name="i-lucide-users" class="size-5" />
                 </div>
               </div>
             </UCard>
 
-            <UCard>
-              <div class="flex items-center justify-between">
-                <div>
+            <UCard class="min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
                   <p class="text-xs font-medium text-muted uppercase tracking-wide">
                     Fitur Terkelola
                   </p>
@@ -622,34 +623,34 @@ async function refreshAll() {
                     {{ features.length }}
                   </p>
                 </div>
-                <div class="rounded-lg bg-info/10 p-2.5 text-info">
+                <div class="rounded-lg bg-info/10 p-2.5 shrink-0 text-info">
                   <UIcon name="i-lucide-layers" class="size-5" />
                 </div>
               </div>
             </UCard>
 
-            <UCard>
-              <div class="flex items-center justify-between">
-                <div>
+            <UCard class="min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
                   <p class="text-xs font-medium text-muted uppercase tracking-wide">
                     Pengguna Terpilih
                   </p>
-                  <p class="mt-1 text-lg font-bold truncate max-w-44">
+                  <p class="mt-1 text-lg font-bold truncate">
                     {{ selectedUserDetail?.user.name || selectedUserSummary?.name || '-' }}
                   </p>
                   <p class="text-xs text-muted capitalize">
                     Role utama: {{ roleLabelMap[primaryRole] || primaryRole || '-' }}
                   </p>
                 </div>
-                <div class="rounded-lg bg-warning/10 p-2.5 text-warning">
+                <div class="rounded-lg bg-warning/10 p-2.5 shrink-0 text-warning">
                   <UIcon name="i-lucide-user-check" class="size-5" />
                 </div>
               </div>
             </UCard>
 
-            <UCard>
-              <div class="flex items-center justify-between">
-                <div>
+            <UCard class="min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
                   <p class="text-xs font-medium text-muted uppercase tracking-wide">
                     Akses Aktif User Ini
                   </p>
@@ -660,7 +661,7 @@ async function refreshAll() {
                     {{ draftAllowedCount.allowed }} / {{ draftAllowedCount.total }} izin fitur aktif
                   </p>
                 </div>
-                <div class="rounded-lg bg-success/10 p-2.5 text-success">
+                <div class="rounded-lg bg-success/10 p-2.5 shrink-0 text-success">
                   <UIcon name="i-lucide-key-round" class="size-5" />
                 </div>
               </div>
@@ -675,7 +676,7 @@ async function refreshAll() {
                ════════════════════════════════════════════════════════ -->
           <div v-if="activeTab === 'users'" class="grid grid-cols-1 gap-6 xl:grid-cols-12">
             <!-- Panel Kiri: Filter Role + Pencarian + Daftar User -->
-            <div class="xl:col-span-4 space-y-4">
+            <div class="xl:col-span-4 space-y-4 min-w-0">
               <UCard>
                 <template #header>
                   <div class="flex items-center justify-between gap-2">
@@ -798,7 +799,7 @@ async function refreshAll() {
             </div>
 
             <!-- Panel Kanan: Editor Hak Akses Per User -->
-            <div class="xl:col-span-8 space-y-5">
+            <div class="xl:col-span-8 space-y-5 min-w-0">
               <UAlert
                 v-if="userDetailError"
                 color="error"
@@ -849,13 +850,13 @@ async function refreshAll() {
                       </p>
                     </div>
 
-                    <div class="flex flex-wrap items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                       <span class="text-xs font-medium text-muted">Role Utama:</span>
                       <USelect
                         :model-value="selectedUserDetail.user.role"
                         :items="roles.map(r => ({ label: r.label, value: r.key }))"
                         :disabled="updatingPrimaryRole || selectedUserDetail.user.id === currentUser?.id"
-                        class="w-44"
+                        class="w-full sm:w-44"
                         @update:model-value="(val: string) => onChangePrimaryRole(val)"
                       />
                     </div>
@@ -951,7 +952,7 @@ async function refreshAll() {
                   </template>
 
                   <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-                    <div class="flex flex-wrap items-center gap-2.5">
+                    <div class="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
                       <UInput
                         v-model="featureSearch"
                         icon="i-lucide-search"
@@ -1181,7 +1182,7 @@ async function refreshAll() {
 
                           <div
                             v-if="!isSelectedUserLocked && !feat.admin_only && feat.actions.length > 1"
-                            class="flex items-center gap-1.5 pl-2 border-l border-default"
+                            class="flex items-center gap-1.5 sm:pl-2 sm:border-l border-default"
                           >
                             <UButton
                               size="xs"
@@ -1207,7 +1208,7 @@ async function refreshAll() {
           <div v-else-if="activeTab === 'summary'" class="space-y-4">
             <UCard>
               <div class="flex flex-wrap items-center justify-between gap-3">
-                <div class="flex flex-wrap items-center gap-2.5">
+                <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
                   <UInput
                     v-model="summarySearch"
                     icon="i-lucide-search"
@@ -1341,7 +1342,7 @@ async function refreshAll() {
   </UDashboardPanel>
 
   <!-- Modal Salin dari User Lain -->
-  <UModal v-model:open="copyModalOpen" :ui="{ content: 'max-w-md' }">
+  <UModal v-model:open="copyModalOpen" :ui="{ content: 'w-[calc(100vw-2rem)] sm:max-w-md' }">
     <template #title>
       Salin Hak Akses ke "{{ selectedUserDetail?.user.name }}"
     </template>
@@ -1381,7 +1382,7 @@ async function refreshAll() {
   </UModal>
 
   <!-- Modal Konfirmasi Reset Default Role -->
-  <UModal v-model:open="resetConfirmOpen" :ui="{ content: 'max-w-md' }">
+  <UModal v-model:open="resetConfirmOpen" :ui="{ content: 'w-[calc(100vw-2rem)] sm:max-w-md' }">
     <template #title>
       Reset Hak Akses "{{ selectedUserDetail?.user.name }}"?
     </template>

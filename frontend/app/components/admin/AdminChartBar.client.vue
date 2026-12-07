@@ -56,28 +56,30 @@ function tooltipTemplate(d: unknown, _i: number, cat: string): string {
       </div>
     </template>
 
-    <VisXYContainer
-      :data="data"
-      :padding="{ top: 20, bottom: 20, left: 40, right: 16 }"
-      :height="320"
-      class="w-full"
-    >
-      <VisGroupedBar
-        :x="xAccessor"
-        :y="yAccessors"
-        :color="colorAccessor"
-        :bar-padding="0.1"
-        :group-padding="0.2"
-      />
-      <VisAxis
-        type="x"
-        :x="xAccessor"
-        :tick-format="tickFormat"
-        :num-ticks="data.length"
-      />
-      <VisAxis type="y" :grid-line="true" />
-      <VisTooltip :template="tooltipTemplate" />
-    </VisXYContainer>
+    <div class="w-full min-w-0 overflow-x-auto">
+      <VisXYContainer
+        :data="data"
+        :padding="{ top: 20, bottom: 20, left: 40, right: 16 }"
+        :height="320"
+        class="w-full min-w-[320px]"
+      >
+        <VisGroupedBar
+          :x="xAccessor"
+          :y="yAccessors"
+          :color="colorAccessor"
+          :bar-padding="0.1"
+          :group-padding="0.2"
+        />
+        <VisAxis
+          type="x"
+          :x="xAccessor"
+          :tick-format="tickFormat"
+          :num-ticks="data.length"
+        />
+        <VisAxis type="y" :grid-line="true" />
+        <VisTooltip :template="tooltipTemplate" />
+      </VisXYContainer>
+    </div>
   </UCard>
 </template>
 

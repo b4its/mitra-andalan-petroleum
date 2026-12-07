@@ -221,7 +221,7 @@ function openDetail(id: string) {
     </template>
 
     <template #body>
-      <div class="space-y-6 p-4 lg:p-6">
+      <div class="space-y-6 p-4 lg:p-6 min-w-0">
         <!-- Skeleton -->
         <template v-if="pending">
           <div class="grid gap-4 sm:grid-cols-3">
@@ -245,8 +245,13 @@ function openDetail(id: string) {
           </UCard>
 
           <!-- Stats -->
-          <div v-if="olStats.length" class="grid gap-4 sm:grid-cols-3">
-            <UCard v-for="m in olStats" :key="m.key" variant="subtle">
+          <div v-if="olStats.length" class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <UCard
+              v-for="m in olStats"
+              :key="m.key"
+              variant="subtle"
+              class="min-w-0"
+            >
               <template #leading>
                 <UIcon :name="m.icon" class="size-5 text-primary" />
               </template>
@@ -267,7 +272,7 @@ function openDetail(id: string) {
             <template #header>
               <div class="flex items-center justify-between gap-3 flex-wrap">
                 <p class="font-medium">Data Surat Penawaran</p>
-                <div class="flex flex-wrap items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                   <USelect
                     v-model="statusFilter"
                     :items="statusOptions"
@@ -285,19 +290,21 @@ function openDetail(id: string) {
                 </div>
               </div>
             </template>
-            <UTable :data="paged" :columns="columns">
-              <template #actions-cell="{ row }">
-                <UButton
-                  icon="i-lucide-eye"
-                  size="xs"
-                  color="neutral"
-                  variant="soft"
-                  @click="openDetail(row.original.id)"
-                >
-                  Selengkapnya
-                </UButton>
-              </template>
-            </UTable>
+            <div class="overflow-x-auto">
+              <UTable :data="paged" :columns="columns">
+                <template #actions-cell="{ row }">
+                  <UButton
+                    icon="i-lucide-eye"
+                    size="xs"
+                    color="neutral"
+                    variant="soft"
+                    @click="openDetail(row.original.id)"
+                  >
+                    Selengkapnya
+                  </UButton>
+                </template>
+              </UTable>
+            </div>
             <UEmpty
               v-if="!paged.length"
               icon="i-lucide-file-search"
@@ -305,7 +312,7 @@ function openDetail(id: string) {
             />
             <div
               v-if="filtered.length > PAGE_SIZE"
-              class="flex items-center justify-between border-t border-default pt-3 px-2 mt-2"
+              class="flex flex-wrap items-center justify-between gap-2 border-t border-default pt-3 px-2 mt-2"
             >
               <p class="text-xs text-muted">{{ filtered.length }} total</p>
               <UPagination
@@ -318,7 +325,7 @@ function openDetail(id: string) {
 
           <!-- Grafik (penutup halaman) -->
           <div>
-            <div class="mb-3 flex items-center justify-between">
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
               <p
                 class="text-sm font-semibold uppercase tracking-wide text-muted"
               >
@@ -327,9 +334,9 @@ function openDetail(id: string) {
               <p class="text-xs text-muted">Visualisasi data marketing</p>
             </div>
             <div class="grid gap-6 lg:grid-cols-2">
-              <UCard>
+              <UCard class="min-w-0">
                 <template #header>
-                  <div class="flex items-center justify-between">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
                     <p class="font-medium">
                       Tren Surat Penawaran & Purchase Order per Periode
                     </p>
@@ -359,9 +366,9 @@ function openDetail(id: string) {
                   title="Belum ada data tren"
                 />
               </UCard>
-              <UCard>
+              <UCard class="min-w-0">
                 <template #header>
-                  <div class="flex items-center justify-between">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
                     <p class="font-medium">Distribusi Status Surat Penawaran</p>
                     <p class="text-xs text-muted">Klik segment untuk detail</p>
                   </div>

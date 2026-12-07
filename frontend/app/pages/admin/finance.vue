@@ -341,7 +341,7 @@ function openDetail(id: string, type: "invoice" | "do") {
     </template>
 
     <template #body>
-      <div class="space-y-6 p-4 lg:p-6">
+      <div class="space-y-6 p-4 lg:p-6 min-w-0">
         <!-- Skeleton -->
         <template v-if="pending">
           <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -372,9 +372,14 @@ function openDetail(id: string, type: "invoice" | "do") {
           <!-- Stats invoice -->
           <div
             v-if="invStats.length"
-            class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+            class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
           >
-            <UCard v-for="m in invStats" :key="m.key" variant="subtle">
+            <UCard
+              v-for="m in invStats"
+              :key="m.key"
+              variant="subtle"
+              class="min-w-0"
+            >
               <template #leading>
                 <UIcon :name="m.icon" class="size-5 text-primary" />
               </template>
@@ -391,7 +396,7 @@ function openDetail(id: string, type: "invoice" | "do") {
           </div>
 
           <!-- Ringkasan alur DO dari sisi Finance -->
-          <div class="grid gap-3 sm:grid-cols-2">
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <UCard variant="subtle" class="text-center">
               <p class="text-xs text-muted mb-1">Menunggu Lunas Ongkir</p>
               <p class="text-2xl font-bold text-warning">
@@ -411,7 +416,7 @@ function openDetail(id: string, type: "invoice" | "do") {
             <template #header>
               <div class="flex items-center justify-between gap-3 flex-wrap">
                 <p class="font-medium">Data Invoice</p>
-                <div class="flex flex-wrap items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                   <USelect
                     v-model="invStatusFilter"
                     :items="invStatusOptions"
@@ -436,19 +441,21 @@ function openDetail(id: string, type: "invoice" | "do") {
                 </div>
               </div>
             </template>
-            <UTable :data="invPaged" :columns="invColumns">
-              <template #invActions-cell="{ row }">
-                <UButton
-                  icon="i-lucide-eye"
-                  size="xs"
-                  color="neutral"
-                  variant="soft"
-                  @click="openDetail(row.original.id, 'invoice')"
-                >
-                  Selengkapnya
-                </UButton>
-              </template>
-            </UTable>
+            <div class="overflow-x-auto">
+              <UTable :data="invPaged" :columns="invColumns">
+                <template #invActions-cell="{ row }">
+                  <UButton
+                    icon="i-lucide-eye"
+                    size="xs"
+                    color="neutral"
+                    variant="soft"
+                    @click="openDetail(row.original.id, 'invoice')"
+                  >
+                    Selengkapnya
+                  </UButton>
+                </template>
+              </UTable>
+            </div>
             <UEmpty
               v-if="!invPaged.length"
               icon="i-lucide-file-search"
@@ -456,7 +463,7 @@ function openDetail(id: string, type: "invoice" | "do") {
             />
             <div
               v-if="invFiltered.length > PAGE_SIZE"
-              class="flex items-center justify-between border-t border-default pt-3 px-2 mt-2"
+              class="flex flex-wrap items-center justify-between gap-2 border-t border-default pt-3 px-2 mt-2"
             >
               <p class="text-xs text-muted">{{ invFiltered.length }} total</p>
               <UPagination
@@ -474,7 +481,7 @@ function openDetail(id: string, type: "invoice" | "do") {
                 <p class="font-medium">
                   Data Delivery Order — Alur & Status Ongkir
                 </p>
-                <div class="flex flex-wrap items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                   <USelect
                     v-model="doFlowFilter"
                     :items="doFlowOptions"
@@ -492,19 +499,21 @@ function openDetail(id: string, type: "invoice" | "do") {
                 </div>
               </div>
             </template>
-            <UTable :data="doPaged" :columns="doColumns">
-              <template #doActions-cell="{ row }">
-                <UButton
-                  icon="i-lucide-eye"
-                  size="xs"
-                  color="neutral"
-                  variant="soft"
-                  @click="openDetail(row.original.id, 'do')"
-                >
-                  Selengkapnya
-                </UButton>
-              </template>
-            </UTable>
+            <div class="overflow-x-auto">
+              <UTable :data="doPaged" :columns="doColumns">
+                <template #doActions-cell="{ row }">
+                  <UButton
+                    icon="i-lucide-eye"
+                    size="xs"
+                    color="neutral"
+                    variant="soft"
+                    @click="openDetail(row.original.id, 'do')"
+                  >
+                    Selengkapnya
+                  </UButton>
+                </template>
+              </UTable>
+            </div>
             <UEmpty
               v-if="!doPaged.length"
               icon="i-lucide-file-search"
@@ -512,7 +521,7 @@ function openDetail(id: string, type: "invoice" | "do") {
             />
             <div
               v-if="doFiltered.length > PAGE_SIZE"
-              class="flex items-center justify-between border-t border-default pt-3 px-2 mt-2"
+              class="flex flex-wrap items-center justify-between gap-2 border-t border-default pt-3 px-2 mt-2"
             >
               <p class="text-xs text-muted">{{ doFiltered.length }} total</p>
               <UPagination
@@ -525,7 +534,7 @@ function openDetail(id: string, type: "invoice" | "do") {
 
           <!-- Grafik (penutup halaman) -->
           <div>
-            <div class="mb-3 flex items-center justify-between">
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
               <p
                 class="text-sm font-semibold uppercase tracking-wide text-muted"
               >
@@ -534,9 +543,9 @@ function openDetail(id: string, type: "invoice" | "do") {
               <p class="text-xs text-muted">Visualisasi data finance</p>
             </div>
             <div class="grid gap-6 lg:grid-cols-3">
-              <UCard class="lg:col-span-1">
+              <UCard class="lg:col-span-1 min-w-0">
                 <template #header>
-                  <div class="flex items-center justify-between">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
                     <p class="font-medium">Tren Invoice per Periode</p>
                     <p class="text-xs text-muted">Klik bar</p>
                   </div>
@@ -559,9 +568,9 @@ function openDetail(id: string, type: "invoice" | "do") {
                   title="Belum ada data tren"
                 />
               </UCard>
-              <UCard>
+              <UCard class="min-w-0">
                 <template #header>
-                  <div class="flex items-center justify-between">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
                     <p class="font-medium">Status Pembayaran</p>
                     <p class="text-xs text-muted">Klik segment</p>
                   </div>
@@ -578,9 +587,9 @@ function openDetail(id: string, type: "invoice" | "do") {
                   title="Belum ada data"
                 />
               </UCard>
-              <UCard>
+              <UCard class="min-w-0">
                 <template #header>
-                  <div class="flex items-center justify-between">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
                     <p class="font-medium">Status Tenggat</p>
                     <p class="text-xs text-muted">Klik segment</p>
                   </div>
