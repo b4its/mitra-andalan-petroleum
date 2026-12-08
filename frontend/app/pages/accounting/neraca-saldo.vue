@@ -193,7 +193,7 @@ definePageMeta({ layout: "accounting" });
               <div class="flex items-center gap-2">
                 <UIcon
                   :name="isBalanced ? 'i-lucide-check-circle' : 'i-lucide-alert-triangle'"
-                  class="size-5"
+                  class="size-5 shrink-0"
                 />
                 <span class="text-sm">
                   {{

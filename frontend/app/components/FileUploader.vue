@@ -171,10 +171,10 @@ function isImage(mime: string): boolean {
           <button
             type="button"
             aria-label="Hapus file"
-            class="absolute right-1 top-1 flex size-6 items-center justify-center rounded-full bg-black/60 text-white opacity-100 sm:opacity-0 transition sm:group-hover:opacity-100 focus-visible:opacity-100"
+            class="absolute right-1 top-1 flex size-6 items-center justify-center rounded-full bg-black/60 text-white opacity-100 [@media(hover:hover)]:opacity-0 transition [@media(hover:hover)]:group-hover:opacity-100 focus-visible:opacity-100"
             @click="onRemove(index)"
           >
-            <UIcon name="i-lucide-x" class="size-4" />
+            <UIcon name="i-lucide-x" class="size-4 shrink-0" />
           </button>
         </div>
       </div>

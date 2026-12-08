@@ -750,11 +750,11 @@ const links = [
                 variant="subtle"
                 class="min-w-0"
               >
-                <template #leading>
-                  <UIcon :name="card.icon" class="size-5" :class="card.color" />
-                </template>
-                <template #title>
-                  {{ card.title }}
+                <template #header>
+                  <div class="flex items-center gap-2">
+                    <UIcon :name="card.icon" class="size-5 shrink-0" :class="card.color" />
+                    <span class="text-sm font-medium">{{ card.title }}</span>
+                  </div>
                 </template>
                 <p class="text-2xl font-semibold tabular-nums">
                   <CurrencyText :value="card.value" size="lg" />

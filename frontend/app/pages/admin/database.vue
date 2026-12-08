@@ -338,6 +338,7 @@ async function clearDatabase() {
       <div class="flex items-center gap-2">
         <UIcon
           :name="confirmContent.icon"
+          class="size-5 shrink-0"
           :class="
             confirmContent.color === 'error' ? 'text-error' : 'text-primary'
           "

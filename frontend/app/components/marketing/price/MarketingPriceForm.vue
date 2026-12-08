@@ -205,12 +205,18 @@ async function onDelete(price: Price) {
         :columns="columns"
         :data="pagedData"
         :loading="pending"
-        :empty-state="{
-          icon: 'i-lucide-circle-off',
-          label: 'Belum ada data harga',
-          description: `Belum ada harga ${props.category === 'fuel' ? 'solar' : 'pengiriman'} yang tersimpan.`
-        }"
       >
+        <template #empty>
+          <div class="flex flex-col items-center justify-center py-6 text-center">
+            <UIcon name="i-lucide-circle-off" class="size-8 shrink-0 text-muted mx-auto mb-2" />
+            <p class="text-sm font-medium text-highlighted">
+              Belum ada data harga
+            </p>
+            <p class="text-xs text-muted mt-1">
+              Belum ada harga {{ props.category === 'fuel' ? 'solar' : 'pengiriman' }} yang tersimpan.
+            </p>
+          </div>
+        </template>
         <template #actions-header>
           <span class="text-right">Aksi</span>
         </template>

@@ -805,7 +805,7 @@ const [DefineFileList, ReuseFileList] = createReusableTemplate<{ files: RecordUp
                   <span class="flex items-center gap-1">
                     <UIcon
                       name="i-lucide-package"
-                      class="size-3.5"
+                      class="size-3.5 shrink-0"
                       :class="doItem.status_ready_order ? 'text-info' : 'text-muted'"
                     />
                     Siap Kirim:
@@ -816,7 +816,7 @@ const [DefineFileList, ReuseFileList] = createReusableTemplate<{ files: RecordUp
                   <span class="flex items-center gap-1">
                     <UIcon
                       name="i-lucide-check-circle"
-                      class="size-3.5"
+                      class="size-3.5 shrink-0"
                       :class="doItem.status_selesai_dikirim ? 'text-success' : 'text-muted'"
                     />
                     Selesai Dikirim:
@@ -827,7 +827,7 @@ const [DefineFileList, ReuseFileList] = createReusableTemplate<{ files: RecordUp
                   <span class="flex items-center gap-1">
                     <UIcon
                       name="i-lucide-truck"
-                      class="size-3.5"
+                      class="size-3.5 shrink-0"
                       :class="doItem.status_lunas_ongkir ? 'text-success' : 'text-muted'"
                     />
                     Lunas Ongkir:

@@ -1284,7 +1284,7 @@ async function refreshAll() {
                           <UIcon
                             v-if="u.locked"
                             name="i-lucide-lock"
-                            class="size-3.5 text-muted"
+                            class="size-3.5 shrink-0 text-muted"
                           />
                         </div>
                         <div class="text-xs text-muted">

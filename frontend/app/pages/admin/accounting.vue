@@ -927,11 +927,11 @@ const exportItems = (
               variant="subtle"
               class="min-w-0"
             >
-              <template #leading>
-                <UIcon :name="card.icon" class="size-5 text-primary" />
-              </template>
-              <template #title>
-                {{ card.title }}
+              <template #header>
+                <div class="flex items-center gap-2">
+                  <UIcon :name="card.icon" class="size-5 shrink-0 text-primary" />
+                  <span class="text-sm font-medium">{{ card.title }}</span>
+                </div>
               </template>
               <p class="text-lg font-bold tabular-nums">
                 <CurrencyText :value="card.value" size="md" />

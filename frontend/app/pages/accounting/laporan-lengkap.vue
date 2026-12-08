@@ -238,7 +238,7 @@ definePageMeta({ layout: "accounting" });
 
             <UCard v-if="!isBalanced" color="warning" variant="soft">
               <div class="flex items-center gap-2">
-                <UIcon name="i-lucide-alert-triangle" class="size-5" />
+                <UIcon name="i-lucide-alert-triangle" class="size-5 shrink-0" />
                 <span class="text-sm">
                   Neraca tidak balance: Aset ({{ formatCurrency(data.balance.total_assets) }}) ≠
                   Kewajiban + Ekuitas ({{ formatCurrency(data.balance.total_liabilities + data.balance.total_equity) }})

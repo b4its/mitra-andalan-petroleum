@@ -103,7 +103,7 @@ definePageMeta({ layout: "accounting" });
             <!-- Balance Check -->
             <UCard v-if="!isBalanced" color="warning" variant="soft">
               <div class="flex items-center gap-2">
-                <UIcon name="i-lucide-alert-triangle" class="size-5" />
+                <UIcon name="i-lucide-alert-triangle" class="size-5 shrink-0" />
                 <span class="text-sm"
                   >Neraca tidak balance: Aset ({{
                     formatCurrency(neraca.total_assets)
@@ -117,7 +117,7 @@ definePageMeta({ layout: "accounting" });
             </UCard>
             <UCard v-else color="success" variant="soft">
               <div class="flex items-center gap-2">
-                <UIcon name="i-lucide-check-circle" class="size-5" />
+                <UIcon name="i-lucide-check-circle" class="size-5 shrink-0" />
                 <span class="text-sm"
                   >Neraca balance: Aset = Kewajiban + Ekuitas</span
                 >

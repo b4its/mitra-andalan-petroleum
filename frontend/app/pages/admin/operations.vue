@@ -287,11 +287,11 @@ const filterTabs = [
               variant="subtle"
               class="min-w-0"
             >
-              <template #leading>
-                <UIcon :name="m.icon" class="size-5 text-primary" />
-              </template>
-              <template #title>
-                {{ m.title }}
+              <template #header>
+                <div class="flex items-center gap-2">
+                  <UIcon :name="m.icon" class="size-5 shrink-0 text-primary" />
+                  <span class="text-sm font-medium">{{ m.title }}</span>
+                </div>
               </template>
               <p class="text-2xl font-semibold tabular-nums">
                 {{

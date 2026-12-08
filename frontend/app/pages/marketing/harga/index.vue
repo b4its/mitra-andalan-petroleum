@@ -66,11 +66,16 @@ const pagedFormatted = computed(() => {
             }]"
             :data="pagedFormatted"
             :loading="pending"
-            :empty-state="{
-              icon: 'i-lucide-circle-off',
-              label: 'Belum ada harga tersimpan.'
-            }"
-          />
+          >
+            <template #empty>
+              <div class="flex flex-col items-center justify-center py-6 text-center">
+                <UIcon name="i-lucide-circle-off" class="size-8 shrink-0 text-muted mx-auto mb-2" />
+                <p class="text-sm font-medium text-highlighted">
+                  Belum ada harga tersimpan.
+                </p>
+              </div>
+            </template>
+          </UTable>
         </div>
         <div
           v-if="formatted.length > PAGE_SIZE"
