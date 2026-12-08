@@ -1,0 +1,12 @@
+version: "2"
+server_addr: "us.connect.ngrok-agent.com:443"
+tunnel_protocols:
+  - http
+  - https
+connection_timeout: 30s
+retry_interval: 15s
+retry_max: 5
+inspect: false
+log:
+  format: json
+  level: info

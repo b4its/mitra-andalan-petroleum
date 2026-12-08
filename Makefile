@@ -72,7 +72,7 @@
 #   python -m app.db.seed [--force] [--check]
 #   uvicorn app.main:app --host 0.0.0.0 --port 8012
 
-.PHONY: help doctor up down build seed reseed seed-check logs ps clean restart db mysql-shell sql-cli show-ip prod help-prod prod-build prod-up prod-down prod-down-all prod-logs prod-ps prod-ngrok-url prod-backend-test test test-backend test-frontend frontend-typecheck frontend-lint _wait-backend _wait-ngrok _show-access-info _show-prod-access _resolve-public-url
+.PHONY: help doctor up down build seed reseed seed-check logs ps clean restart db mysql-shell sql-cli show-ip prod help-prod prod-build prod-up prod-down prod-down-all prod-logs prod-ps prod-ngrok-url prod-backend-test prod-db prod-db-shell prod-backend prod-frontend prod-nginx prod-ngrok prod-reload-nginx prod-restart prod-restart-db prod-restart-backend prod-restart-frontend prod-restart-nginx prod-restart-ngrok prod-logs-db prod-logs-backend prod-logs-frontend prod-logs-nginx prod-logs-ngrok prod-status test test-backend test-frontend frontend-typecheck frontend-lint _wait-backend _wait-ngrok _show-access-info _show-prod-access _resolve-public-url _check-ngrok-token
 
 help: ## Tampilkan daftar perintah dan informasi akses aplikasi
 	@echo "Mitra Andalan Petroleum — Build & Run System"
@@ -248,19 +248,37 @@ _resolve-public-url: ## (internal) Cetak PUBLIC_URL untuk dipakai target lain
 _show-prod-access: ## (internal) Tampilkan URL publik + domain ngrok
 	@echo "   URL Akses Publik (Ngrok):"; \
 	domain=$$(grep -E '^NGROK_DOMAIN=' .env.production 2>/dev/null | cut -d= -f2- | tr -d '"' | tr -d ' '); \
+	public_url=$$(grep -E '^NGROK_PUBLIC_URL=' .env.production 2>/dev/null | cut -d= -f2- | tr -d '"' | tr -d ' '); \
 	ngrok_url=$$($(_NGROK_URL_EXTRACT)); \
-	if [ -n "$$ngrok_url" ]; then \
-		echo "      Public URL (aktif):   $$ngrok_url"; \
-		echo "      Login:                 $$ngrok_url/login"; \
-		echo "      Admin:                 $$ngrok_url/admin"; \
-		echo "      Backend (health):      $$ngrok_url/api/v1/health"; \
-	elif err=$$(docker logs mandalan-prod-ngrok 2>&1 | grep -oE 'ERR_NGROK_[0-9]+' | tail -1); then \
+	if [ -z "$$ngrok_url" ]; then \
+	  for i in $$(seq 1 20); do \
+	    ngrok_url=$$($(_NGROK_URL_EXTRACT)); \
+	    [ -n "$$ngrok_url" ] && break; \
+	    sleep 1; \
+	  done; \
+	fi; \
+	show_url="$$ngrok_url"; \
+	case "$$show_url" in \
+	  *default.internal*) show_url="$$public_url";; \
+	esac; \
+	if [ -n "$$show_url" ]; then \
+		echo "      Public URL (aktif):   $$show_url"; \
+		echo "      Login:                 $$show_url/login"; \
+		echo "      Admin:                 $$show_url/admin"; \
+		echo "      Backend (health):      $$show_url/api/v1/health"; \
+	elif [ -n "$$ngrok_url" ]; then \
+		echo "      Tunnel aktif:          $$ngrok_url"; \
+		echo "      (isi NGROK_PUBLIC_URL di .env.production untuk menampilkan URL publik)"; \
+	else \
+	  err=$$(docker logs mandalan-prod-ngrok 2>&1 | grep -oE 'ERR_NGROK_[0-9]+' | tail -1); \
+	  if [ -n "$$err" ]; then \
 		echo "      ⚠️  ngrok gagal: $$err"; \
 		echo "         Jalankan 'make prod-ngrok-url' untuk detail cara memperbaiki."; \
-	elif docker ps -a --filter name=mandalan-prod-ngrok --format '{{.Names}}' | grep -q .; then \
+	  elif docker ps -a --filter name=mandalan-prod-ngrok --format '{{.Names}}' | grep -q .; then \
 		echo "      (tunnel ngrok masih menghubungkan — ulangi 'make prod-ngrok-url' dalam beberapa detik)"; \
-	else \
+	  else \
 		echo "      (container ngrok belum dibuat — jalankan 'make prod')"; \
+	  fi; \
 	fi; \
 	if [ -n "$$domain" ]; then echo "      Domain tetap (NGROK_DOMAIN):  $$domain"; fi
 	@echo "   Akses Lokal (nginx):  http://localhost:8093"
@@ -275,31 +293,44 @@ _ENV_PROD := --env-file .env.production -f docker-compose.prod.yml
 # Baris "started tunnel" memakai format: url=https://<sub>.ngrok-free.dev
 # (Hanya garis dengan `url=` yang dipakai, supaya URL di pesan error/ERR_NGROK_334
 #  — yang muncul tanpa `url=` — TIDAK ikut terambil.)
-_NGROK_URL_EXTRACT := docker logs mandalan-prod-ngrok 2>&1 | grep -oE 'url=https://[^ ]+' | sed 's/^url=//' | sed 's/[,"[]*$$//' | tail -1
+_NGROK_URL_EXTRACT := docker logs mandalan-prod-ngrok 2>&1 | grep 'started tunnel' | grep -oE 'url=https://[^ ]+' | sed 's/^url=//' | sed 's/[.,"\x27]*$$//' | tail -1
 
 help-prod: ## Informasi akses stack produksi (nginx + ngrok) — domain & URL publik
 	@echo "Mitra Andalan Petroleum — Production (Nginx + Ngrok)"
 	@echo ""
 	@$(MAKE) --no-print-directory _show-prod-access
 	@echo ""
-	@echo "Perintah: prod, prod-build, prod-up, prod-down, prod-log,"
-	@echo "          prod-ps, prod-ngrok-url, prod-backend-test"
+	@echo "Perintah produksi:"
+	@echo "  Stack:       prod, prod-build, prod-up, prod-down, prod-down-all,"
+	@echo "               prod-ps, prod-status, prod-restart, prod-logs"
+	@echo "  Per service: prod-db, prod-backend, prod-frontend, prod-nginx, prod-ngrok"
+	@echo "  Restart:     prod-restart-db/-backend/-frontend/-nginx/-ngrok"
+	@echo "  Logs:        prod-logs-db/-backend/-frontend/-nginx/-ngrok"
+	@echo "  Nginx:       prod-reload-nginx (reload config tanpa downtime)"
+	@echo "  Ngrok:       prod-ngrok-url (URL publik + panduan perbaikan)"
 
 prod: ## Deploy produksi: build image + migrasi & seed otomatis + buka tunnel ngrok
 	@if [ ! -f .env.production ]; then echo "ERROR: .env.production belum ada. Buat dari .env.production.example"; exit 1; fi
-	docker compose $(_ENV_PROD) up -d --build
+	@$(MAKE) --no-print-directory _check-ngrok-token
+	docker compose $(_ENV_PROD) up -d --build --force-recreate nginx ngrok
 	@echo ""
 	@$(MAKE) --no-print-directory _wait-ngrok
 	@echo ""
 	@$(MAKE) --no-print-directory _show-prod-access
 
 prod-build: ## Deploy produksi tanpa menunggu (build + up)
-	docker compose $(_ENV_PROD) up -d --build
+	@$(MAKE) --no-print-directory _check-ngrok-token
+	docker compose $(_ENV_PROD) up -d --build --force-recreate nginx ngrok
+	@echo ""
+	@$(MAKE) --no-print-directory _wait-ngrok
 	@echo ""
 	@$(MAKE) --no-print-directory _show-prod-access
 
-prod-up: ## Jalankan ulang stack produksi tanpa rebuild
-	docker compose $(_ENV_PROD) up -d
+prod-up: ## Jalankan ulang stack produksi tanpa rebuild (nginx di-recreate agar config baru terpakai)
+	@$(MAKE) --no-print-directory _check-ngrok-token
+	docker compose $(_ENV_PROD) up -d --force-recreate nginx ngrok
+	@echo ""
+	@$(MAKE) --no-print-directory _wait-ngrok
 	@echo ""
 	@$(MAKE) --no-print-directory _show-prod-access
 
@@ -315,10 +346,108 @@ prod-logs: ## Ikuti log semua service produksi (termasuk ngrok)
 prod-ps: ## Status service produksi
 	docker compose $(_ENV_PROD) ps
 
+# ── PRODUCTION: SERVICE INDIVIDUAL ─────────────────────────────
+# Menjalankan/merestart satu service saja. Berguna untuk debug
+# (mis. query panjang ke backend tanpa menggangu frontend).
+# Catatan: `up -d <svc>` otomatis menyalakan dependency-nya.
+
+prod-db: ## Jalankan service DB produksi (MySQL)
+	docker compose $(_ENV_PROD) up -d db
+	docker compose $(_ENV_PROD) ps db
+
+prod-db-shell: ## Masuk ke MySQL shell (produksi)
+	docker exec -it mandalan-prod-db mysql -uroot -p$${MYSQL_ROOT_PASSWORD:-root} mandalan
+
+prod-backend: ## Jalankan service backend produksi (FastAPI)
+	docker compose $(_ENV_PROD) up -d backend
+	docker compose $(_ENV_PROD) ps backend
+
+prod-frontend: ## Jalankan service frontend produksi (Nuxt SSR)
+	docker compose $(_ENV_PROD) up -d frontend
+	docker compose $(_ENV_PROD) ps frontend
+
+prod-nginx: ## Jalankan service nginx produksi (reverse proxy)
+	docker compose $(_ENV_PROD) up -d --force-recreate nginx
+	docker compose $(_ENV_PROD) ps nginx
+	@docker exec mandalan-prod-nginx nginx -t 2>&1 | tail -2
+
+prod-ngrok: ## Jalankan service ngrok (tunnel publik)
+	@$(MAKE) --no-print-directory _check-ngrok-token
+	docker compose $(_ENV_PROD) up -d ngrok
+	@echo ""
+	@$(MAKE) --no-print-directory _wait-ngrok
+	@echo ""
+	@$(MAKE) --no-print-directory _show-prod-access
+
+prod-reload-nginx: ## Reload config nginx tanpa downtime (test dulu sebelum reload)
+	@docker exec mandalan-prod-nginx nginx -t || { echo "❌ Config nginx invalid — reload dibatalkan."; exit 1; }
+	docker exec mandalan-prod-nginx nginx -s reload
+	@echo "✅ Config nginx di-reload."
+
+prod-restart: ## Restart semua container produksi (tanpa recreate)
+	docker compose $(_ENV_PROD) restart
+	@$(MAKE) --no-print-directory _show-prod-access
+
+prod-restart-db: ## Restart service DB produksi
+	docker compose $(_ENV_PROD) restart db
+
+prod-restart-backend: ## Restart service backend produksi
+	docker compose $(_ENV_PROD) restart backend
+
+prod-restart-frontend: ## Restart service frontend produksi
+	docker compose $(_ENV_PROD) restart frontend
+
+prod-restart-nginx: ## Restart service nginx produksi
+	docker compose $(_ENV_PROD) restart nginx
+
+prod-restart-ngrok: ## Restart service ngrok produksi
+	docker compose $(_ENV_PROD) restart ngrok
+	@$(MAKE) --no-print-directory _show-prod-access
+
+prod-logs-db: ## Ikuti log service DB produksi
+	docker compose $(_ENV_PROD) logs -f db
+
+prod-logs-backend: ## Ikuti log service backend produksi
+	docker compose $(_ENV_PROD) logs -f backend
+
+prod-logs-frontend: ## Ikuti log service frontend produksi
+	docker compose $(_ENV_PROD) logs -f frontend
+
+prod-logs-nginx: ## Ikuti log service nginx produksi
+	docker compose $(_ENV_PROD) logs -f nginx
+
+prod-logs-ngrok: ## Ikuti log service ngrok produksi
+	docker compose $(_ENV_PROD) logs -f ngrok
+
+prod-status: ## Kesehatan ringkas semua service produksi (health + restart count)
+	@printf "%-24s %-12s %-12s %s\n" "CONTAINER" "STATE" "HEALTH" "STATUS"
+	@for c in mandalan-prod-db mandalan-prod-backend mandalan-prod-frontend mandalan-prod-nginx mandalan-prod-ngrok; do \
+	  state=$$(docker inspect -f '{{.State.Status}}' $$c 2>/dev/null || echo "not-found"); \
+	  health=$$(docker inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{else}}-{{end}}' $$c 2>/dev/null || echo "-"); \
+	  restarts=$$(docker inspect -f '{{.RestartCount}}' $$c 2>/dev/null || echo "0"); \
+	  printf "%-24s %-12s %-12s (restart: %s)\n" "$$c" "$$state" "$$health" "$$restarts"; \
+	done
+
+_check-ngrok-token: ## (internal) Validasi NGROK_AUTHTOKEN sebelum deploy
+	@tok=$$(grep -E '^NGROK_AUTHTOKEN=' .env.production 2>/dev/null | cut -d= -f2- | tr -d '"' | tr -d ' '); \
+	if [ -z "$$tok" ] || [ "$$tok" = "ganti_dengan_token_ngrok_kamu" ]; then \
+	  echo ""; \
+	  echo "❌ NGROK_AUTHTOKEN di .env.production masih kosong/placeholder."; \
+	  echo "   Isi dengan authtoken asli dari: https://dashboard.ngrok.com/get-started/your-authtoken"; \
+	  echo "   Lalu jalankan ulang 'make prod'."; \
+	  echo ""; \
+	  exit 1; \
+	fi
+
 _wait-ngrok: ## (internal) Tunggu sampai tunnel ngrok mendapat URL publik
-	@i=0; while [ $$i -lt 30 ]; do \
+	@public_url=$$(grep -E '^NGROK_PUBLIC_URL=' .env.production 2>/dev/null | cut -d= -f2- | tr -d '"' | tr -d ' '); \
+	i=0; while [ $$i -lt 30 ]; do \
 	  url=$$($(_NGROK_URL_EXTRACT)); \
-	  if [ -n "$$url" ]; then echo "   ✅ Tunnel ngrok aktif: $$url"; exit 0; fi; \
+	  if [ -n "$$url" ]; then \
+	    show="$$url"; \
+	    case "$$url" in *default.internal) [ -n "$$public_url" ] && show="$$public_url (cloud endpoint)";; esac; \
+	    echo "   ✅ Tunnel ngrok aktif: $$show"; exit 0; \
+	  fi; \
 	  err=$$(docker logs mandalan-prod-ngrok 2>&1 | grep -oE 'ERR_NGROK_[0-9]+' | tail -1); \
 	  if [ -n "$$err" ]; then echo "   ⚠️  ngrok gagal: $$err (lihat 'make prod-ngrok-url' untuk perbaikan)"; exit 0; fi; \
 	  sleep 2; i=$$((i+1)); \
@@ -328,10 +457,14 @@ _wait-ngrok: ## (internal) Tunggu sampai tunnel ngrok mendapat URL publik
 
 prod-ngrok-url: ## Tampilkan URL publik ngrok + panduan perbaikan bila gagal
 	@url=$$($(_NGROK_URL_EXTRACT)); \
+	public_url=$$(grep -E '^NGROK_PUBLIC_URL=' .env.production 2>/dev/null | cut -d= -f2- | tr -d '"' | tr -d ' '); \
 	if [ -n "$$url" ]; then \
-		echo "URL publik ngrok: $$url"; \
-		echo "  Login:   $$url/login"; \
-		echo "  Admin:   $$url/admin"; \
+		show_url="$$url"; \
+		case "$$url" in *default.internal*) [ -n "$$public_url" ] && show_url="$$public_url";; esac; \
+		echo "URL publik ngrok: $$show_url"; \
+		echo "  Login:   $$show_url/login"; \
+		echo "  Admin:   $$show_url/admin"; \
+		[ "$$url" != "$$show_url" ] && echo "  (tunnel: $$url)"; \
 		exit 0; \
 	fi; \
 	err=$$(docker logs mandalan-prod-ngrok 2>&1 | grep -oE 'ERR_NGROK_[0-9]+' | tail -1); \
@@ -341,6 +474,18 @@ prod-ngrok-url: ## Tampilkan URL publik ngrok + panduan perbaikan bila gagal
 	fi; \
 	echo "⚠️  Ngrok gagal ($$err):"; \
 	case "$$err" in \
+	  ERR_NGROK_320) \
+	    dom=$$(grep -E '^NGROK_DOMAIN=' .env.production 2>/dev/null | cut -d= -f2- | tr -d '"' | tr -d ' '); \
+	    echo "   Domain '$$dom' dimiliki OLEH AKUN NGROK LAIN — tidak cocok"; \
+	    echo "   dengan NGROK_AUTHTOKEN di .env.production. Opsi perbaikan:"; \
+	    echo "     A. Reserve domain milik akun authtoken kamu:"; \
+	    echo "        1. Buka https://dashboard.ngrok.com/domains (login akun authtoken)."; \
+	    echo "        2. Buat domain (mis. mitra-andalan.ngrok-free.dev)."; \
+	    echo "        3. Set NGROK_DOMAIN=<domain-milik-akunmu> di .env.production."; \
+	    echo "        4. make prod-up"; \
+	    echo "     B. Ganti NGROK_AUTHTOKEN dengan token akun pemilik domain '$$dom'."; \
+	    echo "     C. Kosongkan NGROK_DOMAIN di .env.production (pakai cloud endpoint, 'default.internal')."; \
+	    echo "   Catatan: agen akan otomatis fallback ke --url bila cara A/B/C belum dilakukan.";; \
 	  ERR_NGROK_334) \
 	    echo "   Endpoint sudah online di akun ngrok ini. Kemungkinan penyebab:"; \
 	    echo "     • Ada sesi ngrok lain memakai authtoken yang sama (perangkat lain / container)."; \
@@ -349,7 +494,7 @@ prod-ngrok-url: ## Tampilkan URL publik ngrok + panduan perbaikan bila gagal
 	    echo "     1. Hentikan/matikan sesi ngrok lain untuk authtoken ini."; \
 	    echo "     2. Di dashboard ngrok, matikan endpoint 'Online' yang berbenturan."; \
 	    echo "     3. Tunggu beberapa menit lalu ulangi 'make prod-ngrok-url'."; \
-	    echo "     4. Atau isi NGROK_DOMAIN di .env.production dengan domain yang sudah di-reserve.";; \
+	    echo "     4. Atau kosongkan NGROK_DOMAIN untuk memakai cloud endpoint default.";; \
 	  ERR_NGROK_206) \
 	    echo "   Token yang diset adalah authtoken (bukan API key) — untuk agen ngrok ini sudah benar."; \
 	    echo "   Jika tetap gagal, pastikan NGROK_AUTHTOKEN di .env.production adalah authtoken dari dashboard.";; \

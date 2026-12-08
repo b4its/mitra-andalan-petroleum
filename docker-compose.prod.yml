@@ -3,9 +3,14 @@
 # Cara menjalankan:
 #   1. Salin .env.production.example menjadi .env.production lalu isi:
 #        NGROK_AUTHTOKEN=<token dari https://dashboard.ngrok.com>
-#        NGROK_DOMAIN=<domain ngrok, mis. mitra-andalan.ngrok-free.app atau domain custom>
+#        NGROK_DOMAIN=<opsional; domain statis/custom, mis. mitra-andalan.ngrok-free.app>
 #   2. docker compose --env-file .env.production -f docker-compose.prod.yml up -d --build
-#   3. Buka URL ngrok yang tampil di log: docker compose logs -f ngrok
+#   3. Lihat URL publik: make prod-ngrok-url (atau docker compose logs -f ngrok)
+#
+# Catatan ngrok:
+#   • NGROK_DOMAIN diisi  -> agen memakai --domain=<NGROK_DOMAIN>.
+#   • NGROK_DOMAIN kosong -> agen memakai --url=<NGROK_INTERNAL_URL>
+#     (default https://default.internal, cloud endpoint internal ngrok).
 #
 # Akses lokal tetap tersedia di http://localhost:8093 (lewat nginx).
 # Beda dari stack dev (frontend :8092) supaya bisa berjalan paralel tanpa tabrakan port.
@@ -77,6 +82,12 @@ services:
       - "${HTTP_PORT:-8093}:92"
     volumes:
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    healthcheck:
+      test: ["CMD", "nginx", "-t"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
     depends_on:
       frontend:
         condition: service_started
@@ -84,11 +95,18 @@ services:
         condition: service_healthy
 
   # ── Ngrok: tunnel HTTPS publik ke nginx ─────────────────────
-  # Domain publik (NGROK_DOMAIN) dimiliki sebuah CLOUD ENDPOINT di dashboard
-  # ngrok — endpoint itu selalu online, sehingga koneksi agen memakai
-  # `--domain` akan ditolak (ERR_NGROK_334: endpoint already online).
-  # Cara benar: agen menempel ke endpoint cloud lewat INTERNAL URL-nya
-  # (`--url https://default.internal`, tampil pada halaman placeholder domain).
+  # PENTING: ngrok 3.3x sudah MENGHAPUS flag `--domain`. Domain tetap
+  # kini memakai `--url=https://<domain>`. Memakai `--domain` membuat
+  # ngrok langsung keluar ("unknown flag: --domain") -> restart-loop.
+  #
+  # Urutan koneksi:
+  #   1. NGROK_DOMAIN diisi  -> coba --url=https://<NGROK_DOMAIN>.
+  #      Jika gagal (domain milik akun lain / sudah online) -> fallback
+  #      ke --url=<NGROK_INTERNAL_URL>.
+  #   2. NGROK_DOMAIN kosong -> --url=<NGROK_INTERNAL_URL> (cloud endpoint).
+  #
+  # FAIL-FAST: authtoken kosong/placeholder -> keluar (exit 1), container
+  # berhenti (restart: "no") supaya tidak restart-loop.
   ngrok:
     image: ngrok/ngrok:latest
     container_name: mandalan-prod-ngrok
@@ -96,13 +114,44 @@ services:
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |-
-        exec ngrok http nginx:92 --log=stdout --url=$${NGROK_INTERNAL_URL:-https://default.internal}
+        case "$${NGROK_AUTHTOKEN}" in \
+          ""|ganti_dengan_token_ngrok_kamu) \
+            echo "ERROR: NGROK_AUTHTOKEN belum diisi (masih placeholder/kosong)."; \
+            echo "       Isi di .env.production dari https://dashboard.ngrok.com/get-started/your-authtoken"; \
+            exit 1;; \
+        esac; \
+        target_domain="$${NGROK_DOMAIN:-}"; \
+        if [ -z "$$target_domain" ] && [ -n "$${NGROK_PUBLIC_URL:-}" ]; then \
+          target_domain="$$(echo "$$NGROK_PUBLIC_URL" | sed -e 's|^[^/]*//||' -e 's|/.*$$||')"; \
+        fi; \
+        if [ -n "$$target_domain" ]; then \
+          case "$$target_domain" in \
+            http://*|https://*) dom_url="$$target_domain";; \
+            *) dom_url="https://$$target_domain";; \
+          esac; \
+          echo "Ngrok: mencoba domain tetap: $$dom_url"; \
+          ngrok http nginx:92 --log=stdout --url=$$dom_url & \
+          pid=$$!; \
+          sleep 3; \
+          if kill -0 $$pid 2>/dev/null; then \
+            echo "✅ Ngrok aktif pada domain: $$dom_url"; \
+            wait $$pid; \
+            exit $$?; \
+          fi; \
+          echo "⚠️  Domain '$$target_domain' tidak bisa dipakai langsung (ERR_NGROK_334 / Cloud Endpoint aktif di dashboard)."; \
+          echo "   Fallback ke internal URL: $${NGROK_INTERNAL_URL:-https://default.internal}"; \
+          exec ngrok http nginx:92 --log=stdout --url=$${NGROK_INTERNAL_URL:-https://default.internal}; \
+        else \
+          exec ngrok http nginx:92 --log=stdout --url=$${NGROK_INTERNAL_URL:-https://default.internal}; \
+        fi
     environment:
       NGROK_AUTHTOKEN: ${NGROK_AUTHTOKEN:?NGROK_AUTHTOKEN wajib diisi di .env.production}
       NGROK_INTERNAL_URL: ${NGROK_INTERNAL_URL:-https://default.internal}
       NGROK_DOMAIN: ${NGROK_DOMAIN:-}
+      NGROK_PUBLIC_URL: ${NGROK_PUBLIC_URL:-}
     depends_on:
-      - nginx
+      nginx:
+        condition: service_healthy
 
 volumes:
   mysqldata:

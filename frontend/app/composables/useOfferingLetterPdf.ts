@@ -196,7 +196,7 @@ export function useOfferingLetterPdf() {
                   { text: 'Penalty Keterlambatan' },
                   { text: ':' },
                   {
-                    text: `${formatPercent(details?.latePenalty || 0)} per bulan`
+                    text: `${formatPercent(details?.latePenalty || 0)} per bulan (pro rata perhari) dari total nilai invoice`
                   }
                 ],
                 [
