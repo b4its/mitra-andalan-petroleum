@@ -30,6 +30,15 @@ const deliveryOrders = computed(() =>
   }))
 )
 
+watch(
+  () => [state.value.shrinkageClaimPrice, state.value.actualShrinkageLiter],
+  ([shrinkageClaimPrice, actualShrinkageLiter]) => {
+    state.value.shrinkageAmount
+      = (shrinkageClaimPrice || 0) * (actualShrinkageLiter || 0)
+  },
+  { immediate: true }
+)
+
 function onSubmit(_event: FormSubmitEvent<OperationsDOState>) {
   emit('submit')
 }
@@ -81,6 +90,139 @@ function onSubmit(_event: FormSubmitEvent<OperationsDOState>) {
             v-model="state.doDocument"
             label="Upload File Delivery Order"
             description="Format file .pdf dengan max 50MB"
+          />
+        </UFormField>
+
+        <div class="flex w-full gap-4">
+          <UFormField
+            name="priceSummary.shrinkageTolerancePercent"
+            label="Toleransi Susut (%)"
+            class="w-full"
+          >
+            <UInputNumber
+              v-model="state.shrinkageTolerancePercent"
+              class="w-full"
+              locale="id-ID"
+              :min="0"
+              :step="0.001"
+              :format-options="{
+                style: 'percent',
+                minimumFractionDigits: 1
+              }"
+            />
+          </UFormField>
+
+          <UFormField
+            name="priceSummary.actualShrinkageLiter"
+            label="Susut Aktual (Liter)"
+            class="w-full"
+          >
+            <UInputNumber
+              v-model="state.actualShrinkageLiter"
+              class="w-full"
+              locale="id-ID"
+              :min="0"
+              :step="1"
+              :format-options="{
+                maximumFractionDigits: 2
+              }"
+            />
+          </UFormField>
+        </div>
+
+        <div class="flex w-full gap-4">
+          <UFormField
+            name="priceSummary.shrinkageClaimPrice"
+            label="Harga Klaim Susut / Liter"
+            class="w-full"
+          >
+            <UInputNumber
+              v-model="state.shrinkageClaimPrice"
+              class="w-full"
+              locale="id-ID"
+              :min="0"
+              :step="1000"
+              :format-options="{
+                style: 'currency',
+                currency: 'IDR',
+                currencyDisplay: 'narrowSymbol'
+              }"
+            />
+          </UFormField>
+
+          <UFormField
+            name="priceSummary.shrinkageAmount"
+            label="Potongan Susut"
+            class="w-full"
+          >
+            <UInputNumber
+              v-model="state.shrinkageAmount"
+              class="w-full"
+              locale="id-ID"
+              :format-options="{
+                style: 'currency',
+                currency: 'IDR',
+                currencyDisplay: 'narrowSymbol'
+              }"
+              disabled
+            />
+          </UFormField>
+        </div>
+
+        <USeparator />
+
+        <p>Informasi Volume</p>
+
+        <div class="flex w-full gap-4">
+          <UFormField
+            name="priceSummary.volumeReceivedByCustomer"
+            label="Volume Diterima Customer (Liter)"
+            class="w-full"
+          >
+            <UInputNumber
+              v-model="state.volumeReceivedByCustomer"
+              class="w-full"
+              locale="id-ID"
+              :min="0"
+              :step="1"
+              :format-options="{
+                maximumFractionDigits: 2
+              }"
+            />
+          </UFormField>
+
+          <UFormField
+            name="priceSummary.volumeBilledByCustomer"
+            label="Volume Ditagihkan ke Customer (Liter)"
+            class="w-full"
+          >
+            <UInputNumber
+              v-model="state.volumeBilledByCustomer"
+              class="w-full"
+              locale="id-ID"
+              :min="0"
+              :step="1"
+              :format-options="{
+                maximumFractionDigits: 2
+              }"
+            />
+          </UFormField>
+        </div>
+
+        <UFormField
+          name="priceSummary.volumePaidToTransport"
+          label="Volume Dibayarkan ke Transportir (Liter)"
+          class="w-full"
+        >
+          <UInputNumber
+            v-model="state.volumePaidToTransport"
+            class="w-full"
+            locale="id-ID"
+            :min="0"
+            :step="1"
+            :format-options="{
+              maximumFractionDigits: 2
+            }"
           />
         </UFormField>
 
