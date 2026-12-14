@@ -90,7 +90,7 @@ function onSubmit(_event: FormSubmitEvent<OperationsPOTransportFooterState>) {
     <UPageCard variant="soft">
       <p>Informasi Tambahan PO Transportir</p>
 
-      <UFormField name="loadingInformation" label="Memuat" required>
+      <UFormField name="loadingInformation" label="Loading" required>
         <UInput
           v-model="state.loadingInformation"
           type="text"
@@ -99,7 +99,7 @@ function onSubmit(_event: FormSubmitEvent<OperationsPOTransportFooterState>) {
         />
       </UFormField>
 
-      <UFormField name="discharge" label="Bongkar" required>
+      <UFormField name="discharge" label="Discharge" required>
         <UTextarea
           v-model="state.discharge"
           class="w-full"
@@ -108,7 +108,7 @@ function onSubmit(_event: FormSubmitEvent<OperationsPOTransportFooterState>) {
         />
       </UFormField>
 
-      <UFormField name="receiver" label="Syarat Pembayaran" required>
+      <UFormField name="receiver" label="Terms of Payment" required>
         <UInput
           v-model="state.termsOfPayment"
           type="text"
