@@ -38,7 +38,14 @@ export type MarketingPOCustomerState = z.infer<
 
 export const operationsDOSchema = z.object({
   deliveryOrderNumber: z.string(),
-  doDocument: z.file().optional()
+  doDocument: z.file().optional(),
+  shrinkageTolerancePercent: z.number().min(0, 'Min 0%').optional(),
+  actualShrinkageLiter: z.number().min(0, 'Min 0 Liter').optional(),
+  shrinkageClaimPrice: z.number().min(0, 'Min 0').optional(),
+  shrinkageAmount: z.number().optional(),
+  volumeReceivedByCustomer: z.number().min(0, 'Min 0 Liter').optional(),
+  volumeBilledByCustomer: z.number().min(0, 'Min 0 Liter').optional(),
+  volumePaidToTransport: z.number().min(0, 'Min 0 Liter').optional()
 })
 
 export type OperationsDOState = z.infer<typeof operationsDOSchema>
@@ -53,71 +60,109 @@ export const marketingOLHeaderSchema = z.object({
 
 export type MarketingOLHeaderState = z.infer<typeof marketingOLHeaderSchema>
 
-export const marketingOLDetailsSchema = z.object({
-  supplyPoint: z.string().trim().min(1, 'Supply Point wajib diisi'),
-  qualityAssurance: z.string().trim().min(1, 'Jaminan Kualitas wajib diisi'),
-  custodyTransfer: z.string().trim().min(1, 'Custody Transfer wajib diisi'),
-  unloadingProcedure: z.string().trim().min(1, 'Prosedur Bongkar wajib diisi'),
-  volumeUnit: z.string().trim().min(1, 'Satuan Volume wajib diisi'),
-  volumeTolerance: z.number({ error: 'Toleransi Volume wajib diisi' }).min(0, 'Toleransi Volume minimal 0%'),
-  paymentMethod: z.enum(['cash', 'kredit'], { error: 'Metode Pembayaran wajib dipilih' }),
-  cashMethod: z
-    .enum(['cash_before_delivery', 'cash_after_delivery'])
-    .optional(),
-  paymentTerm: z.string().trim().min(1, 'Term Pembayaran wajib dipilih'),
-  latePenalty: z.number({ error: 'Penalty Keterlambatan wajib diisi' }).min(0.01, 'Penalty Keterlambatan minimal 1%'),
-  servicePattern: z.string().trim().min(1, 'Pola Pelayanan wajib diisi'),
-  personInCharge: z.object({
-    name: z.string().trim().min(1, 'Nama Penanggung Jawab wajib diisi'),
-    phoneNumber: z.string().trim().min(1, 'Nomor Telepon Penanggung Jawab wajib diisi')
-  }),
-  paymentAddress: z.object({
-    bankName: z.string().trim().min(1, 'Nama Bank wajib diisi'),
-    accountNumber: z.string().trim().min(1, 'Nomor Rekening wajib diisi'),
-    accountName: z.string().trim().min(1, 'Nama Rekening wajib diisi')
-  }),
-  fuelPrices: z.object({
-    logisticInformation: z.string().trim().min(1, 'Informasi Logistik wajib diisi'),
-    productName: z.string().trim().min(1, 'Produk wajib diisi'),
-    hppPrice: z.number({ error: 'HPP wajib diisi' }).min(0, 'HPP minimal 0'),
-    basePrice: z.number({ error: 'Harga Dasar Solar wajib diisi' }).min(0, 'Harga Dasar Solar minimal 0'),
-    totalPrice: z.number(),
-    sellingPrice: z.object({
-      ppkb: z.number(),
-      oat: z.number().nullable(),
-      ppn: z.number(),
-      pph: z.number().nullable().optional()
+export const marketingOLDetailsSchema = z
+  .object({
+    supplyPoint: z.string().trim().min(1, 'Supply Point wajib diisi'),
+    qualityAssurance: z.string().trim().min(1, 'Jaminan Kualitas wajib diisi'),
+    custodyTransfer: z.string().trim().min(1, 'Custody Transfer wajib diisi'),
+    unloadingProcedure: z
+      .string()
+      .trim()
+      .min(1, 'Prosedur Bongkar wajib diisi'),
+    volumeUnit: z.string().trim().min(1, 'Satuan Volume wajib diisi'),
+    volumeTolerance: z
+      .number({ error: 'Toleransi Volume wajib diisi' })
+      .min(0, 'Toleransi Volume minimal 0%'),
+    paymentMethod: z.enum(['cash', 'kredit'], {
+      error: 'Metode Pembayaran wajib dipilih'
     }),
-    percentageNum: z.object({
-      ppkb: z.number({ error: 'Persentase PBBKB wajib diisi' }).min(0, 'Persentase PBBKB minimal 0%'),
-      oat: z.number({ error: 'Persentase OAT wajib diisi' }).min(0, 'Persentase OAT minimal 0%'),
-      ppn: z.number({ error: 'Persentase PPN wajib diisi' }).min(0, 'Persentase PPN minimal 0%'),
-      pph: z.number().optional()
-    })
-  }),
-  informasiTambahan: z.array(z.string()).optional()
-}).superRefine((val, ctx) => {
-  if (val.paymentMethod === 'cash' && !val.cashMethod) {
-    ctx.addIssue({
-      code: 'custom',
-      path: ['cashMethod'],
-      message: 'Jenis Cash wajib dipilih'
-    })
-  }
-})
+    cashMethod: z
+      .enum(['cash_before_delivery', 'cash_after_delivery'])
+      .optional(),
+    paymentTerm: z.string().trim().min(1, 'Term Pembayaran wajib dipilih'),
+    latePenalty: z
+      .number({ error: 'Penalty Keterlambatan wajib diisi' })
+      .min(0.01, 'Penalty Keterlambatan minimal 1%'),
+    servicePattern: z.string().trim().min(1, 'Pola Pelayanan wajib diisi'),
+    personInCharge: z.object({
+      name: z.string().trim().min(1, 'Nama Penanggung Jawab wajib diisi'),
+      phoneNumber: z
+        .string()
+        .trim()
+        .min(1, 'Nomor Telepon Penanggung Jawab wajib diisi')
+    }),
+    paymentAddress: z.object({
+      bankName: z.string().trim().min(1, 'Nama Bank wajib diisi'),
+      accountNumber: z.string().trim().min(1, 'Nomor Rekening wajib diisi'),
+      accountName: z.string().trim().min(1, 'Nama Rekening wajib diisi')
+    }),
+    fuelPrices: z.object({
+      logisticInformation: z
+        .string()
+        .trim()
+        .min(1, 'Informasi Logistik wajib diisi'),
+      productName: z.string().trim().min(1, 'Produk wajib diisi'),
+      hppPrice: z.number({ error: 'HPP wajib diisi' }).min(0, 'HPP minimal 0'),
+      basePrice: z
+        .number({ error: 'Harga Dasar Solar wajib diisi' })
+        .min(0, 'Harga Dasar Solar minimal 0'),
+      totalPrice: z.number(),
+      sellingPrice: z.object({
+        ppkb: z.number(),
+        oat: z.number().nullable(),
+        ppn: z.number(),
+        pph: z.number().nullable().optional()
+      }),
+      percentageNum: z.object({
+        ppkb: z
+          .number({ error: 'Persentase PBBKB wajib diisi' })
+          .min(0, 'Persentase PBBKB minimal 0%'),
+        oat: z
+          .number({ error: 'Persentase OAT wajib diisi' })
+          .min(0, 'Persentase OAT minimal 0%'),
+        ppn: z
+          .number({ error: 'Persentase PPN wajib diisi' })
+          .min(0, 'Persentase PPN minimal 0%'),
+        pph: z.number().optional()
+      })
+    }),
+    informasiTambahan: z.array(z.string()).optional()
+  })
+  .superRefine((val, ctx) => {
+    if (val.paymentMethod === 'cash' && !val.cashMethod) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['cashMethod'],
+        message: 'Jenis Cash wajib dipilih'
+      })
+    }
+  })
 
 export type MarketingOLDetailsState = z.infer<typeof marketingOLDetailsSchema>
 
 export const marketingOLFooterSchema = z.object({
-  purchaseOrderDeadline: z.string().trim().min(1, 'Tenggat Purchase Order wajib diisi'),
+  purchaseOrderDeadline: z
+    .string()
+    .trim()
+    .min(1, 'Tenggat Purchase Order wajib diisi'),
   offeror: z.object({
-    name: z.string().trim().min(1, 'Hormat Kami (Nama Penandatangan) wajib diisi'),
+    name: z
+      .string()
+      .trim()
+      .min(1, 'Hormat Kami (Nama Penandatangan) wajib diisi'),
     digitalSignature: z.boolean().optional()
   }),
   companyInformation: z.object({
     address: z.string().trim().min(1, 'Alamat Perusahaan wajib diisi'),
-    phoneNumber: z.string().trim().min(1, 'Nomor Telepon Perusahaan wajib diisi'),
-    email: z.string().trim().min(1, 'Alamat Email Perusahaan wajib diisi').pipe(z.email('Format Alamat Email tidak valid'))
+    phoneNumber: z
+      .string()
+      .trim()
+      .min(1, 'Nomor Telepon Perusahaan wajib diisi'),
+    email: z
+      .string()
+      .trim()
+      .min(1, 'Alamat Email Perusahaan wajib diisi')
+      .pipe(z.email('Format Alamat Email tidak valid'))
   })
 })
 
@@ -170,6 +215,8 @@ export const marketingPODetailsSchema = z.object({
       fuelTotalPrice: z.number().optional(),
       transportPrice: z.number().optional(),
       ppkb: z.number().optional(),
+      pph: z.number().optional(),
+      ppn: z.number().optional(),
       dateCreated: z.string().optional(),
       dateChanged: z.string().optional(),
       status: z.string().optional()
@@ -368,10 +415,6 @@ export const financeInvoiceProductsSchema = z.object({
     subTotal: z.number(),
     prePaid: z.number().optional(),
     discount: z.number().optional(),
-    shrinkageTolerancePercent: z.number().min(0, 'Min 0%').optional(),
-    actualShrinkageLiter: z.number().min(0, 'Min 0 Liter').optional(),
-    shrinkageClaimPrice: z.number().min(0, 'Min 0').optional(),
-    shrinkageAmount: z.number().optional(),
     ppn: z.number(),
     grandTotal: z.number(),
     spellNumber: z.string()

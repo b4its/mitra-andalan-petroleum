@@ -89,6 +89,8 @@ export interface SelectedOfferingLetter {
   fuelTotalPrice?: number
   transportPrice?: number
   ppkb?: number
+  pph?: number
+  ppn?: number
   dateCreated?: Date | string
   dateChanged?: Date | string
   status?: string

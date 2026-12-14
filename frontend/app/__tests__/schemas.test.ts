@@ -8,9 +8,9 @@ import {
   marketingOLFooterSchema,
   marketingPODetailsSchema,
   marketingPOAdditionalSchema,
+  operationsDOSchema,
   operationsDOFooterSchema,
   operationsPOTransportFooterSchema,
-  financeInvoiceProductsSchema,
   financeInvoiceFooterSchema
 } from '~/types/schemas'
 
@@ -386,77 +386,64 @@ describe('marketingPODetailsSchema offering letter PBBKB integration', () => {
     expect(result.success).toBe(true)
   })
 
-  it('preserves selectedOfferingLetter properties including ppkb and id', () => {
+  it('preserves selectedOfferingLetter properties including ppkb, pph, ppn, and id', () => {
     const result = marketingPODetailsSchema.safeParse({
       ...baseDetails,
       selectedOfferingLetter: {
         id: 'ol-1',
         offeringLetterNumber: '722/MAP/II-06/26',
         customerName: 'PT. Surya Tambang Energi',
-        ppkb: 900
+        ppkb: 900,
+        pph: 0.003,
+        ppn: 1980
       }
     })
     expect(result.success).toBe(true)
     if (result.success) {
       expect(result.data.selectedOfferingLetter?.id).toBe('ol-1')
       expect(result.data.selectedOfferingLetter?.ppkb).toBe(900)
+      expect(result.data.selectedOfferingLetter?.pph).toBe(0.003)
+      expect(result.data.selectedOfferingLetter?.ppn).toBe(1980)
     }
   })
 })
 
-describe('financeInvoiceProductsSchema shrinkage tolerance', () => {
-  const baseProducts = {
-    products: [
-      {
-        qty: 10000,
-        unit: 'Liter',
-        name: 'Solar Industri (B35)',
-        price: 18000,
-        totalPrice: 180000000
-      }
-    ],
-    priceSummary: {
-      subTotal: 180000000,
-      prePaid: 0,
-      discount: 0,
-      ppn: 19800000,
-      grandTotal: 199800000,
-      spellNumber: 'Seratus Sembilan Puluh Sembilan Juta Delapan Ratus Ribu'
-    }
+describe('operationsDOSchema shrinkage tolerance & volume fields', () => {
+  const baseDO = {
+    deliveryOrderNumber: '001/DO/MAP/XII/2026'
   }
 
-  it('accepts omitted shrinkage fields for backward compatibility', () => {
-    expect(financeInvoiceProductsSchema.safeParse(baseProducts).success).toBe(true)
+  it('accepts omitted shrinkage and volume fields for backward compatibility', () => {
+    expect(operationsDOSchema.safeParse(baseDO).success).toBe(true)
   })
 
-  it('preserves shrinkage tolerance, actual liter, claim price, and shrinkage amount', () => {
-    const result = financeInvoiceProductsSchema.safeParse({
-      ...baseProducts,
-      priceSummary: {
-        ...baseProducts.priceSummary,
-        shrinkageTolerancePercent: 0.003,
-        actualShrinkageLiter: 50,
-        shrinkageClaimPrice: 25000,
-        shrinkageAmount: 500000,
-        grandTotal: 199300000
-      }
+  it('preserves shrinkage tolerance, actual liter, claim price, shrinkage amount, and volume fields', () => {
+    const result = operationsDOSchema.safeParse({
+      ...baseDO,
+      shrinkageTolerancePercent: 0.003,
+      actualShrinkageLiter: 50,
+      shrinkageClaimPrice: 25000,
+      shrinkageAmount: 500000,
+      volumeReceivedByCustomer: 9950,
+      volumeBilledByCustomer: 9950,
+      volumePaidToTransport: 10000
     })
     expect(result.success).toBe(true)
     if (result.success) {
-      expect(result.data.priceSummary.shrinkageTolerancePercent).toBe(0.003)
-      expect(result.data.priceSummary.actualShrinkageLiter).toBe(50)
-      expect(result.data.priceSummary.shrinkageClaimPrice).toBe(25000)
-      expect(result.data.priceSummary.shrinkageAmount).toBe(500000)
+      expect(result.data.shrinkageTolerancePercent).toBe(0.003)
+      expect(result.data.actualShrinkageLiter).toBe(50)
+      expect(result.data.shrinkageClaimPrice).toBe(25000)
+      expect(result.data.shrinkageAmount).toBe(500000)
+      expect(result.data.volumeReceivedByCustomer).toBe(9950)
+      expect(result.data.volumeBilledByCustomer).toBe(9950)
+      expect(result.data.volumePaidToTransport).toBe(10000)
     }
   })
 
-  it('rejects negative actualShrinkageLiter or shrinkageClaimPrice', () => {
-    const negLiter = financeInvoiceProductsSchema.safeParse({
-      ...baseProducts,
-      priceSummary: {
-        ...baseProducts.priceSummary,
-        actualShrinkageLiter: -5
-      }
+  it('rejects negative actualShrinkageLiter', () => {
+    const negLiter = operationsDOSchema.safeParse({
+      ...baseDO,
+      actualShrinkageLiter: -5
     })
     expect(negLiter.success).toBe(false)
   })

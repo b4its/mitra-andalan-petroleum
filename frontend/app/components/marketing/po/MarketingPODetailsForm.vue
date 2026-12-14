@@ -10,6 +10,8 @@ interface OfferingLetterOption {
   customerName?: string
   olNumber?: string
   ppkb?: number
+  pph?: number
+  ppn?: number
   value: NonNullable<MarketingPODetailsState['selectedOfferingLetter']>
 }
 
@@ -36,9 +38,19 @@ function emptyProduct() {
       typeof state.value.selectedOfferingLetter?.ppkb === 'number'
         ? state.value.selectedOfferingLetter.ppkb
         : 0,
-    pph: 0,
-    ppn: 0
+    pph:
+      typeof state.value.selectedOfferingLetter?.pph === 'number'
+        ? state.value.selectedOfferingLetter.pph
+        : 0,
+    ppn:
+      typeof state.value.selectedOfferingLetter?.ppn === 'number'
+        ? state.value.selectedOfferingLetter.ppn
+        : 0
   }
+}
+
+function formatPphPercent(value: number): string {
+  return `${Number(((value || 0) * 100).toFixed(2))}%`
 }
 
 const products = computed(() => state.value.products)
@@ -72,11 +84,18 @@ watch(
 watch(
   () => state.value.selectedOfferingLetter,
   (selected) => {
-    if (selected && typeof selected.ppkb === 'number') {
-      state.value.products?.forEach((p) => {
+    if (!selected) return
+    state.value.products?.forEach((p) => {
+      if (typeof selected.ppkb === 'number') {
         p.ppkb = selected.ppkb
-      })
-    }
+      }
+      if (typeof selected.pph === 'number') {
+        p.pph = selected.pph
+      }
+      if (typeof selected.ppn === 'number') {
+        p.ppn = selected.ppn
+      }
+    })
   }
 )
 
@@ -122,7 +141,7 @@ function onSubmit(_event: FormSubmitEvent<MarketingPODetailsState>) {
               ({{ item.olNumber }})
             </span>
             <span class="text-muted text-xs">
-              · PBBKB {{ formatCurrency(item.ppkb ?? 0) }}
+              · PBBKB {{ formatCurrency(item.ppkb ?? 0) }} · PPH {{ formatPphPercent(item.pph ?? 0) }} · PPN {{ formatCurrency(item.ppn ?? 0) }}
             </span>
           </template>
         </USelectMenu>
@@ -353,9 +372,11 @@ function onSubmit(_event: FormSubmitEvent<MarketingPODetailsState>) {
                 <UInputNumber
                   v-model="product.pph"
                   :min="0"
-                  :step="0.01"
+                  :step="0.001"
                   :format-options="{
-                    style: 'percent'
+                    style: 'percent',
+                    minimumFractionDigits: 1,
+                    maximumFractionDigits: 2
                   }"
                   class="w-full"
                 />

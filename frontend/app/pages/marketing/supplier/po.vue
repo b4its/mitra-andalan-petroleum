@@ -29,7 +29,9 @@ interface SupplierOption {
   email: string
 }
 
-const { data: supplierList, pending: pendingSuppliers } = await useAsyncData<SupplierOption[]>(
+const { data: supplierList, pending: pendingSuppliers } = await useAsyncData<
+  SupplierOption[]
+>(
   'suppliers',
   async () => {
     const res = await get<Customer[]>('/suppliers')
@@ -56,9 +58,20 @@ const { data: OlData, pending: pendingOlData } = await useAsyncData(
     })
     return res.items.map((ol: OfferingLetters) => {
       const fp = ol.details?.fuelPrices
-      const rawPpkb = fp?.sellingPrice?.ppkb
-        ?? ((fp?.basePrice || 0) * (fp?.percentageNum?.ppkb || 0))
+      const rawPpkb
+        = fp?.sellingPrice?.ppkb
+          ?? (fp?.basePrice || 0) * (fp?.percentageNum?.ppkb || 0)
       const ppkb = Math.round(Number(rawPpkb) || 0)
+      const rawPph
+        = fp?.percentageNum?.pph
+          ?? (fp?.basePrice && fp?.sellingPrice?.pph
+            ? fp.sellingPrice.pph / fp.basePrice
+            : 0)
+      const pph = Number(rawPph) || 0
+      const rawPpn
+        = fp?.sellingPrice?.ppn
+          ?? (fp?.basePrice || 0) * (fp?.percentageNum?.ppn || 0)
+      const ppn = Math.round(Number(rawPpn) || 0)
 
       return {
         id: ol.id,
@@ -68,6 +81,8 @@ const { data: OlData, pending: pendingOlData } = await useAsyncData(
         fuelTotalPrice: ol.fuel_total_price,
         transportPrice: ol.transport_price,
         ppkb,
+        pph,
+        ppn,
         dateCreated: ol.created_at.toString(),
         dateChanged: ol.updated_at.toString(),
         status: ol.status
@@ -88,6 +103,8 @@ const offeringLetters = computed(() =>
       customerName: ol.customerName || '',
       olNumber: ol.offeringLetterNumber,
       ppkb: ol.ppkb,
+      pph: ol.pph,
+      ppn: ol.ppn,
       value: {
         id: ol.id,
         offeringLetterNumber: ol.offeringLetterNumber,
@@ -96,6 +113,8 @@ const offeringLetters = computed(() =>
         fuelTotalPrice: ol.fuelTotalPrice,
         transportPrice: ol.transportPrice,
         ppkb: ol.ppkb,
+        pph: ol.pph,
+        ppn: ol.ppn,
         dateCreated: ol.dateCreated,
         dateChanged: ol.dateChanged,
         status: ol.status
@@ -176,16 +195,16 @@ const letterOfferDetails = reactive<MarketingPODetailsState>({
 })
 
 const letterAdditional = reactive<MarketingPOAdditionalState>({
-  termAndCondition: 'Pembayaran 30 hari setelah dokumen lengkap diterima',
+  termAndCondition: 'CBD',
   delivery: {
-    loadingTerminal: 'Terminal BBM Balikpapan',
-    loadingDate: '2026-08-11',
-    picOperationMap: 'Bambang Nugroho',
-    distance: 120
+    loadingTerminal: '',
+    loadingDate: '',
+    picOperationMap: '',
+    distance: 0
   },
-  details: 'Pengiriman dilakukan bertahap sesuai kebutuhan customer',
+  details: '',
   forwarder: {
-    trucking: 'Truk Tangki 32.000 L - PT. Armada Kaltim Sejahtera'
+    trucking: 'TBA'
   },
   signed: {
     createdBy: user.value?.name || '',

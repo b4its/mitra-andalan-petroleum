@@ -80,11 +80,7 @@ export function usePoSupplierPdf() {
             border: [true, false, true, true]
           },
           {
-            text:
-              (product.name || '')
-              + (product.ppkb || product.pph || product.ppn
-                ? `\nPBBKB: ${formatCurrency(product.ppkb || 0)} | PPH: ${formatPercent(product.pph || 0)} | PPN: ${formatCurrency(product.ppn || 0)}`
-                : ''),
+            text: product.name || '',
             alignment: 'left',
             border: [true, false, true, true]
           },
