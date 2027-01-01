@@ -176,6 +176,15 @@ async def run_migrations():
             ))
         except Exception:
             pass
+        # Kolom pelacakan sumber jurnal otomatis (idempotensi & sinkronisasi dokumen)
+        for col in [
+            "`source_type` VARCHAR(50) NULL COMMENT 'Asal jurnal otomatis'",
+            "`source_id` VARCHAR(36) NULL COMMENT 'ID dokumen sumber'",
+        ]:
+            try:
+                await conn.execute(text(f"ALTER TABLE `journal_entries` ADD COLUMN {col}"))
+            except Exception:
+                pass
         await conn.run_sync(Base.metadata.create_all)
 
 

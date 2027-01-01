@@ -31,6 +31,14 @@ class JournalEntry(BaseModel):
     description: Mapped[str] = mapped_column(String(255))
     reference: Mapped[str] = mapped_column(String(100), nullable=True)
     status: Mapped[str] = mapped_column(String(10), default="posted", comment="draft | posted")
+    source_type: Mapped[str | None] = mapped_column(
+        String(50), nullable=True, index=True,
+        comment="Asal jurnal otomatis (po_supplier_create, po_supplier_release, dll)",
+    )
+    source_id: Mapped[str | None] = mapped_column(
+        String(36), nullable=True, index=True,
+        comment="ID dokumen sumber untuk idempotensi dan sinkronisasi",
+    )
 
     lines: Mapped[list["JournalLine"]] = relationship(
         "JournalLine",
