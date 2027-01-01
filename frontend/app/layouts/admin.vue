@@ -144,7 +144,7 @@ const links = computed<NavigationMenuItem[][]>(() => {
 
   if (isAdmin.value) {
     items.push({
-      label: "Hak Akses (RBAC)",
+      label: "Hak Akses",
       icon: "i-lucide-shield-check",
       to: "/admin/rbac",
       onSelect: closeNav,
