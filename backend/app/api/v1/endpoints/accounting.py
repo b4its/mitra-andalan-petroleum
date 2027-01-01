@@ -8,6 +8,7 @@ from app.api.deps import get_db
 from app.core.rbac import require_permission
 from app.utils.activity_logger import log_activity, actor_from_request, model_to_dict
 from app.models.accounting import Account, JournalEntry, JournalLine
+from app.services.accounting_journal import next_entry_number
 from app.schemas.common import PaginatedResponse
 from app.schemas.accounting import (
     AccountResponse,
@@ -91,16 +92,7 @@ def _entry_to_response(entry: JournalEntry, lines: list[JournalLineResponse]) ->
 
 
 async def _next_entry_number(db: AsyncSession, entry_date: date) -> str:
-    month = f"{entry_date.year:04d}{entry_date.month:02d}"
-    prefix = f"JRM-{month}"
-    result = await db.execute(
-        select(func.max(JournalEntry.entry_number)).where(
-            JournalEntry.entry_number.like(f"{prefix}-%")
-        )
-    )
-    last = result.scalar()
-    seq = int(last.rsplit("-", 1)[-1]) + 1 if last else 1
-    return f"{prefix}-{seq:04d}"
+    return await next_entry_number(db, entry_date)
 
 
 def _journal_to_dict(entry: JournalEntry, lines) -> dict:
@@ -1289,10 +1281,14 @@ async def get_cashflow(
     if date_to:
         conditions.append(JournalEntry.entry_date <= date_to)
 
+    kas_filter = and_(
+        Account.type == "asset",
+        or_(Account.name.ilike("Kas%"), Account.name.ilike("Bank%")),
+    )
+
     # Saldo awal kas/bank
     opening_balance = 0.0
     if date_from:
-        pre_cond = [JournalEntry.entry_date < date_from]
         kas_stmt = (
             select(
                 func.coalesce(func.sum(JournalLine.debit), 0.0),
@@ -1300,69 +1296,58 @@ async def get_cashflow(
             )
             .join(JournalEntry, JournalLine.journal_entry_id == JournalEntry.id)
             .join(Account, JournalLine.account_id == Account.id)
-            .where(Account.type == "asset", or_(Account.name.ilike("Kas%"), Account.name.ilike("Bank%")))
+            .where(kas_filter, JournalEntry.entry_date < date_from)
         )
-        for pc in pre_cond:
-            kas_stmt = kas_stmt.where(pc)
         kas_debit, kas_credit = (await db.execute(kas_stmt)).one()
         opening_balance = round((kas_debit or 0) - (kas_credit or 0), 2)
 
-    async def _cashflow_section(
-        section_name: str,
-        account_type: str,
-        is_inflow: bool,
-    ) -> CashflowSection:
-        side = "credit" if is_inflow else "debit"
-        stmt = (
-            select(JournalLine, JournalEntry.description, JournalEntry.entry_date, Account.name, Account.code)
-            .join(JournalEntry, JournalLine.journal_entry_id == JournalEntry.id)
-            .join(Account, JournalLine.account_id == Account.id)
-            .where(Account.type == account_type)
-        )
-        for cond in conditions:
-            stmt = stmt.where(cond)
-        stmt = stmt.order_by(JournalEntry.entry_date)
-        result = await db.execute(stmt)
-        items = []
-        total = 0.0
-        for line, desc, _, acc_name, acc_code in result.all():
-            amount = (line.credit if side == "credit" else line.debit) or 0
-            if amount > 0:
-                items.append(CashflowItem(
-                    description=desc,
-                    amount=amount,
-                    category=acc_name,
-                    account_code=acc_code or "",
-                    account_name=acc_name or "",
-                ))
-                total += amount
-        return CashflowSection(section=section_name, items=items, total=round(total, 2))
+    # Mutasi aktual kas/bank pada periode terpilih (mencakup pelunasan piutang,
+    # pembayaran hutang usaha/rilis dana/lunas ongkir, maupun transaksi tunai langsung).
+    stmt = (
+        select(JournalLine, JournalEntry.description, JournalEntry.entry_date, Account.name, Account.code)
+        .join(JournalEntry, JournalLine.journal_entry_id == JournalEntry.id)
+        .join(Account, JournalLine.account_id == Account.id)
+        .where(kas_filter)
+    )
+    for cond in conditions:
+        stmt = stmt.where(cond)
+    stmt = stmt.order_by(JournalEntry.entry_date, JournalLine.created_at)
+    rows = (await db.execute(stmt)).all()
 
-    operating = await _cashflow_section("Arus Kas Operasi", "revenue", True)
-    operating_expense = await _cashflow_section("Arus Kas Operasi", "expense", False)
-    operating.total = round(operating.total - operating_expense.total, 2)
-    operating.items.extend(operating_expense.items)
+    operating_items: list[CashflowItem] = []
+    operating_total = 0.0
+    for line, desc, _, acc_name, acc_code in rows:
+        debit = float(line.debit or 0)
+        credit = float(line.credit or 0)
+        if debit > 0:
+            operating_items.append(CashflowItem(
+                description=desc,
+                amount=round(debit, 2),
+                category=acc_name or "Kas Masuk",
+                account_code=acc_code or "",
+                account_name=acc_name or "",
+            ))
+            operating_total += debit
+        if credit > 0:
+            operating_items.append(CashflowItem(
+                description=desc,
+                amount=round(-credit, 2),
+                category=acc_name or "Kas Keluar",
+                account_code=acc_code or "",
+                account_name=acc_name or "",
+            ))
+            operating_total -= credit
 
+    operating = CashflowSection(
+        section="Arus Kas Operasi",
+        items=operating_items,
+        total=round(operating_total, 2),
+    )
     investing = CashflowSection(section="Arus Kas Investasi", items=[], total=0)
     financing = CashflowSection(section="Arus Kas Pendanaan", items=[], total=0)
 
     net_cashflow = round(operating.total + investing.total + financing.total, 2)
-
-    # Saldo akhir
-    all_conditions = conditions.copy()
-    kas_stmt_end = (
-        select(
-            func.coalesce(func.sum(JournalLine.debit), 0.0),
-            func.coalesce(func.sum(JournalLine.credit), 0.0),
-        )
-        .join(JournalEntry, JournalLine.journal_entry_id == JournalEntry.id)
-        .join(Account, JournalLine.account_id == Account.id)
-        .where(Account.type == "asset", or_(Account.name.ilike("Kas%"), Account.name.ilike("Bank%")))
-    )
-    for cond in all_conditions:
-        kas_stmt_end = kas_stmt_end.where(cond)
-    kas_debit_end, kas_credit_end = (await db.execute(kas_stmt_end)).one()
-    closing_balance = round((kas_debit_end or 0) - (kas_credit_end or 0), 2)
+    closing_balance = round(opening_balance + net_cashflow, 2)
 
     return CashflowResponse(
         operating=operating,
@@ -1440,11 +1425,13 @@ async def get_cost_recap(
 async def get_monitoring(
     date_from: date | None = Query(default=None, description="Awal periode (default: 1 Januari tahun berjalan)"),
     date_to: date | None = Query(default=None, description="Akhir periode (default: 31 Desember tahun berjalan)"),
+    year: int | None = Query(default=None, description="Tahun monitoring (dipakai jika date_from/date_to tidak diisi)"),
     db: AsyncSession = Depends(get_db),
 ):
     today = date.today()
-    start_date = date_from or date(today.year, 1, 1)
-    end_date = date_to or date(today.year, 12, 31)
+    target_year = year or today.year
+    start_date = date_from or date(target_year, 1, 1)
+    end_date = date_to or date(target_year, 12, 31)
 
     bulan_names = [
         "", "Januari", "Februari", "Maret", "April", "Mei", "Juni",
@@ -1461,7 +1448,7 @@ async def get_monitoring(
         month_end = date(current.year if bulan < 12 else current.year + 1, bulan + 1 if bulan < 12 else 1, 1)
         month_start = current
         actual_start = max(month_start, start_date)
-        actual_end = min(month_end, date(end_date.year + 1, 1, 1))
+        actual_end = min(month_end, end_date + timedelta(days=1))
 
         # Pendapatan (revenue credit)
         rev_stmt = (

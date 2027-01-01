@@ -48,6 +48,7 @@ const columnPinning = computed(() =>
 )
 const toast = useToast()
 const { get, post } = useApi()
+const { can } = useRbac()
 
 const search = ref('')
 const debouncedSearch = refDebounced(search, 300)
@@ -84,7 +85,7 @@ const lunasOngkirOpen = ref(false)
 const lunasOngkirTarget = ref<FinanceDoRow | null>(null)
 const lunasOngkirLoading = ref(false)
 
-function _openLunasOngkir(row: FinanceDoRow) {
+function openLunasOngkir(row: FinanceDoRow) {
   lunasOngkirTarget.value = row
   lunasOngkirOpen.value = true
 }
@@ -230,6 +231,20 @@ const columns: TableColumn<FinanceDoRow>[] = [
               variant="outline"
             >
               Surat
+            </UButton>
+            <UButton
+              v-if="
+                row.original.statusSelesaiDikirim
+                  && !row.original.statusLunasOngkir
+                  && can('finance.delivery_orders', 'approve')
+              "
+              size="xs"
+              color="warning"
+              variant="solid"
+              icon="i-lucide-truck"
+              @click="openLunasOngkir(row.original)"
+            >
+              Lunasi Ongkir
             </UButton>
           </div>
         </template>
