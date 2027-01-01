@@ -21,6 +21,13 @@ from app.schemas.purchase_order import (
     PurchaseOrderUpdate,
 )
 from app.utils.notifications import create_document_notification, valid_sender_id
+from app.services.accounting_journal import (
+    SRC_PO_SUPPLIER_CREATE,
+    SRC_PO_SUPPLIER_RELEASE,
+    delete_auto_journals,
+    record_po_supplier_created,
+    record_po_supplier_released,
+)
 
 router = APIRouter()
 
@@ -178,6 +185,8 @@ async def create_purchase_order(request: Request, body: PurchaseOrderCreate, db:
     )
     cn, sn = await _resolve_names(db, po)
     party = cn if po.type == "customer" else sn
+    if po.type == "supplier":
+        await record_po_supplier_created(db, po, sn)
 
     await create_document_notification(
         db,
@@ -228,6 +237,8 @@ async def update_purchase_order(request: Request, id: str, body: PurchaseOrderUp
         details=f"Data Purchase Order {po.po_number} berhasil diperbarui"
     )
     cn, sn = await _resolve_names(db, po)
+    if po.type == "supplier" and not po.status_rilis_dana:
+        await record_po_supplier_created(db, po, sn)
     return _to_response(po, cn, sn)
 
 
@@ -246,12 +257,16 @@ async def rilis_dana_purchase_order(request: Request, id: str, db: AsyncSession 
         raise HTTPException(status_code=404, detail="Tidak ditemukan")
     if po.type != "supplier":
         raise HTTPException(status_code=400, detail="Rilis dana hanya untuk PO supplier")
+    if po.status_rilis_dana:
+        raise HTTPException(status_code=400, detail="Dana PO sudah dirilis sebelumnya")
     old_data = model_to_dict(po)
     now = datetime.now(WITA)
     po.rilis_dana_at = now
     po.status_rilis_dana = True
     await db.flush()
     await db.refresh(po)
+    cn, sn = await _resolve_names(db, po)
+    await record_po_supplier_released(db, po, sn, entry_date=now.date())
     actor = actor_from_request(request)
     await log_activity(
         db=db,
@@ -267,7 +282,6 @@ async def rilis_dana_purchase_order(request: Request, id: str, db: AsyncSession 
         new_data=model_to_dict(po),
         details=f"Dana PO {po.po_number} telah dirilis"
     )
-    cn, sn = await _resolve_names(db, po)
     return _to_response(po, cn, sn)
 
 
@@ -303,6 +317,12 @@ async def delete_purchase_order(request: Request, id: str, db: AsyncSession = De
     await _delete_upload_files(uploads)
     for u in uploads:
         await db.delete(u)
+    if po.type == "supplier":
+        await delete_auto_journals(
+            db,
+            source_id=id,
+            source_types=[SRC_PO_SUPPLIER_CREATE, SRC_PO_SUPPLIER_RELEASE],
+        )
     await db.delete(po)
     await db.flush()
     actor = actor_from_request(request)
