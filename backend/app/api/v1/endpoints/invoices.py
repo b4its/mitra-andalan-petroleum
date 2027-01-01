@@ -1,5 +1,7 @@
 import json
+from datetime import datetime
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from app.utils.activity_logger import log_activity, actor_from_request, model_to_dict
@@ -8,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_db
 from app.core.rbac import require_permission
+from app.models.accounting import JournalEntry
 from app.models.invoice import Invoice
 from app.models.customer import Customer
 from app.models.upload import Upload
@@ -17,8 +20,17 @@ from app.schemas.invoice import (
     InvoiceCreate,
     InvoiceUpdate,
 )
+from app.services.accounting_journal import (
+    SRC_INVOICE_CREATE,
+    SRC_INVOICE_PAID,
+    delete_auto_journals,
+    record_invoice_created,
+    record_invoice_paid,
+)
 
 router = APIRouter()
+
+WITA = ZoneInfo("Asia/Makassar")
 
 
 def _details_to_str(details: dict[str, Any] | None) -> str | None:
@@ -133,6 +145,7 @@ async def create_invoice(request: Request, body: InvoiceCreate, db: AsyncSession
         details=f"Invoice {inv.invoice_number} berhasil dibuat"
     )
     cn = await _get_customer_name(db, inv.customer_id)
+    await record_invoice_created(db, inv, cn)
     return _to_response(inv, cn)
 
 
@@ -149,12 +162,31 @@ async def update_invoice(request: Request, id: str, body: InvoiceUpdate, db: Asy
     if not inv:
         raise HTTPException(status_code=404, detail="Tidak ditemukan")
     old_data = model_to_dict(inv)
+    old_status = inv.invoice_status
+    old_total = inv.grand_total
     for key, val in body.model_dump(exclude_unset=True).items():
         if key == "details":
             val = _details_to_str(val)
         setattr(inv, key, val)
     await db.flush()
     await db.refresh(inv)
+    cn = await _get_customer_name(db, inv.customer_id)
+    if inv.invoice_status != "paid":
+        if old_status == "paid":
+            await delete_auto_journals(db, source_id=inv.id, source_types=[SRC_INVOICE_PAID])
+        if old_total != inv.grand_total:
+            existing_create = (
+                await db.execute(
+                    select(JournalEntry).where(
+                        JournalEntry.source_type == SRC_INVOICE_CREATE,
+                        JournalEntry.source_id == inv.id,
+                    )
+                )
+            ).scalar_one_or_none()
+            if existing_create:
+                await record_invoice_created(db, inv, cn)
+    elif old_status != "paid":
+        await record_invoice_paid(db, inv, cn, entry_date=datetime.now(WITA).date())
     actor = actor_from_request(request)
     await log_activity(
         db=db,
@@ -170,7 +202,6 @@ async def update_invoice(request: Request, id: str, body: InvoiceUpdate, db: Asy
         new_data=model_to_dict(inv),
         details=f"Data invoice {inv.invoice_number} berhasil diperbarui"
     )
-    cn = await _get_customer_name(db, inv.customer_id)
     return _to_response(inv, cn)
 
 
@@ -204,6 +235,11 @@ async def delete_invoice(request: Request, id: str, db: AsyncSession = Depends(g
     await _delete_upload_files(uploads)
     for u in uploads:
         await db.delete(u)
+    await delete_auto_journals(
+        db,
+        source_id=id,
+        source_types=[SRC_INVOICE_CREATE, SRC_INVOICE_PAID],
+    )
     await db.delete(inv)
     await db.flush()
     actor = actor_from_request(request)
