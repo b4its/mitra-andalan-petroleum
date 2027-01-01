@@ -23,6 +23,11 @@ from app.schemas.delivery_order import (
     DeliveryOrderUpdate,
 )
 from app.utils.notifications import create_document_notification, valid_sender_id
+from app.services.accounting_journal import (
+    SRC_DO_LUNAS_ONGKIR,
+    delete_auto_journals,
+    record_do_lunas_ongkir,
+)
 
 router = APIRouter()
 
@@ -594,6 +599,10 @@ async def lunas_ongkir(request: Request, id: str, db: AsyncSession = Depends(get
     do.status_lunas_ongkir = True
     await db.flush()
     await db.refresh(do)
+    if do.id_po_transportir:
+        pt = await db.get(PoTransportir, do.id_po_transportir)
+        if pt:
+            await record_do_lunas_ongkir(db, do, pt, entry_date=now_wita.date())
     actor = actor_from_request(request)
     await log_activity(
         db=db,
@@ -649,6 +658,11 @@ async def delete_delivery_order(request: Request, id: str, db: AsyncSession = De
     await _delete_upload_files(uploads)
     for u in uploads:
         await db.delete(u)
+    await delete_auto_journals(
+        db,
+        source_id=id,
+        source_types=[SRC_DO_LUNAS_ONGKIR],
+    )
     await db.delete(do)
     await db.flush()
     actor = actor_from_request(request)

@@ -18,6 +18,11 @@ from app.schemas.po_transportir import (
     PoTransportirUpdate,
 )
 from app.utils.notifications import create_document_notification, valid_sender_id
+from app.services.accounting_journal import (
+    SRC_PO_TRANSPORTIR_CREATE,
+    delete_auto_journals,
+    record_po_transportir_created,
+)
 
 router = APIRouter()
 
@@ -203,6 +208,7 @@ async def create_po_transportir(request: Request, body: PoTransportirCreate, db:
         new_data=model_to_dict(po),
         details=f"PO Transportir {po.po_number} berhasil dibuat"
     )
+    await record_po_transportir_created(db, po)
     await create_document_notification(
         db,
         title="PO Transportir Baru",
@@ -267,6 +273,7 @@ async def update_po_transportir(
         details=f"Data PO Transportir {po.po_number} berhasil diperbarui"
     )
 
+    await record_po_transportir_created(db, po)
     await db.commit()
     await db.refresh(po)
     return _to_response(po)
@@ -284,6 +291,11 @@ async def delete_po_transportir(request: Request, id: str, db: AsyncSession = De
         raise HTTPException(status_code=404, detail="PO Transportir tidak ditemukan")
     po_name = po.po_number
     old_data = model_to_dict(po)
+    await delete_auto_journals(
+        db,
+        source_id=id,
+        source_types=[SRC_PO_TRANSPORTIR_CREATE],
+    )
     await db.delete(po)
     await db.flush()
     actor = actor_from_request(request)
